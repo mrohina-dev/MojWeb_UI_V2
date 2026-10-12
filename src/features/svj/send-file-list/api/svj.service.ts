@@ -18,7 +18,7 @@ export const salaryPayService = {
   },
 
   /**
-   * لغو پرداخت (ارسال به‌صورت FormData طبق مستندات سرور قبلی)
+   * لغو پرداخت (ارسال به‌صورت FormData طبق مستندات )
    */
   postSalaryCancel: (payload: SalaryPayAction) => {
     const formData = new FormData();
@@ -30,6 +30,22 @@ export const salaryPayService = {
       showSuccessToast: true,
       headers: {
         // حذف Content-Type پیش‌فرض JSON تا مرورگر خودش multipart/form-data به همراه boundary بسازد
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+    /**
+   * تایید پرداخت
+   */
+  postSalaryConfirm: (payload: SalaryPayAction) => {
+    const formData = new FormData();
+    formData.append('account', payload.account);
+    formData.append('serial', payload.serial);
+
+    return http.post<null>('/api/SalaryPay/Confirm', formData, {
+      showSuccessToast: true,
+      headers: {
         'Content-Type': 'multipart/form-data',
       },
     });
