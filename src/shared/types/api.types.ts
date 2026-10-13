@@ -60,3 +60,8 @@ export type PaginatedResponse<
   totalPages?: number;
   [key: string]: unknown;
 } & Record<TKey, TItem[]>;
+
+export interface ApiPostAction {
+  account: string;
+  serial: string;
+}
