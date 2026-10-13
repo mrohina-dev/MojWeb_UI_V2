@@ -1,8 +1,6 @@
-// src/features/svj/sendFileList/api/svj.service.ts
-import type { PaginationParams } from '@/shared/types/api.types';
+import type { ApiPostAction, PaginationParams } from '@/shared/types/api.types';
 import type {
   GetSendFileListResponse,
-  SalaryPayAction,
 } from '../types/salary-pay.types';
 import { http } from '@/shared/services/http/http-service';
 
@@ -20,11 +18,11 @@ export const salaryPayService = {
   /**
    * لغو پرداخت (ارسال به‌صورت FormData طبق مستندات )
    */
-  postSalaryCancel: (payload: SalaryPayAction) => {
+  postSalaryCancel: (payload: ApiPostAction) => {
     const formData = new FormData();
     formData.append('account', payload.account);
     formData.append('serial', payload.serial);
-    formData.append('type', String(payload.type));
+    formData.append('type', "1");
 
     return http.post<null>('/api/SalaryPay/Cancel', formData, {
       showSuccessToast: true,
@@ -35,15 +33,29 @@ export const salaryPayService = {
     });
   },
 
-    /**
-   * تایید پرداخت
-   */
-  postSalaryConfirm: (payload: SalaryPayAction) => {
+  /**
+ * تایید پرداخت
+ */
+  postSalaryConfirm: (payload: ApiPostAction) => {
     const formData = new FormData();
     formData.append('account', payload.account);
     formData.append('serial', payload.serial);
 
     return http.post<null>('/api/SalaryPay/Confirm', formData, {
+      showSuccessToast: true,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+  postSalaryGetDataWithAcc: (payload: ApiPostAction) => {
+    const formData = new FormData();
+    formData.append('acc', payload.account);
+    formData.append('serial', payload.serial);
+    formData.append('index', "0");
+
+    return http.post<null>('/api/SalaryPay/GetDataWithAcc', formData, {
       showSuccessToast: true,
       headers: {
         'Content-Type': 'multipart/form-data',
