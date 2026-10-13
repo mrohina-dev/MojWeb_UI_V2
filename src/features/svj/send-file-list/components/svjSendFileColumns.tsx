@@ -105,6 +105,7 @@ export const getSvjSendFileColumns = ({
     align: 'center',
     cell: (row) => {
       const isPdfLoading = isActionLoading?.(row.id, 'pdf') ?? false;
+      const isDetailLoading = isActionLoading?.(row.id, 'detail') ?? false;
 
       return (
         <div className="flex items-center justify-center gap-1">
@@ -113,6 +114,7 @@ export const getSvjSendFileColumns = ({
             size="xs"
             title="مشاهده جزئیات"
             stopPropagation
+            loading={isDetailLoading}
             disabled={isAnyActionLoading}
             onClick={() => onViewDetails?.(row)}
           >
