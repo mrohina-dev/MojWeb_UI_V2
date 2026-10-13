@@ -25,6 +25,7 @@ export function Table<T extends Record<string, unknown>>({
     isLoading = false,
     loadingRows = 5,
     emptyText,
+    emptyPlaceholder = "-",
 
     // Table Variants Props
     variant = "default",
@@ -321,6 +322,27 @@ export function Table<T extends Record<string, unknown>>({
     const totalColumnCount =
         columns.length + (selectable ? 1 : 0) + (showRowIndex ? 1 : 0);
 
+    // Helper function to safely render cell content with null/empty fallback
+    const renderCellValue = (
+        col: (typeof columns)[number],
+        record: T,
+        index: number
+    ): React.ReactNode => {
+        const rawContent = col.cell
+            ? col.cell(record, index)
+            : (record[col.key] as React.ReactNode);
+
+        if (
+            rawContent === null ||
+            rawContent === undefined ||
+            rawContent === ""
+        ) {
+            return emptyPlaceholder;
+        }
+
+        return rawContent;
+    };
+
     return (
         <div className={cn("w-full flex flex-col gap-2", className)} {...props}>
             <TableContainer variant={variant}>
@@ -485,9 +507,7 @@ export function Table<T extends Record<string, unknown>>({
                                                     style={{ width: col.width, minWidth: col.minWidth }}
                                                     className={col.className}
                                                 >
-                                                    {col.cell
-                                                        ? col.cell(record, index)
-                                                        : ((record[col.key] as React.ReactNode) ?? "-")}
+                                                    {renderCellValue(col, record, index)}
                                                 </TableCell>
                                             ))}
                                         </TableRow>
