@@ -1,4 +1,3 @@
-// src/features/svj/sendFileList/components/svj-send-file-list.tsx
 import { useCallback, useMemo, useState, type FC } from 'react';
 import { Table } from '@/shared/components/ui/table';
 import ConfirmDialog from '@/shared/components/common/confirm-dialog';
@@ -6,6 +5,7 @@ import type { ActionType, ActiveAction, SvjSendFileItem } from '../types/salary-
 import { getSvjSendFileColumns } from './svjSendFileColumns';
 import salaryPayService from '../api/svj.service';
 import { useSvjSendFiles } from '../api/useSvjSendFiles';
+import commonService from '@/shared/services/api/common.service';
 
 const SvjSendFileList: FC = () => {
   const {
@@ -56,14 +56,26 @@ const SvjSendFileList: FC = () => {
     setIsConfirmDialogOpen(true);
   }, []);
 
-  const handleViewDetails = useCallback((row: SvjSendFileItem) => {
-    console.log('View details for:', row.id);
+  // مشاهده جزئیات (استفاده مستقیم از پارامتر row برای جلوگیری از ارجاع به null)
+  const handleViewDetails = useCallback(async (row: SvjSendFileItem) => {
+    setActiveAction({ id: row.id, type: 'detail' });
+    try {
+      await salaryPayService.postSalaryGetDataWithAcc({
+        account: row.accNumber,
+        serial: row.serial ?? '',
+      });
+    } finally {
+      setActiveAction(null);
+    }
   }, []);
 
   const handleDownloadPdf = useCallback(async (row: SvjSendFileItem) => {
     setActiveAction({ id: row.id, type: 'pdf' });
     try {
-      console.log('Download PDF for:', row.id);
+      await commonService.postCommonGetpdf({
+        account: row.accNumber,
+        serial: row.serial ?? '',
+      });
     } finally {
       setActiveAction(null);
     }
@@ -91,12 +103,9 @@ const SvjSendFileList: FC = () => {
       await salaryPayService.postSalaryCancel({
         account: selectedRow.accNumber,
         serial: selectedRow.serial,
-        type: 1,
       });
 
       refetch();
-    } catch {
-      // پیام خطا توسط Interceptor نمایش داده می‌شود
     } finally {
       handleCancelDialogOpenChange(false);
       setActiveAction(null);
@@ -116,8 +125,6 @@ const SvjSendFileList: FC = () => {
       });
 
       refetch();
-    } catch {
-      // پیام خطا توسط Interceptor نمایش داده می‌شود
     } finally {
       handleConfirmDialogOpenChange(false);
       setActiveAction(null);
