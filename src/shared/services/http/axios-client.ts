@@ -85,40 +85,68 @@ const normalizeResponse = <T>(body: unknown): NormalizedResponse<T> => {
 };
 
 /* =========================================================================
-   پاک‌سازی کوکی‌های سشن سمت کلاینت
+   پاک‌سازی کوکی‌های سشن سمت کلاینت (غیر HttpOnly)
    ========================================================================= */
 
 export const clearSessionCookies = (): void => {
   const expired = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  const cookies = document.cookie.split(";");
 
-  document.cookie
-    .split(";")
+  cookies
     .map((cookie) => cookie.split("=")[0]?.trim())
     .filter((name): name is string => Boolean(name))
     .forEach((name) => {
       document.cookie = `${name}=; ${expired}; path=/`;
+      document.cookie = `${name}=; ${expired}; path=/; SameSite=Lax`;
       document.cookie = `${name}=; ${expired}; path=/; domain=${window.location.hostname}`;
     });
 };
 
 /* =========================================================================
-   ارسال درخواست خروج به سرور (مستقل از اینترسپتور برای جلوگیری از لوپ)
+   ارسال درخواست خروج به سرور (مستقل از اینترسپتور برای پاک کردن کوکی HttpOnly)
    ========================================================================= */
 
-const callServerLogout = (): void => {
-  void axios
-    .get(`${normalizedBaseUrl}/api/User/Logout`, {
+export const callServerLogout = async (): Promise<void> => {
+  const token = authStorage.getAccessToken();
+
+  try {
+    await axios.get(`${normalizedBaseUrl}/api/User/Logout`, {
       withCredentials: true,
-      timeout: 10000,
+      timeout: 4000,
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
         version: "1.1.1",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-    })
-    .catch(() => {
-      // نادیده گرفتن خطا تا فرآیند خروج متوقف نشود
     });
+  } catch {
+    // نادیده گرفتن خطا تا فرآیند خروج کلاینت متوقف نشود
+  }
+};
+
+/* =========================================================================
+   بررسی اندپوینت‌ها و کدهای وضعیت انقضای نشست
+   ========================================================================= */
+
+const isPublicAuthEndpoint = (url?: string): boolean => {
+  if (!url) return false;
+  return (
+    url.includes("/api/User/Login") ||
+    url.includes("/api/common/GetCaptcha")
+  );
+};
+
+const isAuthEndpoint = (url?: string): boolean => {
+  if (!url) return false;
+  return (
+    isPublicAuthEndpoint(url) ||
+    url.includes("/api/User/Logout")
+  );
+};
+
+const isSessionExpiredCode = (code: number): boolean => {
+  return code === 1401 || code === 1402;
 };
 
 /* =========================================================================
@@ -149,41 +177,45 @@ const processQueue = (error: unknown, token: string | null = null): void => {
   failedQueue = [];
 };
 
-const handleSessionExpired = (
+const handleSessionExpired = async (
   message = "نشست شما منقضی شد. لطفاً دوباره وارد شوید."
-): void => {
-  callServerLogout();
-  authStorage.clearAuthData();
-  clearSessionCookies();
-
+): Promise<void> => {
   if (isRedirecting) return;
+  isRedirecting = true;
 
   toast.error(message);
 
-  if (!window.location.pathname.endsWith("/login")) {
-    isRedirecting = true;
-    setTimeout(() => {
-      window.location.href = "/login";
-      isRedirecting = false;
-    }, 1200);
-  }
-};
+  // ۱. ابتدا به سرور درخواست خروج می‌دهیم تا کوکی HttpOnly سشن ASP.NET پاک شود
+  await callServerLogout();
 
-const isAuthEndpoint = (url?: string): boolean => {
-  if (!url) return false;
-  return (
-    url.endsWith("/api/User/Login") ||
-    url.endsWith("/api/User/RefreshToken") ||
-    url.endsWith("/api/User/Logout")
-  );
+  // ۲. توکن‌ها و کوکی‌های سمت جاوااسکریپت کلاینت پاک می‌شوند
+  authStorage.clearAuthData();
+  clearSessionCookies();
+
+  // ۳. انتقال امن به صفحه لاگین
+  if (!window.location.pathname.endsWith("/login")) {
+    window.location.replace("/login");
+  }
+
+  setTimeout(() => {
+    isRedirecting = false;
+  }, 1000);
 };
 
 /* =========================================================================
-   1. Request Interceptor — تزریق هدر Bearer
+   1. Request Interceptor — تزریق هدر Authorization
    ========================================================================= */
 
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    // برای اندپوینت‌های عمومی لاگین و کپچا هدر Authorization ارسال نشود
+    if (isPublicAuthEndpoint(config.url)) {
+      if (config.headers) {
+        delete config.headers.Authorization;
+      }
+      return config;
+    }
+
     const token = authStorage.getAccessToken();
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`;
@@ -206,10 +238,11 @@ axiosInstance.interceptors.response.use(
     const normalized = normalizeResponse(response.data);
     const config = response.config as InternalAxiosRequestConfig;
 
-    if (normalized.statusCode === 1401) {
+    // بررسی کدهای 1401 (عدم مجوز) و 1402 (انقضای توکن)
+    if (isSessionExpiredCode(normalized.statusCode)) {
       return handleUnauthorizedFlow(
         config,
-        normalized.message || "مجوز لازم را ندارید."
+        normalized.message || "لطفا دوباره وارد شوید."
       );
     }
 
@@ -274,26 +307,26 @@ async function handleUnauthorizedFlow(
   customMessage?: string
 ): Promise<AxiosResponse> {
   if (isAuthEndpoint(originalConfig.url)) {
-    if (originalConfig.url?.endsWith("/api/User/Logout")) {
+    if (originalConfig.url?.includes("/api/User/Logout")) {
       return Promise.reject(createApiError("خروج از سیستم", 1401));
     }
-    handleSessionExpired(customMessage);
+    void handleSessionExpired(customMessage);
     return Promise.reject(
-      createApiError(customMessage || "اطلاعات ورود نامعتبر است.", 1401)
+      createApiError(customMessage || "اطلاعات ورود یا توکن نامعتبر است.", 1401)
     );
   }
 
   const refreshToken = authStorage.getRefreshToken();
 
   if (!refreshToken) {
-    handleSessionExpired(customMessage);
+    void handleSessionExpired(customMessage);
     return Promise.reject(
       createApiError(customMessage || "نشست کاربری منقضی شد.", 1401)
     );
   }
 
   if (originalConfig._retry) {
-    handleSessionExpired(customMessage || "اعتبار نشست شما به پایان رسید.");
+    void handleSessionExpired(customMessage || "اعتبار نشست شما به پایان رسید.");
     return Promise.reject(createApiError("انقضای مجدد نشست.", 1401));
   }
 
@@ -333,11 +366,11 @@ async function handleUnauthorizedFlow(
     if (
       !normalized.isSuccess ||
       !normalized.data?.token ||
-      normalized.statusCode === 1401
+      isSessionExpiredCode(normalized.statusCode)
     ) {
       throw createApiError(
         normalized.message || "خطا در تمدید توکن",
-        1401,
+        normalized.statusCode || 1401,
         normalized.data
       );
     }
@@ -362,7 +395,7 @@ async function handleUnauthorizedFlow(
         );
 
     processQueue(apiErr, null);
-    handleSessionExpired(
+    void handleSessionExpired(
       customMessage || "اعتبار نشست شما به پایان رسید. لطفاً مجدداً وارد شوید."
     );
     return Promise.reject(apiErr);

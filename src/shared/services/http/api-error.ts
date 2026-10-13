@@ -1,5 +1,4 @@
-
-import type { ApiError } from "./api.types";
+import type { ApiError } from "@/shared/types/api.types";
 
 export const createApiError = (
   message: string,
