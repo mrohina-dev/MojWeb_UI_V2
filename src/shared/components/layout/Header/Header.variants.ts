@@ -1,17 +1,28 @@
 import { cva } from 'class-variance-authority';
 
 export const headerVariants = cva(
-  // اضافه کردن shadow-sm برای عمق
-  // تغییر bg-background/80 به bg-background/90 یا 95 برای غلظت بیشتر لایه
-  'sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b shadow-sm backdrop-blur-md transition-colors md:px-6',
+  [
+    'sticky top-0 z-40 flex h-16 w-full items-center justify-between backdrop-blur-md transition-all md:px-6',
+    // ایجاد حس عمق فیزیکی و رو بودن:
+    // ۱. سایه ملایم جهت دار رو به پایین
+    // ۲. خط پایینی ملایم که مانع بریدگی بصری نشود
+    // ۳. هایلایت داخلی بسیار ظریف
+    'border-b',
+    'shadow-[0_3px_10px_-2px_rgba(0,0,0,0.04),0_1px_3px_0_rgba(0,0,0,0.02)]',
+    'dark:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.3)]',
+  ],
   {
     variants: {
       variant: {
-        // در حالت default: پس‌زمینه را کمی غلیظ‌تر کردیم (95) تا سایه بهتر دیده شود
-        default: 'border-border/70 bg-background/95 text-foreground',
-        
-        // در حالت primary: سایه را کمی تیره‌تر کردیم تا در پس‌زمینه رنگی، عمق ایجاد کند
-        primary: 'border-primary/20 bg-primary text-primary-foreground shadow-md shadow-primary/20',
+        // در حالت default:
+        // با کاهش جزئی آلفای پس‌زمینه (bg-sidebar/90)، افکت شیشه‌ای محتوای اسکرول‌شده زیرین را تار کرده و حس بالا بودن لایه را القا می‌کند.
+        default:
+          'border-sidebar-border/60 bg-sidebar/90 text-sidebar-foreground',
+
+        // در حالت primary:
+        // سایه همرنگ با پالت با عمق بیشتر
+        primary:
+          'border-primary/20 bg-primary/95 text-primary-foreground shadow-[0_4px_14px_-2px_oklch(0.46_0.12_248/0.25)]',
       },
     },
     defaultVariants: {
@@ -25,9 +36,7 @@ export const headerTitleVariants = cva(
   {
     variants: {
       variant: {
-        // در حالت default: رنگ سرمه‌ای بانکی در لایت، و آبی روشن در دارک (خودکار با توکن primary)
         default: 'text-primary',
-        // در حالت primary: ارث‌بری طبیعی از رنگ نوشته هدر (primary-foreground)
         primary: 'text-current',
       },
     },
@@ -40,7 +49,8 @@ export const headerTitleVariants = cva(
 export const headerActionButtonVariants = cva('transition-colors', {
   variants: {
     variant: {
-      default: 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+      default:
+        'text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
       primary: 'text-current/80 hover:bg-current/15 hover:text-current',
     },
   },
@@ -53,7 +63,7 @@ export const headerLogoutButtonVariants = cva('transition-colors', {
   variants: {
     variant: {
       default:
-        'text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:ring-destructive/30',
+        'text-sidebar-foreground/75 hover:bg-destructive/10 hover:text-destructive focus-visible:ring-destructive/30',
       primary:
         'text-current/80 hover:bg-destructive hover:text-destructive-foreground',
     },
@@ -66,7 +76,7 @@ export const headerLogoutButtonVariants = cva('transition-colors', {
 export const headerDividerVariants = cva('mx-1 h-5 w-px transition-colors', {
   variants: {
     variant: {
-      default: 'bg-border',
+      default: 'bg-sidebar-border/80',
       primary: 'bg-current/20',
     },
   },
