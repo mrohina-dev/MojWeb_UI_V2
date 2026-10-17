@@ -20,19 +20,12 @@ import {
   BaseCollapsibleContent,
 } from '@/shared/components/ui/collapsible';
 import { sidebarItemVariants } from './Sidebar.variants';
-import type { SidebarNavItem, SidebarVariant } from './Sidebar.types';
-
-interface SidebarNavItemRowProps {
-  item: SidebarNavItem;
-  variant?: SidebarVariant;
-  currentPath?: string;
-  onNavigate?: (item: SidebarNavItem) => void;
-  level?: number;
-}
+import type { SidebarNavItem, SidebarNavItemRowProps } from './Sidebar.types';
 
 export function SidebarNavItemRow({
   item,
   variant = 'default',
+  subGroupStyle = 'line',
   currentPath,
   onNavigate,
   level = 0,
@@ -274,12 +267,23 @@ export function SidebarNavItemRow({
           </div>
         </BaseCollapsibleTrigger>
 
-        {/* پنل فرزندان */}
+        {/* پنل فرزندان: پشتیبانی از هر دو حالت line و card */}
         <BaseCollapsibleContent className="space-y-1">
           <div
             className={cn(
-              'ms-2.5 border-s ps-1.5 space-y-1 my-1',
-              variant === 'primary' ? 'border-white/20' : 'border-border/70'
+              'space-y-1 my-1 transition-all duration-200',
+              // استایل خطی کلاسیک
+              subGroupStyle === 'line' && [
+                'ms-2.5 border-s ps-1.5',
+                variant === 'primary' ? 'border-white/20' : 'border-border/70',
+              ],
+              // استایل کارتی مدرن با سایه و پس‌زمینه لطیف
+              subGroupStyle === 'card' && [
+                'ms-1.5 me-0.5 p-1 rounded-xl',
+                variant === 'primary'
+                  ? 'bg-white/10 shadow-xs'
+                  : 'bg-sidebar-accent/35 border border-sidebar-border/10 shadow-xs',
+              ]
             )}
           >
             {item.children!.map((child) => (
@@ -287,6 +291,7 @@ export function SidebarNavItemRow({
                 key={child.id}
                 item={child}
                 variant={variant}
+                subGroupStyle={subGroupStyle}
                 currentPath={currentPath}
                 onNavigate={onNavigate}
                 level={level + 1}
@@ -329,7 +334,6 @@ export function SidebarNavItemRow({
           isActive,
           isCollapsed: false,
         }),
-        // بازنویسی دقیق استایل‌های Button جهت قفل‌کردن در یک خط و تراز طرفین:
         'w-full flex! flex-row! flex-nowrap! items-center justify-between! text-start! min-h-10 px-3 py-2 text-sm font-medium transition-colors',
         '[&>span:nth-child(2)]:min-w-0 [&>span:nth-child(2)]:flex-1 [&>span:nth-child(2)]:overflow-hidden',
         level > 0 && 'min-h-8.5 py-1 px-2.5 text-xs'

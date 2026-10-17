@@ -6,3 +6,6 @@ export { useSidebar } from './useSidebar';
 export { SidebarContext } from './SidebarContext';
 export * from './Sidebar.types';
 export * from './Sidebar.variants';
+export * from './SidebarFooterDropdown';
+export * from './SidebarFooterDropdown.types';
+export * from './SidebarFooterDropdown.variants';

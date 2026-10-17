@@ -13,11 +13,13 @@ import type { SidebarProps } from './Sidebar.types';
 export function Sidebar({
   variant = 'default',
   collapseMode: propCollapseMode,
+  subGroupStyle = 'line',
   showToggle = true,
   headerTitle,
   headerIcon,
   headerExtra,
   footer,
+  footerClassName,
   groups = [],
   currentPath,
   onNavigate,
@@ -31,9 +33,11 @@ export function Sidebar({
     isMobileOpen,
     setIsMobileOpen,
     collapseMode: contextCollapseMode,
+    subGroupStyle: contextSubGroupStyle,
   } = useSidebar();
 
   const effectiveCollapseMode = propCollapseMode ?? contextCollapseMode;
+  const effectiveSubGroupStyle = subGroupStyle ?? contextSubGroupStyle ?? 'line';
 
   // بررسی اینکه آیا اصلاً گروهی دارای عنوان (title) هست یا نه
   const hasNamedGroups = groups.some((group) => Boolean(group.title));
@@ -58,6 +62,7 @@ export function Sidebar({
               key={item.id}
               item={item}
               variant={variant}
+              subGroupStyle={effectiveSubGroupStyle}
               currentPath={currentPath}
               onNavigate={onNavigate}
             />
@@ -96,7 +101,7 @@ export function Sidebar({
               {headerIcon && <span className="size-5 shrink-0">{headerIcon}</span>}
               {headerTitle && <span className="font-bold text-sm truncate">{headerTitle}</span>}
             </div>
-            {showToggle && <SidebarToggle variant="menu" />}
+            {showToggle && <SidebarToggle variant="menu" sidebarVariant={variant} />}
           </div>
 
           {/* خط جداکننده تورفته */}
@@ -111,7 +116,7 @@ export function Sidebar({
           {footer && (
             <>
               <div className={sidebarHeaderDividerVariants({ variant, isCollapsed: false })} aria-hidden="true" />
-              <div className="shrink-0 p-3">{footer}</div>
+              <div className={cn('shrink-0 p-3 w-full', footerClassName)}>{footer}</div>
             </>
           )}
         </aside>
@@ -136,9 +141,9 @@ export function Sidebar({
       )}
       {...props}
     >
-      {/* دکمه تاگل بیرون‌زده شناور روی لبه بیرونی مرز سایدبار */}
+      {/* دکمه تاگل شناور روی لبه بیرونی مرز سایدبار با تم هماهنگ */}
       {showToggle && (effectiveCollapseMode !== 'hidden' || !isCollapsed) && (
-        <SidebarToggle />
+        <SidebarToggle sidebarVariant={variant} />
       )}
 
       {/* هدر سایدبار */}
@@ -179,7 +184,7 @@ export function Sidebar({
       ) : null}
 
       {/* محتوای آیتم‌ها و گروه‌ها با اسکرول مستقل */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 py-3 custom-scrollbar">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 py-3 custom-scrollbar">
         {renderNavList()}
       </div>
 
@@ -193,7 +198,15 @@ export function Sidebar({
             })}
             aria-hidden="true"
           />
-          <div className="shrink-0 p-2.5 overflow-hidden">{footer}</div>
+          <div
+            className={cn(
+              'shrink-0 flex items-center',
+              isMiniCollapsed ? 'p-2 justify-center w-full' : 'p-2.5 w-full',
+              footerClassName
+            )}
+          >
+            {footer}
+          </div>
         </>
       )}
     </aside>
