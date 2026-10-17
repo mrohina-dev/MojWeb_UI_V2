@@ -285,7 +285,7 @@ export const RealWorldSection: Story = {
           </div>
           <div className="rounded-lg bg-muted/50 p-3">
             <span className="block text-xs text-muted-foreground">وضعیت حساب</span>
-            <span className="font-medium text-emerald-600 dark:text-emerald-400">فعال</span>
+            <span className="font-medium text-emerald-600">فعال</span>
           </div>
         </div>
       </div>
