@@ -26,13 +26,7 @@ export type GetSendFileListResponse = PaginatedResponse<
   isSonati?: boolean;
 };
 
-export interface SalaryPayAction {
-  account: string;
-  serial: string;
-  type?: number;
-}
-
-export type ActionType = 'confirm' | 'cancel' | 'pdf';
+export type ActionType = 'confirm' | 'cancel' | 'pdf' | 'detail';
 
 export interface ColumnsProps {
   onConfirmPayment?: (row: SvjSendFileItem) => void;

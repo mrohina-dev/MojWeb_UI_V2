@@ -1,117 +1,235 @@
-// src/features/svj/send-file-list/components/svj-send-file-list.tsx
 import { useCallback, useMemo, useState, type FC } from 'react';
 import { Table } from '@/shared/components/ui/table';
+import ConfirmDialog from '@/shared/components/common/confirm-dialog';
 import type { ActionType, ActiveAction, SvjSendFileItem } from '../types/salary-pay.types';
 import { getSvjSendFileColumns } from './svjSendFileColumns';
 import salaryPayService from '../api/svj.service';
 import { useSvjSendFiles } from '../api/useSvjSendFiles';
+import commonService from '@/shared/services/api/common.service';
 
 const SvjSendFileList: FC = () => {
-    const {
-        data,
-        totalCount,
-        isLoading,
-        pageIndex,
-        pageSize,
-        setPageIndex,
-        setPageSize,
-        refetch,
-    } = useSvjSendFiles();
+  const {
+    data,
+    totalCount,
+    isLoading,
+    pageIndex,
+    pageSize,
+    setPageIndex,
+    setPageSize,
+    refetch,
+  } = useSvjSendFiles();
 
-    const [activeAction, setActiveAction] = useState<ActiveAction | null>(null);
+  const [activeAction, setActiveAction] = useState<ActiveAction | null>(null);
 
-    // عملیات تایید پرداخت
-    const handleConfirmPayment = useCallback((row: SvjSendFileItem) => {
-        setActiveAction({ id: row.id, type: 'confirm' });
-        try {
-            console.log('Confirm payment for:', row.id);
-        } finally {
-            setActiveAction(null);
-        }
-    }, []);
+  // ---- سطر انتخابی
+  const [selectedRow, setSelectedRow] = useState<SvjSendFileItem | null>(null);
 
-    // عملیات لغو پرداخت
-    const handleCancelPayment = useCallback(
-        async (row: SvjSendFileItem) => {
-            if (!row.serial) return;
+  // وضعیت باز/بسته بودن دیالوگ‌ها
+  const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
+  const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
 
-            setActiveAction({ id: row.id, type: 'cancel' });
-            try {
-                await salaryPayService.postSalaryCancel({
-                    account: row.accNumber,
-                    serial: row.serial,
-                    type: 1,
-                });
-                refetch();
-            } catch {
-                // خطا توسط Interceptor نمایش داده می‌شود
-            } finally {
-                setActiveAction(null);
-            }
-        },
-        [refetch]
-    );
+  // مدیریت بستن دیالوگ لغو
+  const handleCancelDialogOpenChange = (open: boolean) => {
+    setIsCancelDialogOpen(open);
+    if (!open) {
+      setSelectedRow(null);
+    }
+  };
 
-    const handleViewDetails = useCallback((row: SvjSendFileItem) => {
-        console.log('View details for:', row.id);
-    }, []);
+  // مدیریت بستن دیالوگ تایید پرداخت
+  const handleConfirmDialogOpenChange = (open: boolean) => {
+    setIsConfirmDialogOpen(open);
+    if (!open) {
+      setSelectedRow(null);
+    }
+  };
 
-    const handleDownloadPdf = useCallback(async (row: SvjSendFileItem) => {
-        setActiveAction({ id: row.id, type: 'pdf' });
-        try {
-            console.log('Download PDF for:', row.id);
-        } finally {
-            setActiveAction(null);
-        }
-    }, []);
+  // کلیک روی دکمه لغو در سطر جدول: ذخیره سطر و باز کردن دیالوگ
+  const handleCancelPayment = useCallback((row: SvjSendFileItem) => {
+    setSelectedRow(row);
+    setIsCancelDialogOpen(true);
+  }, []);
 
-    const isActionLoading = useCallback(
-        (rowId: number | string, action: ActionType) => {
-            return activeAction?.id === rowId && activeAction?.type === action;
-        },
-        [activeAction]
-    );
+  // کلیک روی دکمه تایید پرداخت در سطر جدول: ذخیره سطر و باز کردن دیالوگ
+  const handleConfirmPayment = useCallback((row: SvjSendFileItem) => {
+    setSelectedRow(row);
+    setIsConfirmDialogOpen(true);
+  }, []);
 
-    const isAnyActionLoading = activeAction !== null;
+  // مشاهده جزئیات (استفاده مستقیم از پارامتر row برای جلوگیری از ارجاع به null)
+  const handleViewDetails = useCallback(async (row: SvjSendFileItem) => {
+    setActiveAction({ id: row.id, type: 'detail' });
+    try {
+      await salaryPayService.postSalaryGetDataWithAcc({
+        account: row.accNumber,
+        serial: row.serial ?? '',
+      });
+    } finally {
+      setActiveAction(null);
+    }
+  }, []);
 
-    const columns = useMemo(
-        () =>
-            getSvjSendFileColumns({
-                onConfirmPayment: handleConfirmPayment,
-                onCancelPayment: handleCancelPayment,
-                onViewDetails: handleViewDetails,
-                onDownloadPdf: handleDownloadPdf,
-                isActionLoading,
-                isAnyActionLoading,
-            }),
-        [
-            handleConfirmPayment,
-            handleCancelPayment,
-            handleViewDetails,
-            handleDownloadPdf,
-            isActionLoading,
-            isAnyActionLoading,
-        ]
-    );
+  const handleDownloadPdf = useCallback(async (row: SvjSendFileItem) => {
+    setActiveAction({ id: row.id, type: 'pdf' });
+    try {
+      await commonService.postCommonGetpdf({
+        account: row.accNumber,
+        serial: row.serial ?? '',
+      });
+    } finally {
+      setActiveAction(null);
+    }
+  }, []);
 
-    return (
-        <Table<SvjSendFileItem>
-            rowKey="id"
-            columns={columns}
-            data={data}
-            isLoading={isLoading}
-            loadingRows={pageSize}
-            pagination
-            manualPagination
-            pageIndex={pageIndex}
-            pageSize={pageSize}
-            totalRows={totalCount}
-            onPageChange={setPageIndex}
-            onPageSizeChange={setPageSize}
-            showRowIndex
-            variant="secondary"
-        />
-    );
+  // وضعیت‌های لودینگ
+  const isActionLoading = useCallback(
+    (rowId: number | string, action: ActionType) => {
+      return activeAction?.id === rowId && activeAction?.type === action;
+    },
+    [activeAction]
+  );
+
+  const isAnyActionLoading = activeAction !== null;
+  const isCanceling = activeAction?.type === 'cancel';
+  const isConfirming = activeAction?.type === 'confirm';
+
+  // عملیات نهایی لغو پرداخت پس از تایید دیالوگ
+  const handleCancelPaymentConfirm = async () => {
+    if (!selectedRow) return;
+
+    setActiveAction({ id: selectedRow.id, type: 'cancel' });
+
+    try {
+      await salaryPayService.postSalaryCancel({
+        account: selectedRow.accNumber,
+        serial: selectedRow.serial,
+      });
+
+      refetch();
+    } finally {
+      handleCancelDialogOpenChange(false);
+      setActiveAction(null);
+    }
+  };
+
+  // عملیات نهایی تایید پرداخت پس از تایید دیالوگ
+  const handleConfirmPaymentConfirm = async () => {
+    if (!selectedRow) return;
+
+    setActiveAction({ id: selectedRow.id, type: 'confirm' });
+
+    try {
+      await salaryPayService.postSalaryConfirm({
+        account: selectedRow.accNumber,
+        serial: selectedRow.serial,
+      });
+
+      refetch();
+    } finally {
+      handleConfirmDialogOpenChange(false);
+      setActiveAction(null);
+    }
+  };
+
+  // تعریف ستون‌ها (کاملاً بهینه همراه با هندلرها و لودینگ‌ها)
+  const columns = useMemo(
+    () =>
+      getSvjSendFileColumns({
+        onConfirmPayment: handleConfirmPayment,
+        onCancelPayment: handleCancelPayment,
+        onViewDetails: handleViewDetails,
+        onDownloadPdf: handleDownloadPdf,
+        isActionLoading,
+        isAnyActionLoading,
+      }),
+    [
+      handleConfirmPayment,
+      handleCancelPayment,
+      handleViewDetails,
+      handleDownloadPdf,
+      isActionLoading,
+      isAnyActionLoading,
+    ]
+  );
+
+  // پیام دیالوگ لغو
+  const cancelDialogMessage = selectedRow ? (
+    <>
+      آیا از لغو پرداخت برای شماره حساب{' '}
+      <span className="font-semibold text-foreground">
+        {selectedRow.accNumber}
+      </span>{' '}
+      و شماره سریال{' '}
+      <span className="font-semibold text-foreground">
+        {selectedRow.serial}
+      </span>{' '}
+      مطمئنید؟
+    </>
+  ) : (
+    'آیا از لغو پرداخت مطمئنید؟'
+  );
+
+  // پیام دیالوگ تایید پرداخت
+  const confirmDialogMessage = selectedRow ? (
+    <>
+      آیا از تایید نهایی پرداخت برای شماره حساب{' '}
+      <span className="font-semibold text-foreground">
+        {selectedRow.accNumber}
+      </span>{' '}
+      و شماره سریال{' '}
+      <span className="font-semibold text-foreground">
+        {selectedRow.serial}
+      </span>{' '}
+      اطمینان دارید؟
+    </>
+  ) : (
+    'آیا از تایید پرداخت اطمینان دارید؟'
+  );
+
+  return (
+    <>
+      <Table<SvjSendFileItem>
+        rowKey="id"
+        columns={columns}
+        data={data}
+        isLoading={isLoading}
+        loadingRows={pageSize}
+        pagination
+        manualPagination
+        pageIndex={pageIndex}
+        pageSize={pageSize}
+        totalRows={totalCount}
+        onPageChange={setPageIndex}
+        onPageSizeChange={setPageSize}
+        showRowIndex
+        variant="secondary"
+      />
+
+      {/* دیالوگ لغو پرداخت */}
+      <ConfirmDialog
+        open={isCancelDialogOpen}
+        onOpenChange={handleCancelDialogOpenChange}
+        title="لغو پرداخت"
+        message={cancelDialogMessage}
+        confirmText="بله، لغو کن"
+        variant="destructive"
+        isLoading={isCanceling}
+        onConfirm={handleCancelPaymentConfirm}
+      />
+
+      {/* دیالوگ تایید پرداخت */}
+      <ConfirmDialog
+        open={isConfirmDialogOpen}
+        onOpenChange={handleConfirmDialogOpenChange}
+        title="تایید پرداخت"
+        message={confirmDialogMessage}
+        confirmText="تایید و پرداخت"
+        variant="primary"
+        isLoading={isConfirming}
+        onConfirm={handleConfirmPaymentConfirm}
+      />
+    </>
+  );
 };
 
-export default SvjSendFileList
+export default SvjSendFileList;

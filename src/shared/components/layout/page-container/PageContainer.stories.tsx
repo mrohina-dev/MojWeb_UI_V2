@@ -235,7 +235,7 @@ export const WithoutCardDashboard: Story = {
           <div className="flex flex-col gap-2">
             <span className="text-xs font-medium text-muted-foreground">فروش ناخالص</span>
             <span className="text-2xl font-bold text-foreground">۴۵۰,۰۰۰,۰۰۰ ریال</span>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400">۱۲٪ افزایش نسبت به ماه گذشته</span>
+            <span className="text-xs text-emerald-600">۱۲٪ افزایش نسبت به ماه گذشته</span>
           </div>
         </PageCard>
 
@@ -326,7 +326,7 @@ export const WithoutHeader: Story = {
     header: false,
     children: (
       <div className="flex flex-col items-center justify-center gap-3 py-8 text-center">
-        <CheckCircle2 className="size-10 text-emerald-600 dark:text-emerald-400" />
+        <CheckCircle2 className="size-10 text-emerald-600" />
         <h4 className="font-semibold text-foreground">عملیات با موفقیت انجام شد</h4>
         <p className="max-w-md text-xs text-muted-foreground">
           این نمونه نشان‌دهنده استفاده از PageContainer صرفاً به عنوان قاب صفحه بدون هدر پیش‌فرض است.

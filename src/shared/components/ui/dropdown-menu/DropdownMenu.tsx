@@ -60,7 +60,13 @@ export const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenu
   ) => {
     return (
       <BaseMenu.Portal>
-        <BaseMenu.Positioner sideOffset={sideOffset} side={side} align={align}>
+        {/* اضافه شدن z-50 به Positioner برای جلوگیری از افتادن زیر سایدبار در حالت Canvas */}
+        <BaseMenu.Positioner
+          sideOffset={sideOffset}
+          side={side}
+          align={align}
+          className="z-50"
+        >
           <BaseMenu.Popup
             ref={ref}
             className={cn(dropdownMenuContentVariants({ size, variant }), className)}

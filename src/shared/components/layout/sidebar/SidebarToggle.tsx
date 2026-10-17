@@ -1,16 +1,16 @@
 import { ChevronsLeft, ChevronsRight, Menu } from 'lucide-react';
+import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/components/ui/button';
 import { SimpleTooltip } from '@/shared/components/ui/tooltip';
 import { useSidebar } from './useSidebar';
 import type { SidebarVariant } from './Sidebar.types';
-import { cn } from '@/shared/lib/utils';
 
 export interface SidebarToggleProps {
   className?: string;
   onClick?: () => void;
   /**
    * اجبار به نمایش آیکون همبرگری منو (مثلاً مخصوص استفاده در هدر)
-   * در صورت مشخص نشدن، در موبایل خودکار `menu` و در دسکتاپ `collapse` خواهد بود.
+   * در صورت مشخص نشدن، در موبایل خودکار `menu` و در دسکتاپ `collapse` با لبه شناور خواهد بود.
    */
   variant?: 'default' | 'menu';
   /**
@@ -67,11 +67,10 @@ export function SidebarToggle({
 
   // در حالت دسکتاپ سایدبار: بیرون‌زدگی شناور روی لبه مرزی
   return (
-    <SimpleTooltip content={label} side="bottom">
+    <SimpleTooltip content={label} side={isCollapsed ? 'left' : 'bottom'}>
       <Button
         variant={sidebarVariant === "primary" ? "primary" : "ghost"}
         iconOnly
-        size="sm"
         onClick={handleClick}
         aria-label={label}
         className={cn(
@@ -91,12 +90,10 @@ export function SidebarToggle({
           className
         )}
       >
-        {isMenuIcon ? (
-          <Menu className="size-5" />
-        ) : isCollapsed ? (
-          <ChevronsLeft className="size-4.5 rtl:rotate-180 transition-transform duration-200" />
+        {isCollapsed ? (
+          <ChevronsRight className="size-3.5 rtl:rotate-180 transition-transform duration-200" />
         ) : (
-          <ChevronsRight className="size-4.5 rtl:rotate-180 transition-transform duration-200" />
+          <ChevronsLeft className="size-3.5 rtl:rotate-180 transition-transform duration-200" />
         )}
       </Button>
     </SimpleTooltip>

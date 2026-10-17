@@ -5,9 +5,9 @@ import type {
   RefreshTokenRequest,
   RefreshTokenResponse,
 } from "@/features/auth/types/user.types";
-import { http } from "../../../shared/services/http/http-service";
-import { authStorage } from "../../../shared/services/http/auth-storage";
-import { clearSessionCookies } from "../../../shared/services/http/axios-client";
+import { http } from "@/shared/services/http/http-service";
+import { authStorage } from "@/shared/services/http/auth-storage";
+import { clearSessionCookies } from "@/shared/services/http/axios-client";
 
 export const userService = {
   /**
@@ -18,7 +18,7 @@ export const userService = {
   },
 
   /**
-   * لاگین کاربر   
+   * لاگین کاربر
    */
   login: async (payload: LoginRequest): Promise<LoginResponse> => {
     const data = await http.post<LoginResponse>("/api/User/Login", payload);
@@ -59,7 +59,7 @@ export const userService = {
     } catch {
       // خطا توسط Toast نمایش داده شده است؛ نیازی به شکستن فرآیند خروج کلاینت نیست
     } finally {
-      // پاک‌سازی هم توکن‌ها و هم کوکی‌های سشن تحت هر شرایطی
+      // پاک‌سازی توکن‌ها و کوکی‌های سشن تحت هر شرایطی
       authStorage.clearAuthData();
       clearSessionCookies();
     }

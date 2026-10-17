@@ -100,4 +100,5 @@ export interface TableRootProps<T>
     maxHeight?: string | number;
     stickyHeader?: boolean;
     children?: React.ReactNode;
+    emptyPlaceholder?: React.ReactNode;
 }

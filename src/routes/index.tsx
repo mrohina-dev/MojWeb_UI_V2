@@ -9,6 +9,8 @@ const HomePage = lazy(() => import('@/pages/home/HomePage'));
 const LoginPage = lazy(() => import('@/pages/login'));
 
 const SvjSendFileListPage = lazy(() => import('@/pages/svj/sendFileList'));
+const SvjMessagePage = lazy(() => import('@/pages/svj/Message'));
+const SvjNotificationPage = lazy(() => import('@/pages/svj/Notification'));
 const PayaListPage = lazy(() => import('@/pages/paya/list'));
 const SatnaPage = lazy(() => import('@/pages/satna'));
 
@@ -50,6 +52,15 @@ const router = createBrowserRouter([
             path: '/svj/SendFileList',
             element: <SvjSendFileListPage />,
           },
+          {
+            path: '/svj/Message',
+            element: <SvjMessagePage />,
+          },
+          {
+            path: '/svj/Notification',
+            element: <SvjNotificationPage />,
+          },
+        
         ],
       },
 

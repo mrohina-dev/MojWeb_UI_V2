@@ -1,9 +1,8 @@
-import type { PaginationParams } from '@/shared/types/api.types';
-import { http } from '../../../../shared/services/http/http-service';
+import type { ApiPostAction, PaginationParams } from '@/shared/types/api.types';
 import type {
   GetSendFileListResponse,
-  SalaryPayAction,
-} from '@/features/svj/send-file-list/types/salary-pay.types';
+} from '../types/salary-pay.types';
+import { http } from '@/shared/services/http/http-service';
 
 export const salaryPayService = {
   /**
@@ -17,11 +16,50 @@ export const salaryPayService = {
   },
 
   /**
-   * لغو پرداخت
+   * لغو پرداخت (ارسال به‌صورت FormData طبق مستندات )
    */
-  postSalaryCancel: (payload: SalaryPayAction) => {
-    return http.post<null>('/api/SalaryPay/Cancel', payload, {
+  postSalaryCancel: (payload: ApiPostAction) => {
+    const formData = new FormData();
+    formData.append('account', payload.account);
+    formData.append('serial', payload.serial);
+    formData.append('type', "1");
+
+    return http.post<null>('/api/SalaryPay/Cancel', formData, {
       showSuccessToast: true,
+      headers: {
+        // حذف Content-Type پیش‌فرض JSON تا مرورگر خودش multipart/form-data به همراه boundary بسازد
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+  /**
+ * تایید پرداخت
+ */
+  postSalaryConfirm: (payload: ApiPostAction) => {
+    const formData = new FormData();
+    formData.append('account', payload.account);
+    formData.append('serial', payload.serial);
+
+    return http.post<null>('/api/SalaryPay/Confirm', formData, {
+      showSuccessToast: true,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+
+  postSalaryGetDataWithAcc: (payload: ApiPostAction) => {
+    const formData = new FormData();
+    formData.append('acc', payload.account);
+    formData.append('serial', payload.serial);
+    formData.append('index', "0");
+
+    return http.post<null>('/api/SalaryPay/GetDataWithAcc', formData, {
+      showSuccessToast: true,
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
     });
   },
 };

@@ -107,7 +107,7 @@ export const CustomJsxDescription: Story = {
       <div className="mt-1 space-y-1.5 rounded-lg bg-muted/50 p-2.5 text-xs">
         <div className="flex items-center justify-between">
           <span className="text-muted-foreground">سرویس بارگذاری:</span>
-          <span className="font-semibold text-success-600 dark:text-success-500">● آنلاین</span>
+          <span className="font-semibold text-success-600">● آنلاین</span>
         </div>
         <div className="flex items-center justify-between">
           <span className="text-muted-foreground">فضای باقیمانده دیسک:</span>
