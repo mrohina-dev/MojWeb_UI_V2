@@ -5,6 +5,7 @@ import { SidebarNavItemRow } from './SidebarNavItemRow';
 import {
   sidebarContainerVariants,
   sidebarGroupLabelVariants,
+  sidebarHeaderDividerVariants,
   sidebarHeaderVariants,
 } from './Sidebar.variants';
 import type { SidebarProps } from './Sidebar.types';
@@ -12,11 +13,13 @@ import type { SidebarProps } from './Sidebar.types';
 export function Sidebar({
   variant = 'default',
   collapseMode: propCollapseMode,
+  subGroupStyle = 'line',
   showToggle = true,
   headerTitle,
   headerIcon,
   headerExtra,
   footer,
+  footerClassName,
   groups = [],
   currentPath,
   onNavigate,
@@ -30,9 +33,11 @@ export function Sidebar({
     isMobileOpen,
     setIsMobileOpen,
     collapseMode: contextCollapseMode,
+    subGroupStyle: contextSubGroupStyle,
   } = useSidebar();
 
   const effectiveCollapseMode = propCollapseMode ?? contextCollapseMode;
+  const effectiveSubGroupStyle = subGroupStyle ?? contextSubGroupStyle ?? 'line';
 
   // بررسی اینکه آیا اصلاً گروهی دارای عنوان (title) هست یا نه
   const hasNamedGroups = groups.some((group) => Boolean(group.title));
@@ -57,6 +62,7 @@ export function Sidebar({
               key={item.id}
               item={item}
               variant={variant}
+              subGroupStyle={effectiveSubGroupStyle}
               currentPath={currentPath}
               onNavigate={onNavigate}
             />
@@ -83,20 +89,23 @@ export function Sidebar({
 
         <aside
           className={cn(
-            'fixed inset-y-0 inset-s-0 z-50 flex w-72 flex-col bg-card shadow-2xl transition-transform duration-300 ease-in-out',
+            'fixed inset-y-0 inset-s-0 z-50 flex w-72 flex-col bg-sidebar text-sidebar-foreground shadow-2xl transition-transform duration-300 ease-in-out',
             isMobileOpen ? 'translate-x-0' : 'rtl:translate-x-full ltr:-translate-x-full',
             className
           )}
           {...props}
         >
           {/* هدر موبایل */}
-          <div className="flex h-16 shrink-0 items-center justify-between border-b px-4">
+          <div className="flex h-16 shrink-0 items-center justify-between px-4">
             <div className="flex items-center gap-2.5 overflow-hidden">
               {headerIcon && <span className="size-5 shrink-0">{headerIcon}</span>}
               {headerTitle && <span className="font-bold text-sm truncate">{headerTitle}</span>}
             </div>
-            {showToggle && <SidebarToggle />}
+            {showToggle && <SidebarToggle variant="menu" sidebarVariant={variant} />}
           </div>
+
+          {/* خط جداکننده تورفته */}
+          <div className={sidebarHeaderDividerVariants({ variant, isCollapsed: false })} aria-hidden="true" />
 
           {/* محتوای اسکرول‌شونده موبایل */}
           <div className="flex-1 overflow-y-auto px-3 py-4">
@@ -104,7 +113,12 @@ export function Sidebar({
           </div>
 
           {/* فوتر موبایل */}
-          {footer && <div className="shrink-0 border-t p-3">{footer}</div>}
+          {footer && (
+            <>
+              <div className={sidebarHeaderDividerVariants({ variant, isCollapsed: false })} aria-hidden="true" />
+              <div className={cn('shrink-0 p-3 w-full', footerClassName)}>{footer}</div>
+            </>
+          )}
         </aside>
       </>
     );
@@ -113,6 +127,8 @@ export function Sidebar({
   /* ------------------------------------------------------------------
      حالت دسکتاپ
      ------------------------------------------------------------------ */
+  const isMiniCollapsed = isCollapsed && effectiveCollapseMode === 'mini';
+
   return (
     <aside
       className={cn(
@@ -125,12 +141,17 @@ export function Sidebar({
       )}
       {...props}
     >
+      {/* دکمه تاگل شناور روی لبه بیرونی مرز سایدبار با تم هماهنگ */}
+      {showToggle && (effectiveCollapseMode !== 'hidden' || !isCollapsed) && (
+        <SidebarToggle sidebarVariant={variant} />
+      )}
+
       {/* هدر سایدبار */}
       <div
         className={cn(
           sidebarHeaderVariants({
             variant,
-            isCollapsed: isCollapsed && effectiveCollapseMode === 'mini',
+            isCollapsed: isMiniCollapsed,
           })
         )}
       >
@@ -143,23 +164,50 @@ export function Sidebar({
           </div>
         )}
 
-        {/* دکمه تاگل سایدبار فقط در صورت فعال بودن showToggle */}
-        {showToggle && (!isCollapsed || effectiveCollapseMode === 'mini') && (
+        {/* اکسترا در هدر (در صورت وجود) */}
+        {!isCollapsed && headerExtra && (
           <div className="flex items-center gap-1 shrink-0">
-            {!isCollapsed && headerExtra}
-            <SidebarToggle />
+            {headerExtra}
           </div>
         )}
       </div>
 
-      {/* محتوای آیتم‌ها و گروه‌ها */}
-      <div className="flex-1 overflow-y-auto px-2.5 py-3">
+      {/* خط جداکننده نرم با محوشدگی طرفین */}
+      {effectiveCollapseMode !== 'hidden' || !isCollapsed ? (
+        <div
+          className={sidebarHeaderDividerVariants({
+            variant,
+            isCollapsed: isMiniCollapsed,
+          })}
+          aria-hidden="true"
+        />
+      ) : null}
+
+      {/* محتوای آیتم‌ها و گروه‌ها با اسکرول مستقل */}
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 py-3 custom-scrollbar">
         {renderNavList()}
       </div>
 
       {/* فوتر سایدبار */}
       {footer && (!isCollapsed || effectiveCollapseMode === 'mini') && (
-        <div className="shrink-0 border-t p-2.5 overflow-hidden">{footer}</div>
+        <>
+          <div
+            className={sidebarHeaderDividerVariants({
+              variant,
+              isCollapsed: isMiniCollapsed,
+            })}
+            aria-hidden="true"
+          />
+          <div
+            className={cn(
+              'shrink-0 flex items-center',
+              isMiniCollapsed ? 'p-2 justify-center w-full' : 'p-2.5 w-full',
+              footerClassName
+            )}
+          >
+            {footer}
+          </div>
+        </>
       )}
     </aside>
   );
