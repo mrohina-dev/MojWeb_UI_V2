@@ -39,29 +39,15 @@ function getSlideStyle(
   customStyle?: React.CSSProperties
 ): React.CSSProperties {
   const isVertical = orientation === "vertical";
-  
   const gapDeduction = ((slidesPerView - 1) * gap) / slidesPerView;
   const slideBasis =
-    slidesPerView === 1
-      ? "100%"
-      : `calc(${100 / slidesPerView}% - ${gapDeduction}px)`;
-
-  if (isVertical) {
-    return {
-      flex: `0 0 ${slideBasis}`,
-      height: slideBasis,
-      maxHeight: slideBasis,
-      minHeight: 0,
-      width: "100%",
-      ...customStyle,
-    };
-  }
+    slidesPerView === 1 ? "100%" : `calc(${100 / slidesPerView}% - ${gapDeduction}px)`;
 
   return {
     flex: `0 0 ${slideBasis}`,
-    width: slideBasis,
-    maxWidth: slideBasis,
-    minWidth: 0,
+    ...(isVertical
+      ? { height: slideBasis, maxHeight: slideBasis, minHeight: 0, width: "100%" }
+      : { width: slideBasis, maxWidth: slideBasis, minWidth: 0 }),
     ...customStyle,
   };
 }
@@ -85,8 +71,9 @@ export const CarouselImage = React.forwardRef<HTMLImageElement, CarouselImagePro
         <img
           ref={ref}
           alt={alt}
+          draggable={false}
           className={cn(
-            "transition-transform duration-300",
+            "transition-transform duration-300 pointer-events-none select-none",
             isContain
               ? "max-h-full max-w-full object-contain"
               : "h-full w-full object-cover",
@@ -105,14 +92,8 @@ CarouselImage.displayName = "CarouselImage";
  */
 export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentProps>(
   ({ className, children, ...props }, ref) => {
-    const {
-      viewportRef,
-      orientation,
-      isRtl,
-      gap,
-      slidesPerView,
-      dragHandlers,
-    } = useCarousel();
+    const { viewportRef, orientation, isRtl, gap, slidesPerView, dragHandlers } =
+      useCarousel();
 
     const isVertical = orientation === "vertical";
 
@@ -207,6 +188,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       buttonsSize = "sm",
       autoPlay = false,
       autoPlayInterval = 3000,
+      pauseOnHover = true,
       loop = false,
       showDots = false,
       dotsPosition = "inside",
@@ -226,46 +208,52 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     const [canScrollPrev, setCanScrollPrev] = React.useState(false);
     const [canScrollNext, setCanScrollNext] = React.useState(false);
     const [snapCount, setSnapCount] = React.useState(0);
+    const [isPaused, setIsPaused] = React.useState(false);
 
+    // مدیریت درگ روان در سطح پنجره (Window)
     const isDraggingRef = React.useRef(false);
     const startXRef = React.useRef(0);
     const startYRef = React.useRef(0);
     const scrollLeftRef = React.useRef(0);
     const scrollTopRef = React.useRef(0);
 
-    const handleMouseDown = React.useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-      const el = viewportRef.current;
-      if (!el) return;
-      isDraggingRef.current = true;
-      startXRef.current = e.pageX - el.offsetLeft;
-      startYRef.current = e.pageY - el.offsetTop;
-      scrollLeftRef.current = el.scrollLeft;
-      scrollTopRef.current = el.scrollTop;
-    }, []);
-
-    const handleMouseMove = React.useCallback(
+    const handleMouseDown = React.useCallback(
       (e: React.MouseEvent<HTMLDivElement>) => {
-        if (!isDraggingRef.current) return;
         const el = viewportRef.current;
         if (!el) return;
-        e.preventDefault();
-        const x = e.pageX - el.offsetLeft;
-        const y = e.pageY - el.offsetTop;
-        const walkX = (x - startXRef.current) * 1.5;
-        const walkY = (y - startYRef.current) * 1.5;
+        isDraggingRef.current = true;
+        startXRef.current = e.pageX - el.offsetLeft;
+        startYRef.current = e.pageY - el.offsetTop;
+        scrollLeftRef.current = el.scrollLeft;
+        scrollTopRef.current = el.scrollTop;
 
-        if (orientation === "horizontal") {
-          el.scrollLeft = scrollLeftRef.current - walkX;
-        } else {
-          el.scrollTop = scrollTopRef.current - walkY;
-        }
+        const handleMouseMoveWindow = (moveEvent: MouseEvent) => {
+          if (!isDraggingRef.current || !viewportRef.current) return;
+          moveEvent.preventDefault();
+          const currentEl = viewportRef.current;
+          const x = moveEvent.pageX - currentEl.offsetLeft;
+          const y = moveEvent.pageY - currentEl.offsetTop;
+          const walkX = (x - startXRef.current) * 1.5;
+          const walkY = (y - startYRef.current) * 1.5;
+
+          if (orientation === "horizontal") {
+            currentEl.scrollLeft = scrollLeftRef.current - walkX;
+          } else {
+            currentEl.scrollTop = scrollTopRef.current - walkY;
+          }
+        };
+
+        const handleMouseUpWindow = () => {
+          isDraggingRef.current = false;
+          window.removeEventListener("mousemove", handleMouseMoveWindow);
+          window.removeEventListener("mouseup", handleMouseUpWindow);
+        };
+
+        window.addEventListener("mousemove", handleMouseMoveWindow);
+        window.addEventListener("mouseup", handleMouseUpWindow);
       },
       [orientation]
     );
-
-    const handleMouseUpOrLeave = React.useCallback(() => {
-      isDraggingRef.current = false;
-    }, []);
 
     const getSlides = React.useCallback((): HTMLElement[] => {
       const el = viewportRef.current;
@@ -279,10 +267,9 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       if (!el || slides.length === 0) return 0;
       const first = slides[0];
 
-      if (orientation === "horizontal") {
-        return first.offsetWidth + gap;
-      }
-      return first.offsetHeight + gap;
+      return orientation === "horizontal"
+        ? first.offsetWidth + gap
+        : first.offsetHeight + gap;
     }, [gap, getSlides, orientation]);
 
     const updateState = React.useCallback(() => {
@@ -320,7 +307,9 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
         setCanScrollNext(true);
       } else {
         setCanScrollPrev(currentScroll < -1 || currentScroll > 1);
-        setCanScrollNext(Math.abs(currentScroll) < maxScroll - 1 && index < calculatedMaxIndex);
+        setCanScrollNext(
+          Math.abs(currentScroll) < maxScroll - 1 && index < calculatedMaxIndex
+        );
       }
     }, [getScrollStep, getSlides, loop, orientation, slidesPerView]);
 
@@ -358,8 +347,9 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       scrollToIndex(selectedIndex + 1);
     }, [scrollToIndex, selectedIndex]);
 
+    // اسلاید خودکار به همراه توقف در هاور
     React.useEffect(() => {
-      if (!autoPlay) return;
+      if (!autoPlay || isPaused) return;
 
       const intervalId = setInterval(() => {
         const slides = getSlides();
@@ -373,18 +363,16 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
             if (loop) {
               scrollToIndex(0);
               return 0;
-            } else {
-              return prev;
             }
-          } else {
-            scrollToIndex(nextIndex);
-            return nextIndex;
+            return prev;
           }
+          scrollToIndex(nextIndex);
+          return nextIndex;
         });
       }, autoPlayInterval);
 
       return () => clearInterval(intervalId);
-    }, [autoPlay, autoPlayInterval, getSlides, loop, scrollToIndex, slidesPerView]);
+    }, [autoPlay, autoPlayInterval, getSlides, isPaused, loop, scrollToIndex, slidesPerView]);
 
     const handleScroll = React.useCallback(() => {
       if (typeof window !== "undefined") {
@@ -397,21 +385,31 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     const handleKeyDown = React.useCallback(
       (event: React.KeyboardEvent<HTMLDivElement>) => {
         const isVertical = orientation === "vertical";
+
         if (!isVertical && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
           event.preventDefault();
           const forward = event.key === "ArrowRight";
 
           if (isRtl) {
-            if (forward) scrollNext();
-            else scrollPrev();
+            if (forward) {
+              scrollNext();
+            } else {
+              scrollPrev();
+            }
           } else {
-            if (forward) scrollPrev();
-            else scrollNext();
+            if (forward) {
+              scrollPrev();
+            } else {
+              scrollNext();
+            }
           }
         } else if (isVertical && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
           event.preventDefault();
-          if (event.key === "ArrowDown") scrollNext();
-          else scrollPrev();
+          if (event.key === "ArrowDown") {
+            scrollNext();
+          } else {
+            scrollPrev();
+          }
         }
       },
       [isRtl, orientation, scrollNext, scrollPrev]
@@ -429,9 +427,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       const el = viewportRef.current;
       if (!el || typeof ResizeObserver === "undefined") return;
 
-      const observer = new ResizeObserver(() => {
-        updateState();
-      });
+      const observer = new ResizeObserver(() => updateState());
       observer.observe(el);
       return () => observer.disconnect();
     }, [updateState]);
@@ -439,11 +435,8 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     const dragHandlers = React.useMemo(
       () => ({
         onMouseDown: handleMouseDown,
-        onMouseMove: handleMouseMove,
-        onMouseUp: handleMouseUpOrLeave,
-        onMouseLeave: handleMouseUpOrLeave,
       }),
-      [handleMouseDown, handleMouseMove, handleMouseUpOrLeave]
+      [handleMouseDown]
     );
 
     const contextValue = React.useMemo<CarouselContextValue>(
@@ -485,17 +478,13 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
     );
 
     const isVertical = orientation === "vertical";
-
     const hasCustomContent = React.Children.toArray(children).some(
       (child) =>
         React.isValidElement(child) &&
         (child.type as { displayName?: string })?.displayName === "CarouselContent"
     );
 
-    const buttonProps = {
-      variant: buttonsVariant,
-      size: buttonsSize,
-    };
+    const buttonProps = { variant: buttonsVariant, size: buttonsSize };
 
     const isBothBottom =
       showButtons &&
@@ -504,10 +493,9 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
       (dotsPosition === "bottom" || dotsPosition === "outside");
 
     const isBothTop =
-      showButtons &&
-      buttonsPosition === "top" &&
-      showDots &&
-      dotsPosition === "top";
+      showButtons && buttonsPosition === "top" && showDots && dotsPosition === "top";
+
+    const isOutside = showButtons && buttonsPosition === "outside";
 
     const renderButtons = () => {
       if (!showButtons) return null;
@@ -523,7 +511,10 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
                   : "inset-y-0 inset-s-3 items-center"
               )}
             >
-              <CarouselPrevious {...buttonProps} className="pointer-events-auto backdrop-blur-xs" />
+              <CarouselPrevious
+                {...buttonProps}
+                className="pointer-events-auto backdrop-blur-xs"
+              />
             </div>
             <div
               className={cn(
@@ -533,7 +524,10 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
                   : "inset-y-0 inset-e-3 items-center"
               )}
             >
-              <CarouselNext {...buttonProps} className="pointer-events-auto backdrop-blur-xs" />
+              <CarouselNext
+                {...buttonProps}
+                className="pointer-events-auto backdrop-blur-xs"
+              />
             </div>
           </>
         );
@@ -544,23 +538,23 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
           <>
             <div
               className={cn(
-                "absolute flex",
+                "pointer-events-none absolute z-20 flex",
                 isVertical
-                  ? "-top-10 inset-x-0 justify-center"
-                  : "-inset-s-12 inset-y-0 items-center"
+                  ? "top-1 inset-x-0 justify-center"
+                  : "inset-s-1 inset-y-0 items-center"
               )}
             >
-              <CarouselPrevious {...buttonProps} />
+              <CarouselPrevious {...buttonProps} className="pointer-events-auto" />
             </div>
             <div
               className={cn(
-                "absolute flex",
+                "pointer-events-none absolute z-20 flex",
                 isVertical
-                  ? "-bottom-10 inset-x-0 justify-center"
-                  : "-inset-e-12 inset-y-0 items-center"
+                  ? "bottom-1 inset-x-0 justify-center"
+                  : "inset-e-1 inset-y-0 items-center"
               )}
             >
-              <CarouselNext {...buttonProps} />
+              <CarouselNext {...buttonProps} className="pointer-events-auto" />
             </div>
           </>
         );
@@ -606,32 +600,19 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
 
     const renderOutsideDots = () => {
       if (!showDots || dotsPosition === "inside") return null;
-
       if (dotsPosition === "top" && isBothTop) return null;
       if ((dotsPosition === "outside" || dotsPosition === "bottom") && isBothBottom) return null;
 
-      if (dotsPosition === "top") {
-        return (
-          <div className="mb-3 flex justify-center">
-            <CarouselDots />
-          </div>
-        );
-      }
-
-      if (dotsPosition === "outside" || dotsPosition === "bottom") {
-        return (
-          <div
-            className={cn(
-              "flex justify-center",
-              isVertical ? "mt-0 ms-3 items-center" : "mt-3"
-            )}
-          >
-            <CarouselDots />
-          </div>
-        );
-      }
-
-      return null;
+      return (
+        <div
+          className={cn(
+            "flex justify-center",
+            dotsPosition === "top" ? "mb-3" : isVertical ? "ms-3 items-center" : "mt-3"
+          )}
+        >
+          <CarouselDots />
+        </div>
+      );
     };
 
     const renderCounter = () => {
@@ -661,14 +642,16 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
           aria-label={ariaLabel}
           tabIndex={0}
           onKeyDown={handleKeyDown}
+          onMouseEnter={() => pauseOnHover && setIsPaused(true)}
+          onMouseLeave={() => pauseOnHover && setIsPaused(false)}
           className={cn(
             carouselVariants({ orientation }),
-            isVertical ? "h-87.5 max-h-full" : "w-full",
+            isVertical && "h-80",
             className
           )}
           {...props}
         >
-          {/* حالت ترکیبی بالا */}
+          {/* ترکیب بالا */}
           {isBothTop && (
             <div className="mb-3 flex items-center justify-center gap-3">
               <CarouselPrevious {...buttonProps} />
@@ -677,15 +660,20 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
             </div>
           )}
 
-          {/* حالت‌های مستقل بالا */}
           {!isBothTop && buttonsPosition === "top" && renderButtons()}
           {!isBothTop && dotsPosition === "top" && renderOutsideDots()}
 
-          {/* بدنه و کانتینر اصلی کاروسل */}
+          {/* محتوا */}
           {hasCustomContent ? (
             children
           ) : (
-            <div className="relative h-full w-full overflow-hidden">
+            <div
+              className={cn(
+                "relative h-full w-full",
+                // ایجاد فضای امن برای دکمه‌های خارج اسلایدر
+                isOutside && (isVertical ? "py-11" : "px-11")
+              )}
+            >
               {(buttonsPosition === "inside" || buttonsPosition === "outside") && renderButtons()}
               {renderInsideDots()}
               {renderCounter()}
@@ -693,7 +681,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
             </div>
           )}
 
-          {/* حالت ترکیبی پایین */}
+          {/* ترکیب پایین */}
           {isBothBottom && (
             <div className="mt-3 flex items-center justify-center gap-3">
               <CarouselPrevious {...buttonProps} />
@@ -702,7 +690,6 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>(
             </div>
           )}
 
-          {/* حالت‌های مستقل پایین / بیرون */}
           {!isBothBottom && (dotsPosition === "outside" || dotsPosition === "bottom") && renderOutsideDots()}
           {!isBothBottom && buttonsPosition === "bottom" && renderButtons()}
         </div>
