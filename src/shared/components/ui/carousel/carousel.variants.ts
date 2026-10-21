@@ -1,10 +1,10 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
-export const carouselVariants = cva("relative isolate", {
+export const carouselVariants = cva("relative isolate select-none outline-none", {
   variants: {
     orientation: {
-      horizontal: "",
-      vertical: "",
+      horizontal: "w-full",
+      vertical: "min-h-0",
     },
   },
   defaultVariants: {
