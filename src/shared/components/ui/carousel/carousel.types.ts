@@ -20,12 +20,33 @@ export type CarouselCounterPosition =
 /** نحوه فیت شدن تصویر در اسلاید */
 export type CarouselImageFit = "cover" | "contain";
 
-/** اطلاعات کامل هر اسلاید */
-export interface CarouselSlide {
-  id: string | number;
-  content: React.ReactNode;
+/** آیتم داده‌محور استاندارد کاروسل */
+export interface CarouselSlideItem {
+  /** شناسه یکتا برای اسلاید (در صورت عدم ارسال از index استفاده می‌شود) */
+  id?: string | number;
+  /** آدرس تصویر اسلاید */
+  url?: string;
+  /** متن جایگزین تصویر جهت دسترس‌پذیری */
+  alt?: string;
+  /** عنوان اسلاید */
+  title?: React.ReactNode;
+  /** توضیح کوتاه یا متن تکمیلی اسلاید */
+  description?: React.ReactNode;
+  /** رنگ، گرادینت یا کلاس پس‌زمینه اسلاید */
+  bg?: string;
+  /** لینک مقصد کلیک روی کل اسلاید */
+  href?: string;
+  /** شیوه باز شدن لینک */
+  target?: "_blank" | "_self";
+  /** برچسب یا نشان روی اسلاید (مثلاً: ویژه، جدید، تخفیف) */
+  badge?: React.ReactNode;
+  /** تابع رندر اختصاصی مخصوص همین تک‌اسلاید */
+  render?: (item: CarouselSlideItem, index: number) => React.ReactNode;
+  /** امکان ارسال پراپرتی‌های داده‌ای دلخواه اضافی */
+  [key: string]: unknown;
 }
 
+/** اطلاعات کانتکست کاروسل */
 export interface CarouselContextValue {
   /** اسکرول به اسلاید قبلی (هوشمند نسبت به dir) */
   scrollPrev: () => void;
@@ -62,7 +83,13 @@ export interface CarouselContextValue {
 
 export interface CarouselProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
-  children: React.ReactNode;
+  /** محتوای فرزند برای ترکیب اتمیک (اختیاری در صورت ارسال items) */
+  children?: React.ReactNode;
+  /** لیست داده‌های اسلایدها برای رندر خودکار */
+  items?: CarouselSlideItem[];
+  /** تابع رندر سفارشی برای آیتم‌های داده‌محور */
+  renderItem?: (item: CarouselSlideItem, index: number) => React.ReactNode;
+
   orientation?: CarouselOrientation;
   /** جهت اسکرول - پیش‌فرض RTL */
   dir?: "rtl" | "ltr";
