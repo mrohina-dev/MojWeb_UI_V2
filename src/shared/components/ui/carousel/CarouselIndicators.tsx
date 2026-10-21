@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 import { useCarousel } from "./carousel.context";
@@ -42,8 +44,8 @@ export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
                     ? "h-5 w-2 bg-primary"
                     : "h-2 w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
                   : isActive
-                  ? "w-5 h-2 bg-primary"
-                  : "w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/50",
+                    ? "w-5 h-2 bg-primary"
+                    : "w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/50",
                 dotClassName,
                 isActive && activeDotClassName
               )}
