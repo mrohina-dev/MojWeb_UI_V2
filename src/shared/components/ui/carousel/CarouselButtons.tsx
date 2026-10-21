@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
@@ -6,19 +8,24 @@ import { useCarousel } from "./carousel.context";
 import type { CarouselButtonProps } from "./carousel.types";
 
 /**
- * دکمه اسکرول به اسلاید قبلی
+ * دکمه اسکرول به اسلاید قبلی با پشتیبانی خودکار از جهت عمودی/افقی و RTL
  */
 export const CarouselPrevious = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
-  ({ className, variant = "secondary", size = "sm", autoDisable = true, shape = "circle", ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "secondary",
+      size = "sm",
+      autoDisable = true,
+      shape = "circle",
+      ...props
+    },
+    ref
+  ) => {
     const { orientation, scrollPrev, canScrollPrev, isRtl } = useCarousel();
     const isVertical = orientation === "vertical";
 
-    // در حالت افقی RTL: دکمه قبلی به سمت راست اشاره می‌کند
-    const Icon = isVertical
-      ? ChevronUp
-      : isRtl
-      ? ChevronRight
-      : ChevronLeft;
+    const Icon = isVertical ? ChevronUp : isRtl ? ChevronRight : ChevronLeft;
 
     return (
       <Button
@@ -41,19 +48,24 @@ export const CarouselPrevious = React.forwardRef<HTMLButtonElement, CarouselButt
 CarouselPrevious.displayName = "CarouselPrevious";
 
 /**
- * دکمه اسکرول به اسلاید بعدی
+ * دکمه اسکرول به اسلاید بعدی با پشتیبانی خودکار از جهت عمودی/افقی و RTL
  */
 export const CarouselNext = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
-  ({ className, variant = "secondary", size = "sm", autoDisable = true, shape = "circle", ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "secondary",
+      size = "sm",
+      autoDisable = true,
+      shape = "circle",
+      ...props
+    },
+    ref
+  ) => {
     const { orientation, scrollNext, canScrollNext, isRtl } = useCarousel();
     const isVertical = orientation === "vertical";
 
-    // در حالت افقی RTL: دکمه بعدی به سمت چپ اشاره می‌کند
-    const Icon = isVertical
-      ? ChevronDown
-      : isRtl
-      ? ChevronLeft
-      : ChevronRight;
+    const Icon = isVertical ? ChevronDown : isRtl ? ChevronLeft : ChevronRight;
 
     return (
       <Button
