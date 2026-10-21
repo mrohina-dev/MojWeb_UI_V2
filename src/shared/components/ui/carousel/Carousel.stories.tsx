@@ -1,14 +1,20 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import Carousel, { CarouselContent, CarouselItem, CarouselImage } from "./Carousel";
-import { CarouselPrevious, CarouselNext } from "./CarouselButtons";
-import { CarouselDots, CarouselCounter } from "./CarouselIndicators";
-import type { CarouselSlideItem } from "./carousel.types";
+import Carousel, {
+  CarouselContent,
+  CarouselItem,
+  CarouselImage,
+  CarouselPrevious,
+  CarouselNext,
+  CarouselDots,
+  CarouselCounter,
+  type CarouselSlideItem,
+} from "@/shared/components/ui/carousel";
+import { cn } from "@/shared/lib/utils";
 
 import accessibilityImg from "@/stories/assets/accessibility.png";
 import assetsImg from "@/stories/assets/assets.png";
 import contextImg from "@/stories/assets/context.png";
 import docsImg from "@/stories/assets/docs.png";
-import { cn } from "@/shared/lib/utils";
 
 const meta: Meta<typeof Carousel> = {
   title: "Shared/UI/Carousel",

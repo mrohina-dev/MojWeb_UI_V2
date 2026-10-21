@@ -160,3 +160,27 @@ export interface CarouselCounterProps extends React.HTMLAttributes<HTMLDivElemen
   /** فرمت‌بندی سفارشی متن (پیش‌فرض: N / Total) */
   formatText?: (current: number, total: number) => React.ReactNode;
 }
+
+export interface UseCarouselControlsProps {
+  props: CarouselProps;
+  isVertical: boolean;
+}
+
+export interface CarouselDefaultSlideProps {
+    item: CarouselSlideItem;
+    index: number;
+    isVertical: boolean;
+}
+
+export interface UseCarouselEngineProps {
+    orientation: CarouselOrientation;
+    dir?: "rtl" | "ltr";
+    slidesPerView: 1 | 2 | 3 | 4;
+    gap: number;
+    autoPlay: boolean;
+    autoPlayInterval: number;
+    pauseOnHover: boolean;
+    loop: boolean;
+    items?: CarouselSlideItem[];
+}
+
