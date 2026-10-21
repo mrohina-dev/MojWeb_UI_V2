@@ -123,7 +123,7 @@ export const Playground: Story = {
     return (
       <div
         className={cn(
-          "max-w-full overflow-x-hidden mx-auto font-sans transition-all duration-300",
+          "max-w-full mx-auto font-sans transition-all duration-300",
           isVertical ? "w-80 h-112" : "w-130"
         )}
       >
@@ -165,11 +165,10 @@ export const Playground: Story = {
 
 /**
  * ۲. حالت بدون برش تصاویر (No Crop / Contain with Letterbox Background)
- * در این حالت تصاویر هیچ‌وقت بریده نمی‌شوند و در مرکز با حفظ تناسب و پس‌زمینه هماهنگ قرار می‌گیرند.
  */
 export const NoCropAspectFit: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="w-130 max-w-full mx-auto font-sans">
       <div className="mb-2">
         <span className="text-xs font-semibold text-muted-foreground">حالت بدون کراپ با پس‌زمینه خاکستری خنثی</span>
       </div>
@@ -209,7 +208,7 @@ export const NoCropAspectFit: Story = {
  */
 export const Default: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="w-130 max-w-full mx-auto font-sans">
       <Carousel {...args}>
         {sampleSlides.map((slide) => (
           <div
@@ -266,7 +265,7 @@ export const ButtonsPositions: Story = {
         </Carousel>
       </div>
 
-      <div className="px-10">
+      <div>
         <p className="text-xs font-bold text-muted-foreground mb-2">موقعیت بیرون (Outside Position)</p>
         <Carousel orientation="horizontal" dir="rtl" slidesPerView={1} gap={12} showButtons buttonsPosition="outside" buttonsVariant="primary">
           {sampleSlides.map((slide) => (
@@ -296,7 +295,7 @@ export const ButtonsPositions: Story = {
  */
 export const LTRDirection: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans" dir="ltr">
+    <div className="w-130 max-w-full mx-auto font-sans" dir="ltr">
       <div className="flex items-center justify-between mb-2">
         <h3 className="font-bold text-foreground">Featured Products (LTR View)</h3>
       </div>
@@ -333,7 +332,7 @@ export const LTRDirection: Story = {
  */
 export const MultiSlideView: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="w-130 max-w-full mx-auto font-sans">
       <Carousel {...args}>
         {sampleSlides.map((slide) => (
           <div
@@ -367,7 +366,7 @@ export const MultiSlideView: Story = {
  */
 export const AutoPlayLoop: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="w-130 max-w-full mx-auto font-sans">
       <div className="mb-3 flex items-center justify-between">
         <span className="text-xs font-semibold text-muted-foreground">چرخش خودکار هر ۲.۵ ثانیه + حلقه بی‌نهایت</span>
       </div>
@@ -407,7 +406,7 @@ export const AutoPlayLoop: Story = {
  */
 export const InfiniteLoop: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="w-130 max-w-full mx-auto font-sans">
       <Carousel {...args}>
         {sampleSlides.map((slide) => (
           <div
@@ -440,7 +439,7 @@ export const InfiniteLoop: Story = {
  */
 export const VerticalWithButtons: Story = {
   render: (args) => (
-    <div className="h-100 w-85 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="h-100 w-85 max-w-full mx-auto font-sans">
       <Carousel {...args}>
         {sampleSlides.map((slide) => (
           <div
@@ -475,7 +474,7 @@ export const VerticalWithButtons: Story = {
  */
 export const VerticalMultiSlide: Story = {
   render: (args) => (
-    <div className="h-112 w-85 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="h-112 w-85 max-w-full mx-auto font-sans">
       <Carousel {...args}>
         {sampleSlides.map((slide) => (
           <div
@@ -599,7 +598,7 @@ export const CounterPositions: Story = {
  */
 export const FullFeatured: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="w-130 max-w-full mx-auto font-sans">
       <Carousel {...args}>
         {sampleSlides.map((slide) => (
           <div
@@ -638,7 +637,7 @@ export const FullFeatured: Story = {
  */
 export const CustomAtomicCompound: StoryObj<typeof Carousel> = {
   render: () => (
-    <div className="w-130 max-w-full overflow-x-hidden mx-auto font-sans">
+    <div className="w-130 max-w-full mx-auto font-sans">
       <Carousel dir="rtl" slidesPerView={1} gap={16} loop>
         <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
           <div className="flex items-center gap-2">
