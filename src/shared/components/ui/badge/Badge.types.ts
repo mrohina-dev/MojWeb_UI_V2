@@ -1,7 +1,6 @@
 import * as React from 'react';
 import type { BadgeVariantProps } from './Badge.variants';
-
-export type ComponentSize = 'sm' | 'default' | 'lg' | 'xl' | 'full';
+import type { ComponentSize } from '@/shared/types/ui.types';
 
 export type BadgeSize = ComponentSize | 'dot' | 'counter';
 

@@ -32,7 +32,7 @@ const meta = {
     },
     size: {
       control: 'select',
-      options: ['dot', 'counter', 'sm', 'default', 'lg', 'xl', 'full'],
+      options: ['dot', 'counter', 'xs', 'sm', 'default', 'lg', 'xl', 'full'],
       description: 'اندازه بج بر اساس استاندارد سیستم و حالات اختصاصی',
     },
     placement: {
@@ -78,8 +78,8 @@ export const Default: Story = {
 // ۲. تمام واریانت‌های رنگی (Solid, Subtle, Outline)
 export const AllVariants: Story = {
   render: () => (
-    <div className="flex flex-col gap-5 text-right font-sans">
-      {/* سالید های اصلی */}
+    <div className="flex max-w-full flex-col gap-5 overflow-x-hidden text-right font-sans">
+      {/* سالیدهای اصلی */}
       <div className="flex flex-col gap-2">
         <span className="text-xs font-medium text-muted-foreground">رنگ‌های اصلی (Solid):</span>
         <div className="flex flex-wrap items-center gap-2">
@@ -110,11 +110,12 @@ export const AllVariants: Story = {
   ),
 };
 
-// ۳. تمام مقیاس‌های سایزبندی سیستم
+// ۳. تمام مقیاس‌های سایزبندی سیستم (با پشتیبانی از xs)
 export const Sizes: Story = {
   render: () => (
-    <div className="flex flex-col gap-4 font-sans">
+    <div className="flex max-w-full flex-col gap-4 overflow-x-hidden font-sans">
       <div className="flex flex-wrap items-center gap-3">
+        <Badge size="xs" variant="primary">خیلی کوچک (xs)</Badge>
         <Badge size="sm" variant="primary">کوچک (sm)</Badge>
         <Badge size="default" variant="primary">پیش‌فرض (default)</Badge>
         <Badge size="lg" variant="primary">بزرگ (lg)</Badge>
@@ -134,7 +135,7 @@ export const Sizes: Story = {
 // ۴. وضعیت‌های مختلف شمارنده (Counter)
 export const CounterStates: Story = {
   render: () => (
-    <div className="flex flex-wrap items-center gap-5 text-xs text-muted-foreground font-sans">
+    <div className="flex max-w-full flex-wrap items-center gap-5 overflow-x-hidden text-xs text-muted-foreground font-sans">
       <div className="flex items-center gap-1.5">
         <span>تعداد عادی:</span>
         <Badge count={7} variant="destructive" />
@@ -162,7 +163,7 @@ export const CounterStates: Story = {
 // ۵. نشانگر نقطه‌ای (Dot Badge)
 export const DotBadges: Story = {
   render: () => (
-    <div className="flex items-center gap-4 font-sans">
+    <div className="flex max-w-full items-center gap-4 overflow-x-hidden font-sans">
       <div className="flex items-center gap-2">
         <Badge dot variant="success" />
         <span className="text-sm">آنلاین</span>
@@ -182,7 +183,7 @@ export const DotBadges: Story = {
 // ۶. موقعیت‌دهی روی آیکون‌ها و المان‌ها (RTL Placements)
 export const PlacementOnIcons: Story = {
   render: () => (
-    <div className="flex items-center gap-8 py-4 font-sans">
+    <div className="flex max-w-full items-center gap-8 py-4 overflow-x-hidden font-sans">
       {/* دکمه با شمارنده در گوشه بالا */}
       <div className="relative inline-flex items-center justify-center rounded-lg border border-border p-2.5 bg-card">
         <Bell className="size-5 text-foreground" />
