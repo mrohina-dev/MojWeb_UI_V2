@@ -1,4 +1,4 @@
-import type React from "react";
+import type * as React from "react";
 import type { ButtonProps } from "@/shared/components/ui/button";
 
 export type CarouselOrientation = "horizontal" | "vertical";
@@ -54,12 +54,9 @@ export interface CarouselContextValue {
   imageFit: CarouselImageFit;
   /** کلاس رنگ پس‌زمینه در اطراف عکس contain */
   imageBackground: string;
-  /** هندلرهای موس برای درگ */
+  /** هندلرهای موس برای درگ روان */
   dragHandlers: {
     onMouseDown: (e: React.MouseEvent<HTMLDivElement>) => void;
-    onMouseMove: (e: React.MouseEvent<HTMLDivElement>) => void;
-    onMouseUp: () => void;
-    onMouseLeave: () => void;
   };
 }
 
@@ -87,6 +84,8 @@ export interface CarouselProps
   autoPlay?: boolean;
   /** بازه زمانی چرخش خودکار (میلی‌ثانیه) - پیش‌فرض: 3000 */
   autoPlayInterval?: number;
+  /** توقف خودکار هنگام هاور موس - پیش‌فرض: true */
+  pauseOnHover?: boolean;
   /** حلقه بی‌نهایت اسلایدها */
   loop?: boolean;
 
@@ -102,7 +101,7 @@ export interface CarouselProps
 
   /** شیوه نمایش تصاویر داخل اسلایدها: cover یا contain (جلوگیری از کراپ) */
   imageFit?: CarouselImageFit;
-  /** رنگ پس‌زمینه حاشیه اسلاید در حالت contain (مانند bg-muted/50 یا bg-neutral-900) */
+  /** رنگ پس‌زمینه حاشیه اسلاید در حالت contain (مانند bg-muted/40 یا bg-neutral-900) */
   imageBackground?: string;
 }
 
