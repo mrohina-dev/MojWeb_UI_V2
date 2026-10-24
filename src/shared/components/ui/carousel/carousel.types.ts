@@ -120,6 +120,7 @@ export interface CarouselCounterProps extends React.HTMLAttributes<HTMLDivElemen
 export interface UseCarouselControlsProps {
   props: CarouselProps;
   isVertical: boolean;
+  isRtl?: boolean;
 }
 
 export interface CarouselDefaultSlideProps {

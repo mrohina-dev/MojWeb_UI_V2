@@ -10,19 +10,9 @@ import type { CarouselDotsProps, CarouselCounterProps } from "./carousel.types";
  * نشانگرهای نقطه‌ای اسلایدها با امکان کلیک و انتخاب مستقیم اسلاید
  */
 export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
-  (
-    {
-      className,
-      dotClassName,
-      activeDotClassName,
-      variant = "primary",
-      ...props
-    },
-    ref
-  ) => {
-    const { totalSlides, selectedIndex, scrollToIndex, orientation } = useCarousel();
+  ({ className, dotClassName, activeDotClassName, variant = "primary", ...props }, ref) => {
+    const { totalSlides, selectedIndex, scrollToIndex, orientation, isRtl } = useCarousel();
     const isVertical = orientation === "vertical";
-
     if (totalSlides <= 1) return null;
 
     return (
@@ -30,6 +20,7 @@ export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
         ref={ref}
         role="tablist"
         aria-label="اسلایدهای کاروسل"
+        dir={isRtl ? "rtl" : "ltr"}
         className={cn(
           "z-10 flex items-center justify-center gap-1.5",
           isVertical ? "flex-col" : "flex-row",
@@ -67,6 +58,7 @@ export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
     );
   }
 );
+
 CarouselDots.displayName = "CarouselDots";
 
 /**

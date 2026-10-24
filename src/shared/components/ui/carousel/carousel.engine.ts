@@ -233,20 +233,10 @@ export function useCarouselEngine({
 
             if (!isVertical && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
                 event.preventDefault();
-                const forward = event.key === "ArrowRight";
-
-                if (isRtl) {
-                    if (forward) {
-                        scrollNext();
-                    } else {
-                        scrollPrev();
-                    }
+                if (event.key === "ArrowRight") {
+                    scrollNext();
                 } else {
-                    if (forward) {
-                        scrollPrev();
-                    } else {
-                        scrollNext();
-                    }
+                    scrollPrev();
                 }
             } else if (isVertical && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
                 event.preventDefault();
@@ -257,7 +247,7 @@ export function useCarouselEngine({
                 }
             }
         },
-        [isRtl, orientation, scrollNext, scrollPrev]
+        [orientation, scrollNext, scrollPrev]
     );
 
     return {

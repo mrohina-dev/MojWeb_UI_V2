@@ -142,7 +142,11 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
     items,
   });
 
-  const controls = useCarouselControls({ props, isVertical });
+  const controls = useCarouselControls({
+    props,
+    isVertical,
+    isRtl: engine.isRtl,
+  });
 
   const contextValue = React.useMemo<CarouselContextValue>(
     () => ({

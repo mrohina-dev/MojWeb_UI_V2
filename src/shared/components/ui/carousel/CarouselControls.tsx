@@ -6,7 +6,7 @@ import { CarouselPrevious, CarouselNext } from "./CarouselButtons";
 import { CarouselDots, CarouselCounter } from "./CarouselIndicators";
 import type { UseCarouselControlsProps } from "./carousel.types";
 
-export function useCarouselControls({ props, isVertical }: UseCarouselControlsProps) {
+export function useCarouselControls({ props, isVertical, isRtl = false }: UseCarouselControlsProps) {
   const {
     showButtons,
     buttonsPosition = "inside",
@@ -34,10 +34,43 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
       (dotsPosition === "bottom" || dotsPosition === "outside")
   );
 
+  // در LTR دکمه Previous سمت چپ و Next سمت راست است. در RTL دکمه Previous راست و Next چپ است.
+  const prevPositionClass = React.useMemo(() => {
+    if (isVertical) {
+      return buttonsPosition === "inside"
+        ? "inset-x-0 top-3 justify-center"
+        : "top-1 inset-x-0 justify-center";
+    }
+    if (isRtl) {
+      return buttonsPosition === "inside"
+        ? "inset-y-0 right-3 items-center"
+        : "right-1 inset-y-0 items-center";
+    }
+    return buttonsPosition === "inside"
+      ? "inset-y-0 left-3 items-center"
+      : "left-1 inset-y-0 items-center";
+  }, [buttonsPosition, isRtl, isVertical]);
+
+  const nextPositionClass = React.useMemo(() => {
+    if (isVertical) {
+      return buttonsPosition === "inside"
+        ? "inset-x-0 bottom-3 justify-center"
+        : "bottom-1 inset-x-0 justify-center";
+    }
+    if (isRtl) {
+      return buttonsPosition === "inside"
+        ? "inset-y-0 left-3 items-center"
+        : "left-1 inset-y-0 items-center";
+    }
+    return buttonsPosition === "inside"
+      ? "inset-y-0 right-3 items-center"
+      : "right-1 inset-y-0 items-center";
+  }, [buttonsPosition, isRtl, isVertical]);
+
   const renderTopSection = React.useCallback(() => {
     if (isBothTop) {
       return (
-        <div className="mb-3 flex items-center justify-center gap-3">
+        <div className="mb-3 flex items-center justify-center gap-3" dir={isRtl ? "rtl" : "ltr"}>
           <CarouselPrevious {...buttonProps} />
           <CarouselDots variant={dotsVariant} />
           <CarouselNext {...buttonProps} />
@@ -47,7 +80,13 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
     return (
       <>
         {showButtons && buttonsPosition === "top" && (
-          <div className="mb-3 flex items-center justify-end gap-2">
+          <div
+            className={cn(
+              "mb-3 flex items-center gap-2",
+              isRtl ? "justify-start" : "justify-end"
+            )}
+            dir={isRtl ? "rtl" : "ltr"}
+          >
             <CarouselPrevious {...buttonProps} />
             <CarouselNext {...buttonProps} />
           </div>
@@ -59,12 +98,12 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
         )}
       </>
     );
-  }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothTop, showButtons, showDots]);
+  }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothTop, isRtl, showButtons, showDots]);
 
   const renderBottomSection = React.useCallback(() => {
     if (isBothBottom) {
       return (
-        <div className="mt-3 flex items-center justify-center gap-3">
+        <div className="mt-3 flex items-center justify-center gap-3" dir={isRtl ? "rtl" : "ltr"}>
           <CarouselPrevious {...buttonProps} />
           <CarouselDots variant={dotsVariant} />
           <CarouselNext {...buttonProps} />
@@ -79,50 +118,28 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
           </div>
         )}
         {showButtons && buttonsPosition === "bottom" && (
-          <div className="mt-3 flex items-center justify-center gap-2">
+          <div className="mt-3 flex items-center justify-center gap-2" dir={isRtl ? "rtl" : "ltr"}>
             <CarouselPrevious {...buttonProps} />
             <CarouselNext {...buttonProps} />
           </div>
         )}
       </>
     );
-  }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothBottom, isVertical, showButtons, showDots]);
+  }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothBottom, isRtl, isVertical, showButtons, showDots]);
 
   const renderFloatingElements = React.useCallback(() => {
     return (
       <>
-        {/* دکمه‌های ناوبری در حالت داخل یا حاشیه بیرونی */}
+        {/* دکمه‌های ناوبری شناور */}
         {showButtons && (buttonsPosition === "inside" || buttonsPosition === "outside") && (
           <>
-            <div
-              className={cn(
-                "pointer-events-none absolute z-10 flex",
-                buttonsPosition === "inside"
-                  ? isVertical
-                    ? "inset-x-0 top-3 justify-center"
-                    : "inset-y-0 inset-s-3 items-center"
-                  : isVertical
-                    ? "top-1 inset-x-0 justify-center"
-                    : "inset-s-1 inset-y-0 items-center"
-              )}
-            >
+            <div className={cn("pointer-events-none absolute z-10 flex", prevPositionClass)}>
               <CarouselPrevious
                 {...buttonProps}
                 className={cn("pointer-events-auto", buttonsPosition === "inside" && "backdrop-blur-xs")}
               />
             </div>
-            <div
-              className={cn(
-                "pointer-events-none absolute z-10 flex",
-                buttonsPosition === "inside"
-                  ? isVertical
-                    ? "inset-x-0 bottom-3 justify-center"
-                    : "inset-y-0 inset-e-3 items-center"
-                  : isVertical
-                    ? "bottom-1 inset-x-0 justify-center"
-                    : "inset-e-1 inset-y-0 items-center"
-              )}
-            >
+            <div className={cn("pointer-events-none absolute z-10 flex", nextPositionClass)}>
               <CarouselNext
                 {...buttonProps}
                 className={cn("pointer-events-auto", buttonsPosition === "inside" && "backdrop-blur-xs")}
@@ -136,7 +153,11 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
           <div
             className={cn(
               "pointer-events-none absolute z-10 flex",
-              isVertical ? "inset-y-0 inset-e-3 items-center" : "inset-x-0 bottom-3 justify-center"
+              isVertical
+                ? isRtl
+                  ? "inset-y-0 left-3 items-center"
+                  : "inset-y-0 right-3 items-center"
+                : "inset-x-0 bottom-3 justify-center"
             )}
           >
             <CarouselDots
@@ -152,10 +173,10 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
             className={cn(
               "pointer-events-none absolute z-10",
               {
-                "top-start": "top-3 inset-s-3",
-                "top-end": "top-3 inset-e-3",
-                "bottom-start": "bottom-3 inset-s-3",
-                "bottom-end": "bottom-3 inset-e-3",
+                "top-start": isRtl ? "top-3 right-3" : "top-3 left-3",
+                "top-end": isRtl ? "top-3 left-3" : "top-3 right-3",
+                "bottom-start": isRtl ? "bottom-3 right-3" : "bottom-3 left-3",
+                "bottom-end": isRtl ? "bottom-3 left-3" : "bottom-3 right-3",
                 "bottom-center": "bottom-3 inset-x-0 mx-auto w-fit",
               }[counterPosition]
             )}
@@ -171,7 +192,10 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
     counterPosition,
     dotsPosition,
     dotsVariant,
+    isRtl,
     isVertical,
+    nextPositionClass,
+    prevPositionClass,
     showButtons,
     showCounter,
     showDots,
