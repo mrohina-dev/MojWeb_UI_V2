@@ -43,7 +43,8 @@ const meta: Meta<typeof Carousel> = {
     imageFit: {
       control: "radio",
       options: ["cover", "contain"],
-      description: "حالت فیت شدن تصاویر (cover برای پر کردن کامل، contain برای جلوگیری از هرگونه کراپ)",
+      description:
+        "حالت فیت شدن تصاویر (cover برای پر کردن کامل، contain برای جلوگیری از هرگونه کراپ)",
     },
     imageBackground: {
       control: "text",
@@ -95,6 +96,22 @@ const meta: Meta<typeof Carousel> = {
       options: ["inside", "outside", "top", "bottom"],
       description: "موقعیت قرارگیری دات‌ها",
     },
+    dotsVariant: {
+      control: "select",
+      options: [
+        "primary",
+        "default",
+        "secondary",
+        "destructive",
+        "success",
+        "warning",
+        "lightPrimary",
+        "muted",
+        "ghost",
+        "link",
+      ],
+      description: "واریانت رنگی نشانگرهای نقطه‌ای (Dots) هماهنگ با تم سیستم",
+    },
     showCounter: {
       control: "boolean",
       description: "نمایش شمارنده اسلایدها (Counter)",
@@ -115,18 +132,85 @@ type Story = StoryObj<typeof Carousel>;
 
 /** لیست نمونه استاندارد با فرمت data-driven */
 const sampleItems: CarouselSlideItem[] = [
-  { id: 1, title: "اسلاید شماره یک", description: "توضیح کوتاه اسلاید اول", url: accessibilityImg, alt: "اسلاید دسترسی‌پذیری", bg: "bg-primary/10 border-primary/20 text-primary" },
-  { id: 2, title: "اسلاید شماره دو", description: "توضیح کوتاه اسلاید دوم", url: assetsImg, alt: "اسلاید دارایی‌ها", bg: "bg-secondary/30 border-secondary text-secondary-foreground" },
-  { id: 3, title: "اسلاید شماره سه", description: "توضیح کوتاه اسلاید سوم", url: contextImg, alt: "اسلاید کانتکست", bg: "bg-accent/40 border-accent text-accent-foreground" },
-  { id: 4, title: "اسلاید شماره چهار", description: "توضیح کوتاه اسلاید چهارم", url: docsImg, alt: "اسلاید مستندات", bg: "bg-muted border-border text-foreground" },
+  {
+    id: 1,
+    title: "اسلاید شماره یک",
+    description: "توضیح کوتاه اسلاید اول",
+    url: accessibilityImg,
+    alt: "اسلاید دسترسی‌پذیری",
+    bg: "bg-primary/10 border-primary/20 text-primary",
+  },
+  {
+    id: 2,
+    title: "اسلاید شماره دو",
+    description: "توضیح کوتاه اسلاید دوم",
+    url: assetsImg,
+    alt: "اسلاید دارایی‌ها",
+    bg: "bg-secondary/30 border-secondary text-secondary-foreground",
+  },
+  {
+    id: 3,
+    title: "اسلاید شماره سه",
+    description: "توضیح کوتاه اسلاید سوم",
+    url: contextImg,
+    alt: "اسلاید کانتکست",
+    bg: "bg-accent/40 border-accent text-accent-foreground",
+  },
+  {
+    id: 4,
+    title: "اسلاید شماره چهار",
+    description: "توضیح کوتاه اسلاید چهارم",
+    url: docsImg,
+    alt: "اسلاید مستندات",
+    bg: "bg-muted border-border text-foreground",
+  },
 ];
 
 /**
- * ۱. حالت پیش‌فرض (Default / Clean Data-Driven)
+ * ۱. حالت زمین بازی تعاملی (Playground)
+ */
+export const Playground: Story = {
+  render: (args) => {
+    const isVertical = args.orientation === "vertical";
+
+    return (
+      <div
+        className={cn(
+          "mx-auto max-w-full font-sans transition-all duration-300",
+          isVertical ? "h-112 w-80" : "w-130"
+        )}
+      >
+        <Carousel {...args} items={sampleItems} className={isVertical ? "h-full" : undefined} />
+      </div>
+    );
+  },
+  args: {
+    orientation: "horizontal",
+    dir: "rtl",
+    slidesPerView: 1,
+    gap: 16,
+    imageFit: "cover",
+    imageBackground: "bg-muted/40",
+    showButtons: true,
+    buttonsPosition: "inside",
+    buttonsVariant: "secondary",
+    autoPlay: false,
+    autoPlayInterval: 3000,
+    loop: false,
+    showDots: true,
+    dotsPosition: "inside",
+    dotsVariant: "primary",
+    showCounter: false,
+    counterPosition: "top-end",
+  },
+};
+
+/**
+ * ۲. حالت پیش‌فرض (Default / Clean Data-Driven)
  */
 export const Default: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full mx-auto font-sans">
+    <div className="mx-auto w-130 max-w-full font-sans">
       <Carousel {...args} items={sampleItems} />
     </div>
   ),
@@ -144,7 +228,7 @@ export const Default: Story = {
 };
 
 /**
- * ۲. اسلایدهای غنی (Rich Slide Items با لینک و Badge)
+ * ۳. اسلایدهای غنی (Rich Slide Items با لینک و Badge)
  */
 export const RichSlideItems: Story = {
   render: (args) => {
@@ -176,7 +260,7 @@ export const RichSlideItems: Story = {
     ];
 
     return (
-      <div className="w-130 max-w-full mx-auto font-sans">
+      <div className="mx-auto w-130 max-w-full font-sans">
         <Carousel {...args} items={richItems} />
       </div>
     );
@@ -191,55 +275,68 @@ export const RichSlideItems: Story = {
     buttonsVariant: "secondary",
     showDots: true,
     dotsPosition: "inside",
+    dotsVariant: "primary",
   },
 };
 
 /**
- * ۳. حالت زمین بازی تعاملی (Playground)
+ * ۴. گالری واریانت‌های رنگی دات‌ها (Dots Variants Gallery)
  */
-export const Playground: Story = {
-  render: (args) => {
-    const isVertical = args.orientation === "vertical";
+export const DotsVariantsGallery: Story = {
+  render: () => {
+    const variants: Array<{
+      name: string;
+      value: NonNullable<React.ComponentProps<typeof Carousel>["dotsVariant"]>;
+      description: string;
+    }> = [
+      { name: "Primary", value: "primary", description: "رنگ اصلی تم برند" },
+      { name: "Default", value: "default", description: "پیش‌فرض اصلی سیستم" },
+      { name: "Secondary", value: "secondary", description: "رنگ ثانویه هماهنگ" },
+      { name: "Destructive", value: "destructive", description: "قرمز هشدار/حذف" },
+      { name: "Success", value: "success", description: "سبز وضعیت موفق" },
+      { name: "Warning", value: "warning", description: "نارنجی اخطار" },
+      { name: "Light Primary", value: "lightPrimary", description: "پس‌زمینه روشن پرایمری" },
+      { name: "Muted", value: "muted", description: "خاکستری ملایم خنثی" },
+      { name: "Ghost", value: "ghost", description: "حالت گوست و فورگراند" },
+      { name: "Link", value: "link", description: "استایل لینک پرایمری" },
+    ];
 
     return (
-      <div
-        className={cn(
-          "max-w-full mx-auto font-sans transition-all duration-300",
-          isVertical ? "w-80 h-112" : "w-130"
-        )}
-      >
-        <Carousel {...args} items={sampleItems} className={isVertical ? "h-full" : undefined} />
+      <div className="mx-auto grid w-180 max-w-full grid-cols-2 gap-4 font-sans">
+        {variants.map(({ name, value, description }) => (
+          <div
+            key={value}
+            className="flex flex-col justify-between rounded-xl border border-border bg-card p-3.5 shadow-xs"
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground">{name}</span>
+              <span className="text-[11px] text-muted-foreground">{description}</span>
+            </div>
+            <Carousel
+              dir="rtl"
+              items={sampleItems}
+              showDots
+              dotsPosition="inside"
+              dotsVariant={value}
+              showButtons={false}
+            />
+          </div>
+        ))}
       </div>
     );
   },
-  args: {
-    orientation: "horizontal",
-    dir: "rtl",
-    slidesPerView: 1,
-    gap: 16,
-    imageFit: "cover",
-    imageBackground: "bg-muted/40",
-    showButtons: true,
-    buttonsPosition: "inside",
-    buttonsVariant: "secondary",
-    autoPlay: false,
-    autoPlayInterval: 3000,
-    loop: false,
-    showDots: true,
-    dotsPosition: "inside",
-    showCounter: false,
-    counterPosition: "top-end",
-  },
 };
 
 /**
- * ۴. حالت بدون برش تصاویر (No Crop / Contain)
+ * ۵. حالت بدون برش تصاویر (No Crop / Contain)
  */
 export const NoCropAspectFit: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full mx-auto font-sans">
+    <div className="mx-auto w-130 max-w-full font-sans">
       <div className="mb-2">
-        <span className="text-xs font-semibold text-muted-foreground">حالت بدون کراپ با پس‌زمینه خاکستری خنثی</span>
+        <span className="text-xs font-semibold text-muted-foreground">
+          حالت بدون کراپ با پس‌زمینه خاکستری خنثی
+        </span>
       </div>
       <Carousel {...args} items={sampleItems} />
     </div>
@@ -256,24 +353,25 @@ export const NoCropAspectFit: Story = {
     buttonsVariant: "secondary",
     showDots: true,
     dotsPosition: "inside",
+    dotsVariant: "primary",
   },
 };
 
 /**
- * ۵. رندر سفارشی با renderItem
+ * ۶. رندر سفارشی با renderItem
  */
 export const CustomRender: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full mx-auto font-sans">
+    <div className="mx-auto w-130 max-w-full font-sans">
       <Carousel
         {...args}
         items={sampleItems}
         renderItem={(item) => (
-          <div className="relative h-64 w-full rounded-2xl overflow-hidden border border-border shadow-xs group select-none">
+          <div className="group relative h-64 w-full select-none overflow-hidden rounded-2xl border border-border shadow-xs">
             <CarouselImage src={item.url} alt={item.alt} />
-            <div className="absolute inset-x-0 bottom-0 bg-background/80 backdrop-blur-xs p-3 flex justify-between items-center border-t border-border/50">
-              <span className="text-foreground font-semibold text-sm">{item.title}</span>
-              <span className="text-[11px] text-primary font-bold">نمای اختصاصی</span>
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-border/50 bg-background/80 p-3 backdrop-blur-xs">
+              <span className="text-sm font-semibold text-foreground">{item.title}</span>
+              <span className="text-[11px] font-bold text-primary">نمای اختصاصی</span>
             </div>
           </div>
         )}
@@ -290,24 +388,25 @@ export const CustomRender: Story = {
     buttonsVariant: "secondary",
     showDots: true,
     dotsPosition: "inside",
+    dotsVariant: "primary",
   },
 };
 
 /**
- * ۶. نمایش چند اسلایدی افقی (Multi-Slide View)
+ * ۷. نمایش چند اسلایدی افقی (Multi-Slide View)
  */
 export const MultiSlideView: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full mx-auto font-sans">
+    <div className="mx-auto w-130 max-w-full font-sans">
       <Carousel
         {...args}
         items={sampleItems}
         renderItem={(slide) => (
           <div
-            className={`flex h-40 flex-col items-center justify-center rounded-xl border p-4 text-center select-none ${slide.bg}`}
+            className={`flex h-40 select-none flex-col items-center justify-center rounded-xl border p-4 text-center ${slide.bg}`}
           >
             <span className="text-sm font-bold">{slide.title}</span>
-            <span className="text-[10px] opacity-75 mt-1">نمایش چندتایی</span>
+            <span className="mt-1 text-[10px] opacity-75">نمایش چندتایی</span>
           </div>
         )}
       />
@@ -329,13 +428,15 @@ export const MultiSlideView: Story = {
 };
 
 /**
- * ۷. حالت چرخش خودکار و حلقه بی‌نهایت (AutoPlay & Loop)
+ * ۸. حالت چرخش خودکار و حلقه بی‌نهایت (AutoPlay & Loop)
  */
 export const AutoPlayLoop: Story = {
   render: (args) => (
-    <div className="w-130 max-w-full mx-auto font-sans">
+    <div className="mx-auto w-130 max-w-full font-sans">
       <div className="mb-3 flex items-center justify-between">
-        <span className="text-xs font-semibold text-muted-foreground">چرخش خودکار هر ۲.۵ ثانیه + حلقه بی‌نهایت</span>
+        <span className="text-xs font-semibold text-muted-foreground">
+          چرخش خودکار هر ۲.۵ ثانیه + حلقه بی‌نهایت
+        </span>
       </div>
       <Carousel {...args} items={sampleItems} />
     </div>
@@ -353,23 +454,24 @@ export const AutoPlayLoop: Story = {
     loop: true,
     showDots: true,
     dotsPosition: "inside",
+    dotsVariant: "primary",
   },
 };
 
 /**
- * ۸. چیدمان عمودی (Vertical Orientation)
+ * ۹. چیدمان عمودی (Vertical Orientation)
  */
 export const Vertical: Story = {
   render: (args) => (
-    <div className="h-100 w-85 max-w-full mx-auto font-sans">
+    <div className="mx-auto h-100 w-85 max-w-full font-sans">
       <Carousel
         {...args}
         items={sampleItems}
         renderItem={(slide) => (
-          <div className="flex h-full w-full items-center justify-center rounded-xl bg-card border border-border p-4 shadow-xs select-none">
+          <div className="flex h-full w-full select-none items-center justify-center rounded-xl border border-border bg-card p-4 shadow-xs">
             <div className="text-center">
-              <p className="font-bold text-foreground text-sm">{slide.title}</p>
-              <p className="text-xs text-muted-foreground mt-1">ناوبری عمودی با کلیک روی دکمه‌ها</p>
+              <p className="text-sm font-bold text-foreground">{slide.title}</p>
+              <p className="mt-1 text-xs text-muted-foreground">ناوبری عمودی با کلیک روی دکمه‌ها</p>
             </div>
           </div>
         )}
@@ -392,15 +494,15 @@ export const Vertical: Story = {
 };
 
 /**
- * ۹. معماری اتمیک دستی با فرزندان (Compound Children Architecture)
+ * ۱۰. معماری اتمیک دستی با فرزندان (Compound Children Architecture)
  */
 export const CustomAtomicCompound: Story = {
   render: () => (
-    <div className="w-130 max-w-full mx-auto font-sans">
+    <div className="mx-auto w-130 max-w-full font-sans">
       <Carousel dir="rtl" slidesPerView={1} gap={16} loop>
-        <div className="flex items-center justify-between pb-3 border-b border-border mb-4">
+        <div className="mb-4 flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-sm">چیدمان کاملاً اتمیک</span>
+            <span className="text-sm font-semibold">چیدمان کاملاً اتمیک</span>
             <CarouselCounter
               formatText={(current, total) => (
                 <span className="text-[11px] font-bold text-primary">
@@ -418,7 +520,7 @@ export const CustomAtomicCompound: Story = {
         <CarouselContent>
           {sampleItems.map((slide) => (
             <CarouselItem key={slide.id}>
-              <div className="h-48 w-full rounded-2xl bg-accent/20 border border-border flex items-center justify-center font-medium text-foreground select-none">
+              <div className="flex h-48 w-full select-none items-center justify-center rounded-2xl border border-border bg-accent/20 font-medium text-foreground">
                 {slide.title}
               </div>
             </CarouselItem>
@@ -426,7 +528,7 @@ export const CustomAtomicCompound: Story = {
         </CarouselContent>
 
         <div className="mt-4 flex justify-center">
-          <CarouselDots />
+          <CarouselDots variant="primary" />
         </div>
       </Carousel>
     </div>

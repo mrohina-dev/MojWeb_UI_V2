@@ -14,6 +14,7 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
     buttonsSize = "sm",
     showDots,
     dotsPosition = "inside",
+    dotsVariant = "primary",
     showCounter,
     counterPosition = "top-end",
   } = props;
@@ -38,7 +39,7 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
       return (
         <div className="mb-3 flex items-center justify-center gap-3">
           <CarouselPrevious {...buttonProps} />
-          <CarouselDots />
+          <CarouselDots variant={dotsVariant} />
           <CarouselNext {...buttonProps} />
         </div>
       );
@@ -53,19 +54,19 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
         )}
         {showDots && dotsPosition === "top" && (
           <div className="mb-3 flex justify-center">
-            <CarouselDots />
+            <CarouselDots variant={dotsVariant} />
           </div>
         )}
       </>
     );
-  }, [buttonProps, buttonsPosition, dotsPosition, isBothTop, showButtons, showDots]);
+  }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothTop, showButtons, showDots]);
 
   const renderBottomSection = React.useCallback(() => {
     if (isBothBottom) {
       return (
         <div className="mt-3 flex items-center justify-center gap-3">
           <CarouselPrevious {...buttonProps} />
-          <CarouselDots />
+          <CarouselDots variant={dotsVariant} />
           <CarouselNext {...buttonProps} />
         </div>
       );
@@ -74,7 +75,7 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
       <>
         {showDots && (dotsPosition === "outside" || dotsPosition === "bottom") && (
           <div className={cn("flex justify-center", isVertical ? "ms-3 items-center" : "mt-3")}>
-            <CarouselDots />
+            <CarouselDots variant={dotsVariant} />
           </div>
         )}
         {showButtons && buttonsPosition === "bottom" && (
@@ -85,7 +86,7 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
         )}
       </>
     );
-  }, [buttonProps, buttonsPosition, dotsPosition, isBothBottom, isVertical, showButtons, showDots]);
+  }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothBottom, isVertical, showButtons, showDots]);
 
   const renderFloatingElements = React.useCallback(() => {
     return (
@@ -138,7 +139,10 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
               isVertical ? "inset-y-0 inset-e-3 items-center" : "inset-x-0 bottom-3 justify-center"
             )}
           >
-            <CarouselDots className="pointer-events-auto rounded-full bg-background/50 p-1.5 backdrop-blur-xs" />
+            <CarouselDots
+              variant={dotsVariant}
+              className="pointer-events-auto rounded-full bg-background/50 p-1.5 backdrop-blur-xs"
+            />
           </div>
         )}
 
@@ -161,7 +165,17 @@ export function useCarouselControls({ props, isVertical }: UseCarouselControlsPr
         )}
       </>
     );
-  }, [buttonProps, buttonsPosition, counterPosition, isVertical, showButtons, showCounter, showDots, dotsPosition]);
+  }, [
+    buttonProps,
+    buttonsPosition,
+    counterPosition,
+    dotsPosition,
+    dotsVariant,
+    isVertical,
+    showButtons,
+    showCounter,
+    showDots,
+  ]);
 
   return {
     renderTopSection,

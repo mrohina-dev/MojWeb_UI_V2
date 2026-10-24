@@ -3,13 +3,23 @@
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 import { useCarousel } from "./carousel.context";
+import { carouselDotVariants } from "./carousel.variants";
 import type { CarouselDotsProps, CarouselCounterProps } from "./carousel.types";
 
 /**
  * نشانگرهای نقطه‌ای اسلایدها با امکان کلیک و انتخاب مستقیم اسلاید
  */
 export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
-  ({ className, dotClassName, activeDotClassName, ...props }, ref) => {
+  (
+    {
+      className,
+      dotClassName,
+      activeDotClassName,
+      variant = "primary",
+      ...props
+    },
+    ref
+  ) => {
     const { totalSlides, selectedIndex, scrollToIndex, orientation } = useCarousel();
     const isVertical = orientation === "vertical";
 
@@ -21,7 +31,7 @@ export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
         role="tablist"
         aria-label="اسلایدهای کاروسل"
         className={cn(
-          "flex items-center justify-center gap-1.5 z-10",
+          "z-10 flex items-center justify-center gap-1.5",
           isVertical ? "flex-col" : "flex-row",
           className
         )}
@@ -34,18 +44,19 @@ export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
               key={index}
               type="button"
               role="tab"
+              data-active={isActive}
               aria-selected={isActive}
               aria-label={`رفتن به اسلاید ${index + 1}`}
               onClick={() => scrollToIndex(index)}
               className={cn(
-                "rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 cursor-pointer",
+                carouselDotVariants({ variant }),
                 isVertical
                   ? isActive
-                    ? "h-5 w-2 bg-primary"
-                    : "h-2 w-2 bg-muted-foreground/30 hover:bg-muted-foreground/50"
+                    ? "h-5 w-2"
+                    : "h-2 w-2"
                   : isActive
-                    ? "w-5 h-2 bg-primary"
-                    : "w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/50",
+                    ? "h-2 w-5"
+                    : "h-2 w-2",
                 dotClassName,
                 isActive && activeDotClassName
               )}
@@ -75,7 +86,7 @@ export const CarouselCounter = React.forwardRef<HTMLDivElement, CarouselCounterP
         role="status"
         aria-live="polite"
         className={cn(
-          "inline-flex items-center justify-center rounded-full bg-background/80 backdrop-blur-xs px-2.5 py-1 text-xs font-medium text-foreground border border-border shadow-xs tabular-nums select-none z-10",
+          "z-10 inline-flex select-none items-center justify-center rounded-full border border-border bg-background/80 px-2.5 py-1 text-xs font-medium tabular-nums text-foreground shadow-xs backdrop-blur-xs",
           className
         )}
         {...props}
