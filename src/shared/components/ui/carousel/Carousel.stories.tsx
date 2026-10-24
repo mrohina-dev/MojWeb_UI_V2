@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
 import Carousel, {
   CarouselContent,
   CarouselItem,
@@ -228,54 +229,51 @@ export const Default: Story = {
 };
 
 /**
- * ۳. اسلایدهای غنی (Rich Slide Items با لینک و Badge)
+ * ۳. گالری واریانت‌های دکمه‌های ناوبری (Button Variants)
+ * نمایش تمام ۱۰ واریانت استایل دکمه‌های قبلی/بعدی در کنار هم با کاروسل کامل
  */
-export const RichSlideItems: Story = {
-  render: (args) => {
-    const richItems: CarouselSlideItem[] = [
-      {
-        id: "promo-1",
-        title: "جشنواره تابستانه",
-        description: "تا ۵۰٪ تخفیف روی تمامی محصولات",
-        url: accessibilityImg,
-        badge: "ویژه",
-        href: "#promo",
-      },
-      {
-        id: "promo-2",
-        title: "نسخه جدید منتشر شد",
-        description: "برای مشاهده تغییرات کلیک کنید",
-        url: assetsImg,
-        badge: "جدید",
-        href: "https://github.com",
-        target: "_blank",
-      },
-      {
-        id: "promo-3",
-        title: "مستندات توسعه‌دهندگان",
-        description: "راهنمای جامع کار با کامپوننت‌ها",
-        url: docsImg,
-        badge: "مستندات",
-      },
+export const ButtonVariants: Story = {
+  render: () => {
+    const buttonVariantsList: Array<{
+      name: string;
+      value: NonNullable<React.ComponentProps<typeof Carousel>["buttonsVariant"]>;
+      description: string;
+    }> = [
+      { name: "Default", value: "default", description: "پیش‌فرض اصلی سیستم" },
+      { name: "Primary", value: "primary", description: "رنگ اصلی تم برند" },
+      { name: "Secondary", value: "secondary", description: "رنگ ثانویه خنثی" },
+      { name: "Ghost", value: "ghost", description: "حالت شفاف با هاور ملایم" },
+      { name: "Destructive", value: "destructive", description: "قرمز هشدار و حذف" },
+      { name: "Success", value: "success", description: "سبز وضعیت موفقیت" },
+      { name: "Warning", value: "warning", description: "نارنجی اخطار" },
+      { name: "Light Primary", value: "lightPrimary", description: "پس‌زمینه روشن پرایمری" },
+      { name: "Muted", value: "muted", description: "خاکستری مات خنثی" },
+      { name: "Link", value: "link", description: "استایل لینک پرایمری" },
     ];
 
     return (
-      <div className="mx-auto w-130 max-w-full font-sans">
-        <Carousel {...args} items={richItems} />
+      <div className="mx-auto grid w-180 max-w-full grid-cols-2 gap-4 font-sans">
+        {buttonVariantsList.map(({ name, value, description }) => (
+          <div
+            key={value}
+            className="flex flex-col justify-between rounded-xl border border-border bg-card p-3.5 shadow-xs"
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-bold text-foreground">{name}</span>
+              <span className="text-[11px] text-muted-foreground">{description}</span>
+            </div>
+            <Carousel
+              dir="rtl"
+              items={sampleItems}
+              showButtons
+              buttonsPosition="inside"
+              buttonsVariant={value}
+              showDots={false}
+            />
+          </div>
+        ))}
       </div>
     );
-  },
-  args: {
-    orientation: "horizontal",
-    dir: "rtl",
-    slidesPerView: 1,
-    gap: 16,
-    showButtons: true,
-    buttonsPosition: "inside",
-    buttonsVariant: "secondary",
-    showDots: true,
-    dotsPosition: "inside",
-    dotsVariant: "primary",
   },
 };
 
@@ -328,7 +326,59 @@ export const DotsVariantsGallery: Story = {
 };
 
 /**
- * ۵. حالت بدون برش تصاویر (No Crop / Contain)
+ * ۵. اسلایدهای غنی (Rich Slide Items با لینک و Badge)
+ */
+export const RichSlideItems: Story = {
+  render: (args) => {
+    const richItems: CarouselSlideItem[] = [
+      {
+        id: "promo-1",
+        title: "جشنواره تابستانه",
+        description: "تا ۵۰٪ تخفیف روی تمامی محصولات",
+        url: accessibilityImg,
+        badge: "ویژه",
+        href: "#promo",
+      },
+      {
+        id: "promo-2",
+        title: "نسخه جدید منتشر شد",
+        description: "برای مشاهده تغییرات کلیک کنید",
+        url: assetsImg,
+        badge: "جدید",
+        href: "https://github.com",
+        target: "_blank",
+      },
+      {
+        id: "promo-3",
+        title: "مستندات توسعه‌دهندگان",
+        description: "راهنمای جامع کار با کامپوننت‌ها",
+        url: docsImg,
+        badge: "مستندات",
+      },
+    ];
+
+    return (
+      <div className="mx-auto w-130 max-w-full font-sans">
+        <Carousel {...args} items={richItems} />
+      </div>
+    );
+  },
+  args: {
+    orientation: "horizontal",
+    dir: "rtl",
+    slidesPerView: 1,
+    gap: 16,
+    showButtons: true,
+    buttonsPosition: "inside",
+    buttonsVariant: "secondary",
+    showDots: true,
+    dotsPosition: "inside",
+    dotsVariant: "primary",
+  },
+};
+
+/**
+ * ۶. حالت بدون برش تصاویر (No Crop / Contain)
  */
 export const NoCropAspectFit: Story = {
   render: (args) => (
@@ -358,7 +408,7 @@ export const NoCropAspectFit: Story = {
 };
 
 /**
- * ۶. رندر سفارشی با renderItem
+ * ۷. رندر سفارشی با renderItem
  */
 export const CustomRender: Story = {
   render: (args) => (
@@ -393,7 +443,7 @@ export const CustomRender: Story = {
 };
 
 /**
- * ۷. نمایش چند اسلایدی افقی (Multi-Slide View)
+ * ۸. نمایش چند اسلایدی افقی (Multi-Slide View)
  */
 export const MultiSlideView: Story = {
   render: (args) => (
@@ -428,7 +478,7 @@ export const MultiSlideView: Story = {
 };
 
 /**
- * ۸. حالت چرخش خودکار و حلقه بی‌نهایت (AutoPlay & Loop)
+ * ۹. حالت چرخش خودکار و حلقه بی‌نهایت (AutoPlay & Loop)
  */
 export const AutoPlayLoop: Story = {
   render: (args) => (
@@ -459,7 +509,7 @@ export const AutoPlayLoop: Story = {
 };
 
 /**
- * ۹. چیدمان عمودی (Vertical Orientation)
+ * ۱۰. چیدمان عمودی (Vertical Orientation)
  */
 export const Vertical: Story = {
   render: (args) => (
@@ -494,7 +544,7 @@ export const Vertical: Story = {
 };
 
 /**
- * ۱۰. معماری اتمیک دستی با فرزندان (Compound Children Architecture)
+ * ۱۱. معماری اتمیک دستی با فرزندان (Compound Children Architecture)
  */
 export const CustomAtomicCompound: Story = {
   render: () => (
