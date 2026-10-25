@@ -1,0 +1,423 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as React from "react";
+import { FileUploader } from "./FileUploader";
+import { Button } from "@/shared/components/ui/button";
+import { Send, UploadCloud } from "lucide-react";
+import { toast } from "sonner";
+
+const meta = {
+  title: "Components/UI/FileUploader",
+  component: FileUploader,
+  parameters: {
+    layout: "padded",
+  },
+  tags: ["autodocs"],
+  argTypes: {
+    displayMode: {
+      control: "radio",
+      options: ["input", "button"],
+      description: "حالت نمایش کامپوننت به شکل اینپوت یا دکمه خالص",
+    },
+    variant: {
+      control: "select",
+      options: [
+        "primary",
+        "secondary",
+        "lightPrimary",
+        "default",
+        "ghost",
+        "destructive",
+        "warning",
+        "success",
+        "muted",
+      ],
+      description: "پالت رنگی حاشیه و هماهنگی خودکار دکمه با واریانت",
+    },
+    size: {
+      control: "select",
+      options: ["xs", "sm", "default", "lg", "xl", "full"],
+      description: "مقیاس اندازه کامپوننت",
+    },
+    buttonVariant: {
+      control: "select",
+      options: [
+        "default",
+        "primary",
+        "secondary",
+        "ghost",
+        "lightPrimary",
+        "destructive",
+        "success",
+        "warning",
+        "muted",
+      ],
+      description: "واریانت دکمه (در صورت خالی بودن خودکار مپ می‌شود)",
+    },
+    multiple: {
+      control: "boolean",
+      description: "امکان انتخاب همزمان چند فایل",
+    },
+    disabled: {
+      control: "boolean",
+      description: "غیرفعال‌سازی فیلد آپلود",
+    },
+    enableDragDrop: {
+      control: "boolean",
+      description: "فعال‌سازی قابلیت درگ و دراپ",
+    },
+    showClearButton: {
+      control: "boolean",
+      description: "نمایش دکمه پاکسازی تمام فایل‌های انتخاب‌شده",
+    },
+    showPreviewButton: {
+      control: "boolean",
+      description: "نمایش دکمه پیش‌نمایش فایل در دیالوگ",
+    },
+  },
+} satisfies Meta<typeof FileUploader>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/**
+ * ۱. حالت پیش‌فرض اینپوت با قابلیت Drag & Drop
+ */
+export const Default: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>([]);
+    return (
+      <div className="mx-auto w-115 max-w-full">
+        <FileUploader
+          label="پیوست تصویر مدرک"
+          helperText="فرمت‌های مجاز: JPG، PNG حداکثر تا ۲ مگابایت"
+          placeholder="فایل مدرک را انتخاب یا درگ کنید..."
+          value={files}
+          onValueChange={setFiles}
+          accept="image/*"
+          maxSize={2 * 1024 * 1024}
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * ۲. آپلود چندفایله به صورت تک‌خطی همراه با نشانگر شمارنده +N
+ */
+export const MultipleFilesSingleLine: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>(() => [
+      new File(["content-1"], "national_id_card.png", { type: "image/png" }),
+      new File(["content-2"], "employment_contract.pdf", {
+        type: "application/pdf",
+      }),
+      new File(["content-3"], "tax_document_1402.pdf", {
+        type: "application/pdf",
+      }),
+      new File(["content-4"], "financial_statement_q3.pdf", {
+        type: "application/pdf",
+      }),
+    ]);
+
+    return (
+      <div className="mx-auto w-120 max-w-full">
+        <FileUploader
+          label="ضمائم قرارداد و مستندات (تک‌خطی)"
+          helperText="نام فایل اول در کادر جا می‌شود و بقیه با بج شمارنده +N و تولتیپ نمایش داده می‌شوند."
+          multiple
+          value={files}
+          onValueChange={setFiles}
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * ۳. تست دیالوگ پیش‌نمایش تصویر و PDF (بدون باز شدن ناخواسته فایل پیکر پس از بستن)
+ */
+export const FilePreviewDialogSupport: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>(() => {
+      const sampleSvg =
+        "<svg xmlns='http://www.w3.org/2000/svg' width='500' height='300' viewBox='0 0 500 300'><rect width='100%' height='100%' fill='%230284c7'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='22'>پیش‌نمایش معتبر مدرک</text></svg>";
+
+      return [
+        new File([sampleSvg], "sample_verified_doc.svg", {
+          type: "image/svg+xml",
+        }),
+      ];
+    });
+
+    return (
+      <div className="mx-auto w-115 max-w-full">
+        <FileUploader
+          label="پیش‌نمایش زنده در دیالوگ"
+          helperText="روی آیکون چشم کلیک کنید."
+          value={files}
+          onValueChange={setFiles}
+          showPreviewButton
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * ۴. حالت دکمه خالص (Button Only Mode)
+ */
+export const ButtonOnlyMode: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>(() => [
+      new File(["sample-resume-content"], "resume_software_engineer.pdf", {
+        type: "application/pdf",
+      }),
+    ]);
+
+    return (
+      <div className="mx-auto w-120 max-w-full">
+        <FileUploader
+          displayMode="button"
+          label="بارگذاری رزومه کاری (PDF)"
+          helperText="حداکثر حجم مجاز: ۵ مگابایت"
+          buttonText="انتخاب یا تغییر رزومه"
+          variant="primary"
+          value={files}
+          onValueChange={setFiles}
+          accept=".pdf"
+          actionSlot={(selectedFiles) =>
+            selectedFiles.length > 0 && (
+              <Button
+                type="button"
+                variant="primary"
+                outline
+                size="xs"
+                className="h-6 px-2 text-[11px]"
+                onClick={() => toast.success("رزومه با موفقیت ارسال شد")}
+              >
+                ارسال
+              </Button>
+            )
+          }
+        />
+      </div>
+    );
+  },
+};
+
+
+/**
+ * ۵. تمام مقیاس‌های سایزبندی (تست هماهنگی پدینگ‌ها و دکمه‌ها در xs و sm)
+ */
+export const AllSizes: Story = {
+  render: () => (
+    <div className="mx-auto flex w-120 max-w-full flex-col gap-4 font-sans">
+      <FileUploader size="xs" placeholder="سایز خیلی کوچک (xs) " />
+      <FileUploader size="sm" placeholder="سایز کوچک (sm)" />
+      <FileUploader size="default" placeholder="سایز پیش‌فرض (default)" />
+      <FileUploader size="lg" placeholder="سایز بزرگ (lg)" />
+      <FileUploader size="xl" placeholder="سایز خیلی بزرگ (xl)" />
+      <FileUploader size="full" placeholder="سایز تمام‌عرض (full)" />
+    </div>
+  ),
+};
+
+/**
+ * ۶. تمام واریانت‌های استایل و تطابق خودکار رنگ دکمه با واریانت فیلد
+ */
+export const AllVariantsWithAutoButtonColor: Story = {
+  render: () => (
+    <div className="mx-auto flex w-120 max-w-full flex-col gap-3 font-sans">
+      <FileUploader variant="primary" placeholder="واریانت primary (دکمه خودکار primary)" />
+      <FileUploader variant="lightPrimary" placeholder="واریانت lightPrimary (دکمه lightPrimary)" />
+      <FileUploader variant="secondary" placeholder="واریانت secondary (دکمه secondary)" />
+      <FileUploader variant="success" placeholder="واریانت success (دکمه success)" />
+      <FileUploader variant="warning" placeholder="واریانت warning (دکمه warning)" />
+      <FileUploader variant="destructive" placeholder="واریانت destructive (دکمه destructive)" />
+      <FileUploader variant="muted" placeholder="واریانت muted" />
+      <FileUploader variant="ghost" placeholder="واریانت ghost" />
+    </div>
+  ),
+};
+
+/**
+ * ۷. اسلات اکشن سفارشی جهت ارسال مستقیم به سرور
+ */
+export const WithCustomActionSlot: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>([]);
+
+    const handleSend = () => {
+      toast.success(`${files.length} فایل با موفقیت ارسال شد.`);
+    };
+
+    return (
+      <div className="mx-auto w-130 max-w-full">
+        <FileUploader
+          label="بارگذاری اسناد با دکمه ارسال اختصاصی"
+          placeholder="فایل‌ها را انتخاب یا رها کنید..."
+          showPreviewButton
+          multiple
+          value={files}
+          onValueChange={setFiles}
+          iconStart={<UploadCloud className="size-4" />}
+          actionSlot={(selectedFiles) =>
+            selectedFiles.length > 0 && (
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                iconStart={<Send className="size-3.5" />}
+                onClick={handleSend}
+                className="gap-1 animate-in fade-in-50"
+              >
+                ارسال به سرور
+              </Button>
+            )
+          }
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * ۸. مدیریت اعتبارسنجی و نمایش وضعیت خطا
+ */
+export const ValidationErrorAndLimits: Story = {
+  render: () => {
+    const [mockFiles] = React.useState<File[]>(() => [
+      new File(["error-file"], "corrupted_archive.zip"),
+    ]);
+
+    return (
+      <div className="mx-auto flex w-120 max-w-full flex-col gap-4">
+        <FileUploader
+          label="محدودیت حجم (حداکثر ۲۰۰ کیلوبایت)"
+          helperText="تست اعتبارسنجی حجم فایل"
+          maxSize={200 * 1024}
+          onValidationError={(errs) => {
+            toast.error(errs[0].message);
+          }}
+        />
+
+        <FileUploader
+          label="خطای صریح ورودی (Server Error State)"
+          error="فرمت فایل ارسالی توسط سرور تایید نشد."
+          defaultValue={mockFiles}
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * ۹. حالت غیرفعال (Disabled)
+ */
+export const DisabledState: Story = {
+  render: () => (
+    <div className="mx-auto w-120 max-w-full">
+      <FileUploader
+        disabled
+        label="بارگذاری مدارک (غیرفعال)"
+        helperText="در این مرحله امکان بارگذاری مدارک وجود ندارد."
+        placeholder="فیلد غیرفعال است..."
+      />
+    </div>
+  ),
+};
+
+/**
+ * سناریوی ۱: نمایش دیالوگ مدیریت فایل‌ها با کلیک روی بج +N یا دکمه لیست
+ */
+export const MultipleFilesWithListDialog: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>(() => [
+      new File(["content-1"], "contract_document.pdf", {
+        type: "application/pdf",
+      }),
+      new File(["content-2"], "identity_card.png", {
+        type: "image/png",
+      }),
+      new File(["content-3"], "presentation_slides.pdf", {
+        type: "application/pdf",
+      }),
+    ]);
+
+    return (
+      <div className="mx-auto w-130 max-w-full">
+        <FileUploader
+          multiple
+          fileListMode="dialog"
+          label="مدارک هویتی (کلیک روی +2 برای باز شدن دیالوگ)"
+          helperText="برای مدیریت، پیش‌نمایش یا حذف تکی فایل‌ها روی بج +N یا آیکون لیست کلیک کنید"
+          value={files}
+          onValueChange={setFiles}
+          showClearButton
+          showPreviewButton
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * سناریوی ۲ (الف): نمایش کامل لیست کارت‌ها در پایین اینپوت با دکمه حذف و پیش‌نمایش تکی
+ */
+export const MultipleFilesBottomList: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>(() => [
+      new File(["content-1"], "invoice_1403_01.pdf", {
+        type: "application/pdf",
+      }),
+      new File(["content-2"], "receipt_bank.png", {
+        type: "image/png",
+      }),
+    ]);
+
+    return (
+      <div className="mx-auto w-130 max-w-full">
+        <FileUploader
+          multiple
+          fileListMode="bottom"
+          label="فاکتورها و رسیدها (لیست زیر اینپوت)"
+          helperText="هر فایل به‌صورت مجزا قابل مشاهده و حذف است"
+          value={files}
+          onValueChange={setFiles}
+          showClearButton
+          showPreviewButton
+        />
+      </div>
+    );
+  },
+};
+
+/**
+ * سناریوی ۲ (ب): نمایش لیست فایل‌ها در کنار اینپوت (Side-by-Side)
+ */
+export const MultipleFilesSideList: Story = {
+  render: () => {
+    const [files, setFiles] = React.useState<File[]>(() => [
+      new File(["content-1"], "design_layout.png", {
+        type: "image/png",
+      }),
+      new File(["content-2"], "architecture_doc.pdf", {
+        type: "application/pdf",
+      }),
+    ]);
+
+    return (
+      <div className="mx-auto w-190 max-w-full">
+        <FileUploader
+          multiple
+          fileListMode="side"
+          label="فایل‌های پروژه (نمایش دو ستونه در کنار هم)"
+          value={files}
+          onValueChange={setFiles}
+          showClearButton
+          showPreviewButton
+        />
+      </div>
+    );
+  },
+};
