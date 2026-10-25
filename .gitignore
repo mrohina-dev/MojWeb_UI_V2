@@ -335,3 +335,4 @@ ASALocalRun/
 
 # به جز فایل نمونه
 !.env.example
+!.env.production
