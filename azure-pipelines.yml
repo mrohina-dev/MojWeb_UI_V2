@@ -206,8 +206,11 @@ stages:
             pwd
             echo y | docker buildx prune --all    
 
-      - task: PublishBuildArtifacts@1
-        condition: and(succeeded(), eq(variables['ispullrequest'], 'true'))  
+      - task: PublishBuildArtifacts@1      
+        displayName: 'Publish Artifacts'
+        condition: and(succeeded(), eq(variables['ispullrequest'], 'true'))
+        inputs:
+          ArtifactName: 'Dpk.MojWeb-UI-V2' 
 
       - script: |
           set -e  
