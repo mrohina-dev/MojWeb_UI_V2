@@ -3,11 +3,12 @@
 import * as React from "react";
 import { cn } from "@/shared/lib/utils";
 import { carouselVariants } from "./carousel.variants";
-import { CarouselContext, useCarousel } from "./carousel.context";
+import { CarouselContext } from "./carousel.context";
 import { useCarouselEngine } from "./carousel.engine";
 import { CarouselDefaultSlide } from "./CarouselDefaultSlide";
 import { useCarouselControls } from "./CarouselControls";
 import { CarouselImage } from "./CarouselImage";
+import { CarouselThumbnails } from "./CarouselThumbnails";
 import type {
   CarouselProps,
   CarouselContextValue,
@@ -41,7 +42,7 @@ function getSlideStyle(
 
 export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentProps>(
   ({ className, children, ...props }, ref) => {
-    const { viewportRef, orientation, isRtl, gap, slidesPerView, dragHandlers } = useCarousel();
+    const { viewportRef, orientation, isRtl, gap, slidesPerView, dragHandlers } = React.useContext(CarouselContext)!;
     const isVertical = orientation === "vertical";
 
     React.useImperativeHandle(ref, () => viewportRef.current as HTMLDivElement);
@@ -89,7 +90,7 @@ CarouselContent.displayName = "CarouselContent";
 
 export const CarouselItem = React.forwardRef<HTMLDivElement, CarouselItemProps>(
   ({ className, style, children, ...props }, ref) => {
-    const { orientation, slidesPerView, gap } = useCarousel();
+    const { orientation, slidesPerView, gap } = React.useContext(CarouselContext)!;
     const isVertical = orientation === "vertical";
 
     return (
@@ -119,21 +120,27 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
     ariaLabel = "Carousel",
     showButtons = false,
     buttonsPosition = "inside",
+    buttonsVariant = "secondary",
+    buttonsSize = "sm",
     autoPlay = false,
     autoPlayInterval = 3000,
     pauseOnHover = true,
     loop = false,
     imageFit = "cover",
     imageBackground = "bg-muted/40",
+    layout = "default",
+    thumbnailOptions,
     className,
     ...restProps
   } = props;
 
   const isVertical = orientation === "vertical";
+  const slidesPerViewEffective: 1 | 2 | 3 | 4 = layout === "thumbnail" ? 1 : slidesPerView;
+
   const engine = useCarouselEngine({
     orientation,
     dir,
-    slidesPerView,
+    slidesPerView: slidesPerViewEffective,
     gap,
     autoPlay,
     autoPlayInterval,
@@ -143,7 +150,14 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
   });
 
   const controls = useCarouselControls({
-    props,
+    props: {
+      ...props,
+      slidesPerView: slidesPerViewEffective,
+      showButtons,
+      buttonsPosition,
+      buttonsVariant,
+      buttonsSize,
+    },
     isVertical,
     isRtl: engine.isRtl,
   });
@@ -161,13 +175,21 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
       refresh: engine.refresh,
       totalSlides: engine.snapCount,
       viewportRef: engine.viewportRef,
-      slidesPerView,
+      slidesPerView: slidesPerViewEffective,
       gap,
       imageFit,
       imageBackground,
       dragHandlers: engine.dragHandlers,
+      syncToIndex: (i) => engine.scrollToIndex(i),
     }),
-    [engine, orientation, slidesPerView, gap, imageFit, imageBackground]
+    [
+      engine,
+      orientation,
+      slidesPerViewEffective,
+      gap,
+      imageFit,
+      imageBackground,
+    ]
   );
 
   const hasCustomContent = React.Children.toArray(children).some(
@@ -185,6 +207,13 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
     return children;
   }, [children, items, renderItem, isVertical]);
 
+  const core = (
+    <div className={cn("relative h-full w-full", showButtons && buttonsPosition === "outside" && (isVertical ? "py-11" : "px-11"))}>
+      {controls.renderFloatingElements()}
+      <CarouselContent>{contentNodes}</CarouselContent>
+    </div>
+  );
+
   return (
     <CarouselContext.Provider value={contextValue}>
       <div
@@ -198,18 +227,24 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
         className={cn(carouselVariants({ orientation }), isVertical && "h-80", className)}
         {...restProps}
       >
-        {controls.renderTopSection()}
+        {layout === "default" && controls.renderTopSection()}
 
-        {hasCustomContent ? (
-          children
+        {layout === "thumbnail" ? (
+          <>
+            {thumbnailOptions?.position === "top" && items && items.length > 0 && (
+              <CarouselThumbnails items={items} options={thumbnailOptions} />
+            )}
+            {core}
+            {(!thumbnailOptions || thumbnailOptions.position !== "top") && items && items.length > 0 && (
+              <CarouselThumbnails items={items} options={thumbnailOptions} />
+            )}
+          </>
         ) : (
-          <div className={cn("relative h-full w-full", showButtons && buttonsPosition === "outside" && (isVertical ? "py-11" : "px-11"))}>
-            {controls.renderFloatingElements()}
-            <CarouselContent>{contentNodes}</CarouselContent>
-          </div>
+          <>
+            {hasCustomContent ? children : core}
+            {controls.renderBottomSection()}
+          </>
         )}
-
-        {controls.renderBottomSection()}
       </div>
     </CarouselContext.Provider>
   );
