@@ -102,7 +102,7 @@ const SvjSendFileList: FC = () => {
     try {
       await salaryPayService.postSalaryCancel({
         account: selectedRow.accNumber,
-        serial: selectedRow.serial,
+        serial: selectedRow.serial ?? '',
       });
 
       refetch();
@@ -121,7 +121,7 @@ const SvjSendFileList: FC = () => {
     try {
       await salaryPayService.postSalaryConfirm({
         account: selectedRow.accNumber,
-        serial: selectedRow.serial,
+        serial: selectedRow.serial ?? '',
       });
 
       refetch();
@@ -131,7 +131,7 @@ const SvjSendFileList: FC = () => {
     }
   };
 
-  // تعریف ستون‌ها (کاملاً بهینه همراه با هندلرها و لودینگ‌ها)
+  // تعریف ستون‌ها
   const columns = useMemo(
     () =>
       getSvjSendFileColumns({
