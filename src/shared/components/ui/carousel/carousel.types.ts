@@ -3,6 +3,7 @@ import type { ButtonProps } from "@/shared/components/ui/button";
 import type { CarouselDotVariantsProps } from "./carousel.variants";
 
 export type CarouselOrientation = "horizontal" | "vertical";
+export type CarouselLayout = "default" | "thumbnail";
 
 /** موقعیت قرارگیری دکمه‌های ناوبری */
 export type CarouselButtonPosition = "inside" | "outside" | "top" | "bottom";
@@ -20,6 +21,29 @@ export type CarouselCounterPosition =
 
 /** نحوه فیت شدن تصویر در اسلاید */
 export type CarouselImageFit = "cover" | "contain";
+
+/** تنظیمات نوار بندانگشتی‌ها */
+export interface CarouselThumbnailOptions {
+  /** ارتفاع نوار بندانگشتی در حالت افقی (px) */
+  height?: number; // default 80
+  /** اندازه هر بندانگشتی (عرض x ارتفاع) */
+  itemWidth?: number; // default 72
+  itemHeight?: number; // default 56
+  /** فاصله بین بندانگشتی‌ها */
+  gap?: number; // default 8
+  /** نمایش دکمه‌های ناوبری روی نوار بندانگشتی */
+  showButtons?: boolean; // default true
+  /** موقعیت نوار بندانگشتی نسبت به اسلاید اصلی */
+  position?: "bottom" | "top"; // default "bottom"
+  /** گردی گوشه بندانگشتی‌ها */
+  radiusClassName?: string; // default "rounded-md"
+  /** کلاس سفارشی کانتینر نوار بندانگشتی */
+  containerClassName?: string;
+  /** کلاس سفارشی آیتم بندانگشتی */
+  itemClassName?: string;
+  /** کلاس سفارشی آیتم فعال */
+  activeItemClassName?: string;
+}
 
 /** آیتم داده‌محور استاندارد کاروسل */
 export interface CarouselSlideItem {
@@ -56,6 +80,8 @@ export interface CarouselContextValue {
   dragHandlers: {
     onMouseDown: (e: React.MouseEvent<HTMLDivElement>) => void;
   };
+  /** همگام‌سازی با باندانگشتی‌ها: اجازه اسکرول به index داده شده */
+  syncToIndex?: (index: number, source?: "main" | "thumb") => void;
 }
 
 export interface CarouselProps
@@ -88,6 +114,11 @@ export interface CarouselProps
 
   imageFit?: CarouselImageFit;
   imageBackground?: string;
+
+  /** layout کلی: default یا thumbnail */
+  layout?: CarouselLayout;
+  /** تنظیمات نوار بندانگشتی‌ها وقتی layout=thumbnail */
+  thumbnailOptions?: CarouselThumbnailOptions;
 }
 
 export interface CarouselContentProps extends React.HTMLAttributes<HTMLDivElement> {
