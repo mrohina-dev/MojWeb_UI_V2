@@ -3,7 +3,7 @@ import type { ButtonProps } from "@/shared/components/ui/button";
 import type { CarouselDotVariantsProps } from "./carousel.variants";
 
 export type CarouselOrientation = "horizontal" | "vertical";
-export type CarouselLayout = "default" | "thumbnail";
+export type CarouselLayout = "default" | "thumbnail" | "scale";
 
 /** موقعیت قرارگیری دکمه‌های ناوبری */
 export type CarouselButtonPosition = "inside" | "outside" | "top" | "bottom";
@@ -45,6 +45,16 @@ export interface CarouselThumbnailOptions {
   activeItemClassName?: string;
 }
 
+/** تنظیمات افکت مقیاس در حالت layout="scale" */
+export interface CarouselScaleOptions {
+  /** درصد عرض اسلاید مرکزی نسبت به کانتینر (پیش‌فرض 70%) */
+  slideWidthPercent?: number;
+  /** ضریب اسکیل اسلایدهای غیرفعال مجاور (پیش‌فرض 0.85) */
+  inactiveScale?: number;
+  /** میزان شفافیت اسلایدهای غیرفعال مجاور (پیش‌فرض 0.5) */
+  inactiveOpacity?: number;
+}
+
 /** آیتم داده‌محور استاندارد کاروسل */
 export interface CarouselSlideItem {
   id?: string | number;
@@ -77,10 +87,12 @@ export interface CarouselContextValue {
   gap: number;
   imageFit: CarouselImageFit;
   imageBackground: string;
+  layout: CarouselLayout;
+  scaleOptions?: CarouselScaleOptions;
   dragHandlers: {
     onMouseDown: (e: React.MouseEvent<HTMLDivElement>) => void;
   };
-  /** همگام‌سازی با باندانگشتی‌ها: اجازه اسکرول به index داده شده */
+  /** همگام‌سازی با بندانگشتی‌ها: اجازه اسکرول به index داده شده */
   syncToIndex?: (index: number, source?: "main" | "thumb") => void;
 }
 
@@ -115,10 +127,12 @@ export interface CarouselProps
   imageFit?: CarouselImageFit;
   imageBackground?: string;
 
-  /** layout کلی: default یا thumbnail */
+  /** layout کلی: default ، thumbnail یا scale */
   layout?: CarouselLayout;
   /** تنظیمات نوار بندانگشتی‌ها وقتی layout=thumbnail */
   thumbnailOptions?: CarouselThumbnailOptions;
+  /** تنظیمات مقیاس وقتی layout=scale */
+  scaleOptions?: CarouselScaleOptions;
 }
 
 export interface CarouselContentProps extends React.HTMLAttributes<HTMLDivElement> {

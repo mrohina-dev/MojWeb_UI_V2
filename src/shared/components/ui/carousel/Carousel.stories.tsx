@@ -19,14 +19,14 @@ import contextImg from "@/stories/assets/context.png";
 import docsImg from "@/stories/assets/docs.png";
 
 const meta: Meta<typeof Carousel> = {
-  title: "Shared/UI/Carousel",
+  title: "Components/UI/Carousel",
   component: Carousel,
   tags: ["autodocs"],
   argTypes: {
     layout: {
       control: "radio",
-      options: ["default", "thumbnail"],
-      description: "نوع چیدمان کاروسل (پیش‌فرض استاندارد یا دارای نوار بندانگشتی همگام)",
+      options: ["default", "thumbnail", "scale"],
+      description: "نوع چیدمان کاروسل (پیش‌فرض، نوار بندانگشتی همگام یا حالت اسکیل مرکزی)",
     },
     orientation: {
       control: "radio",
@@ -41,11 +41,15 @@ const meta: Meta<typeof Carousel> = {
     slidesPerView: {
       control: "select",
       options: [1, 2, 3, 4],
-      description: "تعداد اسلایدهای همزمان در دید (در حالت thumbnail به‌طور خودکار روی ۱ قفل می‌شود)",
+      description: "تعداد اسلایدهای همزمان در دید (در حالت‌های thumbnail و scale خودکار روی ۱ قفل می‌شود)",
     },
     gap: {
       control: "number",
       description: "فاصله بین اسلایدها برحسب پیکسل",
+    },
+    scaleOptions: {
+      control: "object",
+      description: "تنظیمات افکت مقیاس در حالت layout='scale' (درصد عرض اسلاید، ضریب اسکیل و شفافیت جانبی)",
     },
     imageFit: {
       control: "radio",
@@ -219,7 +223,71 @@ export const Playground: Story = {
 };
 
 /**
- * ۲. حالت ساده و پیش‌فرض (Default)
+ * ۲. حالت اسکیل مرکزی (Scale Slider)
+ * اسلاید وسط فعال با اندازه ۱۰۰٪ و اسلایدهای قبلی و بعدی کوچک‌تر و با شفافیت نیمه
+ */
+export const ScaleSlider: Story = {
+  render: (args) => {
+    const [direction, setDirection] = React.useState<"rtl" | "ltr">("rtl");
+
+    return (
+      <div className="mx-auto flex w-170 max-w-full flex-col gap-4 overflow-x-hidden font-sans">
+        <div className="flex items-center justify-between rounded-xl border border-border bg-card p-3 shadow-2xs">
+          <span className="text-xs font-medium text-muted-foreground">
+            تغییر جهت کاروسل با افکت Scale:
+          </span>
+          <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/30 p-1">
+            <Button
+              type="button"
+              size="xs"
+              variant={direction === "rtl" ? "primary" : "ghost"}
+              onClick={() => setDirection("rtl")}
+            >
+              RTL (راست‌چین)
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant={direction === "ltr" ? "primary" : "ghost"}
+              onClick={() => setDirection("ltr")}
+            >
+              LTR (چپ‌چین)
+            </Button>
+          </div>
+        </div>
+
+        <Carousel
+          key={direction}
+          {...args}
+          dir={direction}
+          items={sampleItems}
+        />
+      </div>
+    );
+  },
+  args: {
+    layout: "scale",
+    orientation: "horizontal",
+    dir: "rtl",
+    gap: 16,
+    showButtons: true,
+    buttonsPosition: "inside",
+    buttonsVariant: "secondary",
+    showDots: true,
+    dotsPosition: "bottom",
+    dotsVariant: "primary",
+    showCounter: true,
+    counterPosition: "top-end",
+    scaleOptions: {
+      slideWidthPercent: 70,
+      inactiveScale: 0.85,
+      inactiveOpacity: 0.5,
+    },
+  },
+};
+
+/**
+ * ۳. حالت ساده و پیش‌فرض (Default)
  */
 export const Default: Story = {
   render: (args) => (
@@ -242,7 +310,7 @@ export const Default: Story = {
 };
 
 /**
- * ۳. گالری بندانگشتی تعاملی (Interactive Thumbnail Gallery)
+ * ۴. گالری بندانگشتی تعاملی (Interactive Thumbnail Gallery)
  * امکان تغییر جهت (RTL/LTR) و موقعیت نوار تامبنیل (Top/Bottom) به‌صورت زنده با کامپوننت Button
  */
 export const InteractiveThumbnailGallery: Story = {
@@ -252,7 +320,6 @@ export const InteractiveThumbnailGallery: Story = {
 
     return (
       <div className="mx-auto flex w-130 max-w-full flex-col gap-4 font-sans">
-        {/* نوار سوییچ تعاملی با کامپوننت Button */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card p-3 shadow-2xs">
           <div className="flex items-center gap-2">
             <span className="text-xs font-medium text-muted-foreground">جهت:</span>
@@ -299,7 +366,6 @@ export const InteractiveThumbnailGallery: Story = {
           </div>
         </div>
 
-        {/* کاروسل بندانگشتی */}
         <Carousel
           key={`${direction}-${position}`}
           {...args}
@@ -333,7 +399,7 @@ export const InteractiveThumbnailGallery: Story = {
 };
 
 /**
- * ۴. اسلایدهای غنی (Rich Slide Items با لینک و Badge)
+ * ۵. اسلایدهای غنی (Rich Slide Items با لینک و Badge)
  */
 export const RichSlideItems: Story = {
   render: (args) => {
@@ -385,7 +451,7 @@ export const RichSlideItems: Story = {
 };
 
 /**
- * ۵. نمایش چند اسلایدی افقی (Multi-Slide View)
+ * ۶. نمایش چند اسلایدی افقی (Multi-Slide View)
  */
 export const MultiSlideView: Story = {
   render: (args) => (
@@ -420,7 +486,7 @@ export const MultiSlideView: Story = {
 };
 
 /**
- * ۶. حالت چرخش خودکار و حلقه بی‌نهایت (AutoPlay & Loop)
+ * ۷. حالت چرخش خودکار و حلقه بی‌نهایت (AutoPlay & Loop)
  */
 export const AutoPlayLoop: Story = {
   render: (args) => (
@@ -451,7 +517,7 @@ export const AutoPlayLoop: Story = {
 };
 
 /**
- * ۷. چیدمان عمودی (Vertical Orientation)
+ * ۸. چیدمان عمودی (Vertical Orientation)
  */
 export const Vertical: Story = {
   render: (args) => (
@@ -486,7 +552,7 @@ export const Vertical: Story = {
 };
 
 /**
- * ۸. حالت بدون برش تصاویر (No Crop / Contain)
+ * ۹. حالت بدون برش تصاویر (No Crop / Contain)
  */
 export const NoCropAspectFit: Story = {
   render: (args) => (
@@ -516,7 +582,7 @@ export const NoCropAspectFit: Story = {
 };
 
 /**
- * ۹. رندر سفارشی با renderItem
+ * ۱۰. رندر سفارشی با renderItem
  */
 export const CustomRender: Story = {
   render: (args) => (
@@ -551,7 +617,7 @@ export const CustomRender: Story = {
 };
 
 /**
- * ۱۰. معماری اتمیک دستی با فرزندان (Compound Children Architecture)
+ * ۱۱. معماری اتمیک دستی با فرزندان (Compound Children Architecture)
  */
 export const CustomAtomicCompound: Story = {
   render: () => (
@@ -593,7 +659,7 @@ export const CustomAtomicCompound: Story = {
 };
 
 /**
- * ۱۱. گالری واریانت‌های دکمه‌های ناوبری (Button Variants)
+ * ۱۲. گالری واریانت‌های دکمه‌های ناوبری (Button Variants)
  */
 export const ButtonVariants: Story = {
   render: () => {
@@ -641,7 +707,7 @@ export const ButtonVariants: Story = {
 };
 
 /**
- * ۱۲. گالری واریانت‌های رنگی دات‌ها (Dots Variants Gallery)
+ * ۱۳. گالری واریانت‌های رنگی دات‌ها (Dots Variants Gallery)
  */
 export const DotsVariantsGallery: Story = {
   render: () => {
