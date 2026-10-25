@@ -418,6 +418,19 @@ export const Select = React.forwardRef<
 
         const searchInputSize = size === "lg" ? "default" : "sm";
 
+        // مدیریت تغییر مقدار سازگار با تایپ‌های Base-UI
+        const handleRootValueChange = React.useCallback(
+            (val: unknown) => {
+                if (!onValueChange) return;
+                if (typeof val === "string") {
+                    onValueChange(val);
+                } else if (val !== null && val !== undefined) {
+                    onValueChange(String(val));
+                }
+            },
+            [onValueChange]
+        );
+
         return (
             <div
                 className={cn(
@@ -441,7 +454,7 @@ export const Select = React.forwardRef<
                     name={name}
                     value={value}
                     defaultValue={defaultValue}
-                    onValueChange={onValueChange}
+                    onValueChange={handleRootValueChange}
                     open={isOpen}
                     onOpenChange={handleOpenChange}
                     disabled={isEffectivelyDisabled}
