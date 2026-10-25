@@ -30,12 +30,13 @@ export const badgeVariants = cva(
         // حالت حاشیه‌دار (Outline) متصل به متغیرهای تم
         outline: 'border border-border bg-background text-foreground',
       },
-      size: {
+       size: {
         // اختصاصی بج
         dot: 'size-2 rounded-full p-0',
         counter: 'h-4 min-w-4 rounded-full px-1 text-[10px]',
 
-        // مقیاس استاندارد ۵ تایی پروژه
+        // مقیاس استاندارد پروژه
+        xs: 'h-4 min-w-4 rounded px-1.5 text-[10px]',
         sm: 'h-5 rounded-md px-2 text-[11px]',
         default: 'h-6 rounded-md px-2.5 text-xs',
         lg: 'h-7 rounded-lg px-3 text-sm',

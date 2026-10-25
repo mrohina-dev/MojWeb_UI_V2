@@ -11,6 +11,7 @@ import {
   MoreVertical,
   Eye,
   Filter,
+  Sparkles,
 } from "lucide-react";
 
 const meta: Meta<typeof Button> = {
@@ -28,12 +29,15 @@ const meta: Meta<typeof Button> = {
     variant: {
       control: "select",
       options: [
+        "default",
         "primary",
         "secondary",
         "ghost",
         "destructive",
         "success",
         "warning",
+        "lightPrimary",
+        "muted",
         "link",
       ],
       description: "تم رنگی دکمه (حالت خطی با پراپ outline جدا می‌شود)",
@@ -45,7 +49,7 @@ const meta: Meta<typeof Button> = {
     },
     size: {
       control: "select",
-      options: ["xs", "sm", "default", "lg"],
+      options: ["xs", "sm", "md", "default", "lg", "xl"],
       description: "ابعاد و اندازه دکمه (سایز xs مناسب جداول و اکشن‌های فشرده)",
     },
     iconOnly: {
@@ -97,7 +101,16 @@ export const Primary: Story = {
   },
 };
 
-// ۲. حالت ثانویه (Secondary)
+// ۲. حالت لایت اصلی (Light Primary)
+export const LightPrimary: Story = {
+  args: {
+    variant: "lightPrimary",
+    children: "دکمه لایت پرایمری",
+    iconStart: <Sparkles className="size-4" />,
+  },
+};
+
+// ۳. حالت ثانویه (Secondary)
 export const Secondary: Story = {
   args: {
     variant: "secondary",
@@ -105,7 +118,15 @@ export const Secondary: Story = {
   },
 };
 
-// ۳. حالت خطی اصلی (Primary Outline)
+// ۴. حالت خنثی / مات (Muted)
+export const Muted: Story = {
+  args: {
+    variant: "muted",
+    children: "دکمه خنثی (Muted)",
+  },
+};
+
+// ۵. حالت خطی اصلی (Primary Outline)
 export const Outline: Story = {
   args: {
     variant: "primary",
@@ -114,7 +135,7 @@ export const Outline: Story = {
   },
 };
 
-// ۴. حالت متنی / شفاف (Ghost/Text)
+// ۶. حالت متنی / شفاف (Ghost/Text)
 export const GhostText: Story = {
   args: {
     variant: "ghost",
@@ -122,7 +143,7 @@ export const GhostText: Story = {
   },
 };
 
-// ۵. حالت خطرناک (Destructive)
+// ۷. حالت خطرناک (Destructive)
 export const Destructive: Story = {
   args: {
     variant: "destructive",
@@ -131,7 +152,7 @@ export const Destructive: Story = {
   },
 };
 
-// ۶. حالت خطرناک به‌صورت خطی (Destructive Outline)
+// ۸. حالت خطرناک به‌صورت خطی (Destructive Outline)
 export const DestructiveOutline: Story = {
   args: {
     variant: "destructive",
@@ -141,7 +162,7 @@ export const DestructiveOutline: Story = {
   },
 };
 
-// ۷. تست وضعیت بارگذاری (Loading)
+// ۹. تست وضعیت بارگذاری (Loading)
 export const Loading: Story = {
   args: {
     loading: true,
@@ -149,7 +170,7 @@ export const Loading: Story = {
   },
 };
 
-// ۸. دکمه همراه با آیکون در سمت شروع (Icon Start - Right in RTL)
+// ۱۰. دکمه همراه با آیکون در سمت شروع (Icon Start - Right in RTL)
 export const WithIconStart: Story = {
   args: {
     variant: "primary",
@@ -158,7 +179,7 @@ export const WithIconStart: Story = {
   },
 };
 
-// ۹. دکمه همراه با آیکون در سمت پایان (Icon End - Left in RTL)
+// ۱۱. دکمه همراه با آیکون در سمت پایان (Icon End - Left in RTL)
 export const WithIconEnd: Story = {
   args: {
     variant: "primary",
@@ -167,7 +188,7 @@ export const WithIconEnd: Story = {
   },
 };
 
-// ۱۰. دکمه فقط آیکون (Icon Only)
+// ۱۲. دکمه فقط آیکون (Icon Only)
 export const IconOnly: Story = {
   args: {
     variant: "primary",
@@ -179,7 +200,7 @@ export const IconOnly: Story = {
   },
 };
 
-// ۱۱. مقایسه تمام سایزهای دکمه فقط آیکون (شامل xs)
+// ۱۳. مقایسه تمام سایزهای دکمه فقط آیکون (شامل xs تا xl)
 export const IconOnlySizes: Story = {
   render: (args) => (
     <div className="flex items-center gap-4">
@@ -189,17 +210,23 @@ export const IconOnlySizes: Story = {
       <Button {...args} iconOnly size="sm" aria-label="کوچک">
         <Mail />
       </Button>
+      <Button {...args} iconOnly size="md" aria-label="متوسط">
+        <Mail />
+      </Button>
       <Button {...args} iconOnly size="default" aria-label="پیش‌فرض">
         <Mail />
       </Button>
       <Button {...args} iconOnly size="lg" aria-label="بزرگ">
         <Mail />
       </Button>
+      <Button {...args} iconOnly size="xl" aria-label="فوق بزرگ">
+        <Mail />
+      </Button>
     </div>
   ),
 };
 
-// ۱۲. نمایش کامل اشکال مختلف دکمه (Shapes) برای دکمه‌های متنی و آیکونی
+// ۱۴. نمایش کامل اشکال مختلف دکمه (Shapes) برای دکمه‌های متنی و آیکونی
 export const Shapes: Story = {
   parameters: {
     layout: "padded",
@@ -263,7 +290,7 @@ export const Shapes: Story = {
   ),
 };
 
-// ۱۳. مقایسه سایزهای دکمه‌های متنی معمولی (شامل xs فشرده)
+// ۱۵. مقایسه سایزهای دکمه‌های متنی معمولی (شامل xs تا xl)
 export const Sizes: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-4">
@@ -273,17 +300,23 @@ export const Sizes: Story = {
       <Button {...args} size="sm">
         کوچک (sm)
       </Button>
+      <Button {...args} size="md">
+        متوسط (md)
+      </Button>
       <Button {...args} size="default">
         متوسط (default)
       </Button>
       <Button {...args} size="lg">
         بزرگ (lg)
       </Button>
+      <Button {...args} size="xl">
+        فوق‌بزرگ (xl)
+      </Button>
     </div>
   ),
 };
 
-// ۱۴. دکمه با تمام عرض (Full Width)
+// ۱۶. دکمه با تمام عرض (Full Width)
 export const FullWidth: Story = {
   parameters: {
     layout: "padded",
@@ -303,7 +336,7 @@ export const FullWidth: Story = {
   ),
 };
 
-// ۱۵. سناریوی اکشن‌های سطر و هدر جدول (Table Row & Header Actions)
+// ۱۷. سناریوی اکشن‌های سطر و هدر جدول (Table Row & Header Actions)
 export const TableRowActions: Story = {
   parameters: {
     layout: "padded",
@@ -419,7 +452,7 @@ export const TableRowActions: Story = {
   },
 };
 
-// ۱۶. نمونه تعاملی شبیه‌سازی لودینگ با کلیک (Interactive Loading)
+// ۱۸. نمونه تعاملی شبیه‌سازی لودینگ با کلیک (Interactive Loading)
 export const InteractiveLoading: Story = {
   render: () => {
     const InteractiveDemo = () => {
@@ -448,12 +481,14 @@ export const InteractiveLoading: Story = {
   },
 };
 
-// ۱۷. ماتریس همه واریانت‌های توپر (Solid)
+// ۱۹. ماتریس همه واریانت‌های توپر (Solid)
 export const AllVariants: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
       <Button {...args} variant="primary">Primary</Button>
+      <Button {...args} variant="lightPrimary">Light Primary</Button>
       <Button {...args} variant="secondary">Secondary</Button>
+      <Button {...args} variant="muted">Muted</Button>
       <Button {...args} variant="ghost">Ghost</Button>
       <Button {...args} variant="destructive">Destructive</Button>
       <Button {...args} variant="success" iconStart={<Check />}>
@@ -465,15 +500,21 @@ export const AllVariants: Story = {
   ),
 };
 
-// ۱۸. ماتریس همه واریانت‌های خطی (Outline)
+// ۲۰. ماتریس همه واریانت‌های خطی (Outline)
 export const AllOutlineVariants: Story = {
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
       <Button {...args} variant="primary" outline>
         Primary Outline
       </Button>
+      <Button {...args} variant="lightPrimary" outline>
+        Light Primary Outline
+      </Button>
       <Button {...args} variant="secondary" outline>
         Secondary Outline
+      </Button>
+      <Button {...args} variant="muted" outline>
+        Muted Outline
       </Button>
       <Button {...args} variant="destructive" outline>
         Destructive Outline
@@ -487,4 +528,3 @@ export const AllOutlineVariants: Story = {
     </div>
   ),
 };
-
