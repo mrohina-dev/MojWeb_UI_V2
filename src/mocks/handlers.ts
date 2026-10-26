@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { mockAuthResponse, mockCaptcha, mockCredentials, mockFiles } from './data';
+import { mockAuthResponse, mockBabat, mockCaptcha, mockCheckStructureOk, mockCredentials, mockFiles, mockPayTypes } from './data';
 
 const delay = () => new Promise((resolve) => setTimeout(resolve, 350));
 
@@ -63,6 +63,69 @@ export const handlers = [
 
   http.post('/api/SalaryPay/Cancel', async () => {
     await delay();
+    return HttpResponse.json({ data: null, isSuccess: true, statusCode: 0 });
+  }),
+   // دریافت نوع واریز (PayTypes)
+  http.get('/api/SalaryPay/GetPayType', async () => {
+    await delay();
+    return HttpResponse.json({
+      data: mockPayTypes,
+      isSuccess: true,
+      statusCode: 0,
+    });
+  }),
+
+  // دریافت بابت‌ها (Babat)
+  http.get('/api/Satna/GetBabat', async () => {
+    await delay();
+    return HttpResponse.json({
+      data: mockBabat,
+      isSuccess: true,
+      statusCode: 0,
+    });
+  }),
+
+  // بررسی ساختار فایل (بدون استفاده از any)
+  http.post('/api/SalaryPay/fileCheck', async ({ request }) => {
+    await delay();
+    try {
+      const form = await request.formData();
+      const payType = form.get('PayType');
+      const fileType = form.get('FileType');
+      const babat = form.get('Babat');
+      const file = form.get('file');
+
+      if (!payType || !fileType || !babat || !file) {
+        return HttpResponse.json(
+          { message: 'پارامترهای بررسی ساختار ناقص هستند.' },
+          { status: 400 }
+        );
+      }
+    } catch {
+      // اگر فرمت درخواست به هر دلیلی FormData نبود، عبور می‌کنیم یا ارور می‌دهیم
+    }
+
+    return HttpResponse.json({ data: mockCheckStructureOk, isSuccess: true, statusCode: 0 });
+  }),
+
+  // ارسال نهایی فایل (بدون استفاده از any)
+  http.post('/api/Svj/SubmitSendFile', async ({ request }) => {
+    await delay();
+    try {
+      const form = await request.formData();
+      const payTypes = form.get('payTypes');
+      const babatType = form.get('babatType');
+      const fileFormat = form.get('fileFormat');
+      const acceptTerms = form.get('acceptTerms');
+      const file = form.get('file');
+
+      if (!payTypes || !babatType || !fileFormat || acceptTerms !== 'true' || !file) {
+        return HttpResponse.json({ message: 'اطلاعات فرم ناقص یا نامعتبر است.' }, { status: 422 });
+      }
+    } catch {
+      return HttpResponse.json({ message: 'اطلاعات فرم نامعتبر است.' }, { status: 400 });
+    }
+
     return HttpResponse.json({ data: null, isSuccess: true, statusCode: 0 });
   }),
 ];
