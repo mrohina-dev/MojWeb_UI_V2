@@ -1,3 +1,4 @@
+import type { BabatTypeOptionItem, CheckStructureResult, PayTypesItem } from '@/features/svj/send-file-form/types/send-file-form.types';
 import type { SvjSendFileItem } from '@/features/svj/send-file-list/types/salary-pay.types';
 
 export const mockFiles: SvjSendFileItem[] = [
@@ -49,3 +50,25 @@ export const mockCredentials = {
 export const mockCaptcha =
   'data:image/svg+xml;base64,' +
   btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="48"><rect width="150" height="48" fill="#e8eef8"/><text x="75" y="32" text-anchor="middle" font-size="24" font-family="sans-serif" fill="#193b70">${mockCredentials.captcha}</text></svg>`);
+
+// ماک نوع واریز (PayTypes)
+export const mockPayTypes: PayTypesItem[] = [
+  { id: 1, paycode: 'PAY-001', descPay: 'پرداخت حقوق ماهانه' },
+  { id: 2, paycode: 'PAY-002', descPay: 'پرداخت عیدی' },
+  { id: 3, paycode: 'PAY-003', descPay: 'پرداخت پاداش' },
+];
+
+// ماک بابت‌ها (Babat)
+export const mockBabat: BabatTypeOptionItem[] = [
+  { value: 101, label: 'حقوق پایه' },
+  { value: 102, label: 'افزایش سنوات' },
+  { value: 103, label: 'کسر بیمه' },
+];
+
+// نتیجهٔ بررسی ساختار فایل
+export const mockCheckStructureOk: CheckStructureResult = {
+  isValid: true,
+  message: 'ساختار فایل معتبر است',
+  recordsCount: 24,
+  totalAmount: 185000000,
+};
