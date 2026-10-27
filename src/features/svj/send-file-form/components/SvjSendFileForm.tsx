@@ -8,7 +8,6 @@ import { Button } from "@/shared/components/ui/button";
 import Checkbox from "@/shared/components/ui/checkbox";
 import { Select } from "@/shared/components/ui/select";
 import { FileUploader } from "@/shared/components/ui/file-uploader";
-import { Label } from "@/shared/components/ui/label";
 
 import {
     sendFileFormSchema,
@@ -193,17 +192,6 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
                         />
                     )}
                 />
-            </div>
-
-            <div className="space-y-2">
-                <Label
-                    htmlFor="file-uploader-input"
-                    required
-                    hasError={Boolean(errors.files?.message)}
-                >
-                    لطفا فایل خود را انتخاب نمائید
-                </Label>
-
                 <Controller
                     name="files"
                     control={control}
@@ -211,15 +199,20 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
                         <FileUploader
                             key={currentFormat}
                             id="file-uploader-input"
+                            label="لطفا فایل خود را انتخاب نمائید"
                             value={field.value}
                             onValueChange={(files) => field.onChange(files)}
                             maxFiles={1}
                             maxSize={10 * 1024 * 1024}
                             accept={currentAccept}
                             error={errors.files?.message}
+                            required
                         />
                     )}
                 />
+            </div>
+
+            <div className="space-y-2">
             </div>
 
             <div className="rounded-xl border border-warning/30 bg-warning/5 p-4">
