@@ -271,6 +271,7 @@ export const AllSizes: Story = {
 export const AllVariantsWithAutoButtonColor: Story = {
   render: (args) => (
     <div className="mx-auto flex w-120 max-w-full flex-col gap-3 font-sans">
+      <FileUploader {...args} variant="default" placeholder="واریانت default" />
       <FileUploader {...args} variant="primary" placeholder="واریانت primary" />
       <FileUploader {...args} variant="lightPrimary" placeholder="واریانت lightPrimary" />
       <FileUploader {...args} variant="secondary" placeholder="واریانت secondary" />
