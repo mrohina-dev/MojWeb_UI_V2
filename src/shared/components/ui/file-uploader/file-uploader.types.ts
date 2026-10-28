@@ -37,6 +37,11 @@ export interface FileUploaderProps
     "size" | "value" | "defaultValue" | "type"
   > {
   /**
+ * جهت‌گیری متن و المان‌ها (RTL یا LTR)
+ * @default 'rtl'
+ */
+  dir?: "rtl" | "ltr";
+  /**
    * حالت نمایش کامپوننت: به شکل اینپوت یا فقط دکمه بارگذاری
    * @default 'input'
    */
@@ -146,9 +151,12 @@ export interface FileUploaderProps
 }
 
 export interface FileUploaderPreviewDialogProps {
-  file: File | null;
+  files?: File[];
+  file?: File | null;
+  initialIndex?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  dir?: "rtl" | "ltr";
 }
 
 export interface FileUploaderFilesListDialogProps {

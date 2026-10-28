@@ -32,6 +32,7 @@ import type {
 export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps>(
   (
     {
+      dir = "rtl",
       displayMode = "input",
       fileListMode = "none",
       variant = "primary",
@@ -87,6 +88,7 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
     const [previewFile, setPreviewFile] = React.useState<File | null>(null);
     const [isPreviewOpen, setIsPreviewOpen] = React.useState(false);
     const [isListDialogOpen, setIsListDialogOpen] = React.useState(false);
+    const [previewIndex, setPreviewIndex] = React.useState<number>(0);
 
     const setRefs = React.useCallback(
       (element: HTMLInputElement | null) => {
@@ -266,10 +268,17 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
       }
     };
 
-    const handleOpenPreview = React.useCallback((fileToPreview: File) => {
-      setPreviewFile(fileToPreview);
-      setIsPreviewOpen(true);
-    }, []);
+    // باز کردن پیش‌نمایش تکی از لیست‌ها
+    const handleOpenPreview = React.useCallback(
+      (fileToPreview: File, e?: React.MouseEvent) => {
+        e?.stopPropagation();
+        const idx = files.findIndex((f) => f === fileToPreview);
+        setPreviewIndex(idx >= 0 ? idx : 0);
+        setPreviewFile(fileToPreview);
+        setIsPreviewOpen(true);
+      },
+      [files]
+    );
 
     const finalButtonVariant = resolveButtonVariant(variant, buttonVariant);
     const finalButtonSize = resolveButtonSize(size);
@@ -379,10 +388,8 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
             buttonContent
           ) : (
             <div
-              className={cn(
-                "flex max-w-full flex-col gap-1.5 text-right",
-                wrapperClassName
-              )}
+              dir={dir}
+              className={cn("flex max-w-full flex-col gap-1.5", dir === "rtl" ? "text-right" : "text-left", wrapperClassName)}
             >
               {label && (
                 <Label
@@ -400,9 +407,12 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
           )}
 
           <FileUploaderPreviewDialog
+            files={files}
             file={previewFile}
+            initialIndex={previewIndex}
             open={isPreviewOpen}
             onOpenChange={setIsPreviewOpen}
+            dir={dir}
           />
         </>
       );
@@ -538,7 +548,7 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
           {/* اسلات دکمه‌های سفارشی */}
           {typeof actionSlot === "function" ? actionSlot(files) : actionSlot}
 
-          {/* دکمه پیش‌نمایش فایل اول */}
+          {/* دکمه پیش‌نمایش فایل در حالت single line (باز کردن حالت کاروسل) */}
           {hasFiles &&
             canPreviewFirstFile &&
             showPreviewButton &&
@@ -549,9 +559,14 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
                 size={finalButtonSize}
                 iconOnly
                 shape="square"
-                title="پیش‌نمایش فایل"
+                title="پیش‌نمایش فایل‌ها"
                 stopPropagation
-                onClick={() => handleOpenPreview(files[0])}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setPreviewFile(null); // کلید اصلی: null شدن باعث می‌شود حالت کاروسل چندتایی باز شود
+                  setPreviewIndex(0);
+                  setIsPreviewOpen(true);
+                }}
               >
                 <Eye className="size-3.5" />
               </Button>
@@ -612,10 +627,8 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
           content
         ) : (
           <div
-            className={cn(
-              "flex w-full max-w-full flex-col gap-1.5 text-right",
-              wrapperClassName
-            )}
+            dir={dir}
+            className={cn("flex max-w-full flex-col gap-1.5", dir === "rtl" ? "text-right" : "text-left", wrapperClassName)}
           >
             {label && (
               <Label
@@ -635,9 +648,12 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
         )}
 
         <FileUploaderPreviewDialog
+          files={files}
           file={previewFile}
+          initialIndex={previewIndex}
           open={isPreviewOpen}
           onOpenChange={setIsPreviewOpen}
+          dir={dir}
         />
 
         <FileUploaderFilesListDialog

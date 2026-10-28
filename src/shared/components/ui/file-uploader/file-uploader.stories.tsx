@@ -5,6 +5,19 @@ import { Button } from "@/shared/components/ui/button";
 import { Send, UploadCloud } from "lucide-react";
 import { toast } from "sonner";
 
+// ایمپورت تصاویر لوکال استوری‌بوک
+import accessibilityPng from "@/stories/assets/accessibility.png";
+import addonLibraryPng from "@/stories/assets/addon-library.png";
+
+/**
+ * تبدیل URL ایمپورت‌شده توسط Vite به آبجکت استاندارد File
+ */
+async function urlToFile(url: string, filename: string, mimeType: string): Promise<File> {
+  const response = await fetch(url);
+  const blob = await response.blob();
+  return new File([blob], filename, { type: mimeType });
+}
+
 const meta = {
   title: "Components/UI/FileUploader",
   component: FileUploader,
@@ -12,11 +25,25 @@ const meta = {
     layout: "padded",
   },
   tags: ["autodocs"],
+  // تعریف آرگومان پیش‌فرض برای تمام استوری‌ها جهت پشتیبانی از Playground
+  args: {
+    dir: "rtl",
+  },
   argTypes: {
+    dir: {
+      control: "radio",
+      options: ["rtl", "ltr"],
+      description: "جهت‌گیری متن و المان‌ها (پیش‌فرض rtl)",
+    },
     displayMode: {
       control: "radio",
       options: ["input", "button"],
       description: "حالت نمایش کامپوننت به شکل اینپوت یا دکمه خالص",
+    },
+    fileListMode: {
+      control: "select",
+      options: ["none", "dialog", "bottom", "side"],
+      description: "حالت مدیریت و نمایش لیست فایل‌های چندگانه",
     },
     variant: {
       control: "select",
@@ -80,14 +107,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * ۱. حالت پیش‌فرض اینپوت با قابلیت Drag & Drop
+ * ۱. حالت پیش‌فرض اینپوت با قابلیت Drag & Drop (دریافت dir از args استوری‌بوک)
  */
 export const Default: Story = {
-  render: () => {
+  render: (args) => {
     const [files, setFiles] = React.useState<File[]>([]);
     return (
       <div className="mx-auto w-115 max-w-full">
         <FileUploader
+          {...args}
           label="پیوست تصویر مدرک"
           helperText="فرمت‌های مجاز: JPG، PNG حداکثر تا ۲ مگابایت"
           placeholder="فایل مدرک را انتخاب یا درگ کنید..."
@@ -102,61 +130,76 @@ export const Default: Story = {
 };
 
 /**
+ * ۱-الف. حالت LTR (چپ به راست) اختصاصی
+ */
+export const LtrMode: Story = {
+  args: {
+    dir: "ltr",
+  },
+  render: (args) => {
+    const [files, setFiles] = React.useState<File[]>([]);
+    return (
+      <div className="mx-auto w-120 max-w-full">
+        <FileUploader
+          {...args}
+          label="Document Upload (LTR Mode)"
+          helperText="Allowed formats: PDF, PNG up to 5MB"
+          placeholder="Choose or drop your document here..."
+          value={files}
+          onValueChange={setFiles}
+          multiple
+          showPreviewButton
+          showClearButton
+        />
+      </div>
+    );
+  },
+};
+
+/**
  * ۲. آپلود چندفایله به صورت تک‌خطی همراه با نشانگر شمارنده +N
  */
 export const MultipleFilesSingleLine: Story = {
-  render: () => {
-    const [files, setFiles] = React.useState<File[]>(() => [
-      new File(["content-1"], "national_id_card.png", { type: "image/png" }),
-      new File(["content-2"], "employment_contract.pdf", {
-        type: "application/pdf",
-      }),
-      new File(["content-3"], "tax_document_1402.pdf", {
-        type: "application/pdf",
-      }),
-      new File(["content-4"], "financial_statement_q3.pdf", {
-        type: "application/pdf",
-      }),
-    ]);
+  render: (args) => {
+    const [files, setFiles] = React.useState<File[]>([]);
+
+    React.useEffect(() => {
+      let isMounted = true;
+      urlToFile(accessibilityPng, "national_id_card.png", "image/png").then(
+        (imageFile) => {
+          if (isMounted) {
+            setFiles([
+              imageFile,
+              new File(["%PDF-1.4 mock content"], "employment_contract.pdf", {
+                type: "application/pdf",
+              }),
+              new File(["%PDF-1.4 mock content"], "tax_document_1402.pdf", {
+                type: "application/pdf",
+              }),
+              new File(["%PDF-1.4 mock content"], "financial_statement_q3.pdf", {
+                type: "application/pdf",
+              }),
+            ]);
+          }
+        }
+      );
+
+      return () => {
+        isMounted = false;
+      };
+    }, []);
 
     return (
       <div className="mx-auto w-120 max-w-full">
         <FileUploader
+          {...args}
           label="ضمائم قرارداد و مستندات (تک‌خطی)"
-          helperText="نام فایل اول در کادر جا می‌شود و بقیه با بج شمارنده +N و تولتیپ نمایش داده می‌شوند."
+          helperText="نام فایل اول در کادر جا می‌شود و بقیه با بج شمارنده +N نمایش داده می‌شوند."
           multiple
-          value={files}
-          onValueChange={setFiles}
-        />
-      </div>
-    );
-  },
-};
-
-/**
- * ۳. تست دیالوگ پیش‌نمایش تصویر و PDF (بدون باز شدن ناخواسته فایل پیکر پس از بستن)
- */
-export const FilePreviewDialogSupport: Story = {
-  render: () => {
-    const [files, setFiles] = React.useState<File[]>(() => {
-      const sampleSvg =
-        "<svg xmlns='http://www.w3.org/2000/svg' width='500' height='300' viewBox='0 0 500 300'><rect width='100%' height='100%' fill='%230284c7'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='22'>پیش‌نمایش معتبر مدرک</text></svg>";
-
-      return [
-        new File([sampleSvg], "sample_verified_doc.svg", {
-          type: "image/svg+xml",
-        }),
-      ];
-    });
-
-    return (
-      <div className="mx-auto w-115 max-w-full">
-        <FileUploader
-          label="پیش‌نمایش زنده در دیالوگ"
-          helperText="روی آیکون چشم کلیک کنید."
-          value={files}
-          onValueChange={setFiles}
           showPreviewButton
+          showClearButton
+          value={files}
+          onValueChange={setFiles}
         />
       </div>
     );
@@ -164,12 +207,12 @@ export const FilePreviewDialogSupport: Story = {
 };
 
 /**
- * ۴. حالت دکمه خالص (Button Only Mode)
+ * ۳. حالت دکمه خالص (Button Only Mode) با فایل PDF رزومه
  */
 export const ButtonOnlyMode: Story = {
-  render: () => {
+  render: (args) => {
     const [files, setFiles] = React.useState<File[]>(() => [
-      new File(["sample-resume-content"], "resume_software_engineer.pdf", {
+      new File(["%PDF-1.4 sample-resume-content"], "resume_software_engineer.pdf", {
         type: "application/pdf",
       }),
     ]);
@@ -177,6 +220,7 @@ export const ButtonOnlyMode: Story = {
     return (
       <div className="mx-auto w-120 max-w-full">
         <FileUploader
+          {...args}
           displayMode="button"
           label="بارگذاری رزومه کاری (PDF)"
           helperText="حداکثر حجم مجاز: ۵ مگابایت"
@@ -205,46 +249,46 @@ export const ButtonOnlyMode: Story = {
   },
 };
 
-
 /**
- * ۵. تمام مقیاس‌های سایزبندی (تست هماهنگی پدینگ‌ها و دکمه‌ها در xs و sm)
+ * ۴. تمام مقیاس‌های سایزبندی
  */
 export const AllSizes: Story = {
-  render: () => (
+  render: (args) => (
     <div className="mx-auto flex w-120 max-w-full flex-col gap-4 font-sans">
-      <FileUploader size="xs" placeholder="سایز خیلی کوچک (xs) " />
-      <FileUploader size="sm" placeholder="سایز کوچک (sm)" />
-      <FileUploader size="default" placeholder="سایز پیش‌فرض (default)" />
-      <FileUploader size="lg" placeholder="سایز بزرگ (lg)" />
-      <FileUploader size="xl" placeholder="سایز خیلی بزرگ (xl)" />
-      <FileUploader size="full" placeholder="سایز تمام‌عرض (full)" />
+      <FileUploader {...args} size="xs" placeholder="سایز خیلی کوچک (xs)" />
+      <FileUploader {...args} size="sm" placeholder="سایز کوچک (sm)" />
+      <FileUploader {...args} size="default" placeholder="سایز پیش‌فرض (default)" />
+      <FileUploader {...args} size="lg" placeholder="سایز بزرگ (lg)" />
+      <FileUploader {...args} size="xl" placeholder="سایز خیلی کوچک (xl)" />
+      <FileUploader {...args} size="full" placeholder="سایز تمام‌عرض (full)" />
     </div>
   ),
 };
 
 /**
- * ۶. تمام واریانت‌های استایل و تطابق خودکار رنگ دکمه با واریانت فیلد
+ * ۵. تمام واریانت‌های استایل
  */
 export const AllVariantsWithAutoButtonColor: Story = {
-  render: () => (
+  render: (args) => (
     <div className="mx-auto flex w-120 max-w-full flex-col gap-3 font-sans">
-      <FileUploader variant="primary" placeholder="واریانت primary (دکمه خودکار primary)" />
-      <FileUploader variant="lightPrimary" placeholder="واریانت lightPrimary (دکمه lightPrimary)" />
-      <FileUploader variant="secondary" placeholder="واریانت secondary (دکمه secondary)" />
-      <FileUploader variant="success" placeholder="واریانت success (دکمه success)" />
-      <FileUploader variant="warning" placeholder="واریانت warning (دکمه warning)" />
-      <FileUploader variant="destructive" placeholder="واریانت destructive (دکمه destructive)" />
-      <FileUploader variant="muted" placeholder="واریانت muted" />
-      <FileUploader variant="ghost" placeholder="واریانت ghost" />
+      <FileUploader {...args} variant="default" placeholder="واریانت default" />
+      <FileUploader {...args} variant="primary" placeholder="واریانت primary" />
+      <FileUploader {...args} variant="lightPrimary" placeholder="واریانت lightPrimary" />
+      <FileUploader {...args} variant="secondary" placeholder="واریانت secondary" />
+      <FileUploader {...args} variant="success" placeholder="واریانت success" />
+      <FileUploader {...args} variant="warning" placeholder="واریانت warning" />
+      <FileUploader {...args} variant="destructive" placeholder="واریانت destructive" />
+      <FileUploader {...args} variant="muted" placeholder="واریانت muted" />
+      <FileUploader {...args} variant="ghost" placeholder="واریانت ghost" />
     </div>
   ),
 };
 
 /**
- * ۷. اسلات اکشن سفارشی جهت ارسال مستقیم به سرور
+ * ۶. اسلات اکشن سفارشی
  */
 export const WithCustomActionSlot: Story = {
-  render: () => {
+  render: (args) => {
     const [files, setFiles] = React.useState<File[]>([]);
 
     const handleSend = () => {
@@ -254,6 +298,7 @@ export const WithCustomActionSlot: Story = {
     return (
       <div className="mx-auto w-130 max-w-full">
         <FileUploader
+          {...args}
           label="بارگذاری اسناد با دکمه ارسال اختصاصی"
           placeholder="فایل‌ها را انتخاب یا رها کنید..."
           showPreviewButton
@@ -282,10 +327,10 @@ export const WithCustomActionSlot: Story = {
 };
 
 /**
- * ۸. مدیریت اعتبارسنجی و نمایش وضعیت خطا
+ * ۷. مدیریت اعتبارسنجی
  */
 export const ValidationErrorAndLimits: Story = {
-  render: () => {
+  render: (args) => {
     const [mockFiles] = React.useState<File[]>(() => [
       new File(["error-file"], "corrupted_archive.zip"),
     ]);
@@ -293,6 +338,7 @@ export const ValidationErrorAndLimits: Story = {
     return (
       <div className="mx-auto flex w-120 max-w-full flex-col gap-4">
         <FileUploader
+          {...args}
           label="محدودیت حجم (حداکثر ۲۰۰ کیلوبایت)"
           helperText="تست اعتبارسنجی حجم فایل"
           maxSize={200 * 1024}
@@ -302,6 +348,7 @@ export const ValidationErrorAndLimits: Story = {
         />
 
         <FileUploader
+          {...args}
           label="خطای صریح ورودی (Server Error State)"
           error="فرمت فایل ارسالی توسط سرور تایید نشد."
           defaultValue={mockFiles}
@@ -312,12 +359,13 @@ export const ValidationErrorAndLimits: Story = {
 };
 
 /**
- * ۹. حالت غیرفعال (Disabled)
+ * ۸. حالت غیرفعال (Disabled)
  */
 export const DisabledState: Story = {
-  render: () => (
+  render: (args) => (
     <div className="mx-auto w-120 max-w-full">
       <FileUploader
+        {...args}
         disabled
         label="بارگذاری مدارک (غیرفعال)"
         helperText="در این مرحله امکان بارگذاری مدارک وجود ندارد."
@@ -328,29 +376,43 @@ export const DisabledState: Story = {
 };
 
 /**
- * سناریوی ۱: نمایش دیالوگ مدیریت فایل‌ها با کلیک روی بج +N یا دکمه لیست
+ * سناریوی ۱: نمایش دیالوگ مدیریت فایل‌ها
  */
 export const MultipleFilesWithListDialog: Story = {
-  render: () => {
-    const [files, setFiles] = React.useState<File[]>(() => [
-      new File(["content-1"], "contract_document.pdf", {
-        type: "application/pdf",
-      }),
-      new File(["content-2"], "identity_card.png", {
-        type: "image/png",
-      }),
-      new File(["content-3"], "presentation_slides.pdf", {
-        type: "application/pdf",
-      }),
-    ]);
+  render: (args) => {
+    const [files, setFiles] = React.useState<File[]>([]);
+
+    React.useEffect(() => {
+      let isMounted = true;
+      urlToFile(accessibilityPng, "identity_card.png", "image/png").then(
+        (imageFile) => {
+          if (isMounted) {
+            setFiles([
+              new File(["%PDF-1.4 contract"], "contract_document.pdf", {
+                type: "application/pdf",
+              }),
+              imageFile,
+              new File(["%PDF-1.4 presentation"], "presentation_slides.pdf", {
+                type: "application/pdf",
+              }),
+            ]);
+          }
+        }
+      );
+
+      return () => {
+        isMounted = false;
+      };
+    }, []);
 
     return (
       <div className="mx-auto w-130 max-w-full">
         <FileUploader
+          {...args}
           multiple
           fileListMode="dialog"
-          label="مدارک هویتی (کلیک روی +2 برای باز شدن دیالوگ)"
-          helperText="برای مدیریت، پیش‌نمایش یا حذف تکی فایل‌ها روی بج +N یا آیکون لیست کلیک کنید"
+          label="مدارک هویتی (کلیک روی بج +N)"
+          helperText="برای مدیریت، پیش‌نمایش یا حذف تکی فایل‌ها روی بج کلیک کنید"
           value={files}
           onValueChange={setFiles}
           showClearButton
@@ -362,22 +424,36 @@ export const MultipleFilesWithListDialog: Story = {
 };
 
 /**
- * سناریوی ۲ (الف): نمایش کامل لیست کارت‌ها در پایین اینپوت با دکمه حذف و پیش‌نمایش تکی
+ * سناریوی ۲ (الف): نمایش کامل لیست کارت‌ها در پایین اینپوت
  */
 export const MultipleFilesBottomList: Story = {
-  render: () => {
-    const [files, setFiles] = React.useState<File[]>(() => [
-      new File(["content-1"], "invoice_1403_01.pdf", {
-        type: "application/pdf",
-      }),
-      new File(["content-2"], "receipt_bank.png", {
-        type: "image/png",
-      }),
-    ]);
+  render: (args) => {
+    const [files, setFiles] = React.useState<File[]>([]);
+
+    React.useEffect(() => {
+      let isMounted = true;
+      urlToFile(addonLibraryPng, "receipt_bank.png", "image/png").then(
+        (imageFile) => {
+          if (isMounted) {
+            setFiles([
+              new File(["%PDF-1.4 invoice"], "invoice_1403_01.pdf", {
+                type: "application/pdf",
+              }),
+              imageFile,
+            ]);
+          }
+        }
+      );
+
+      return () => {
+        isMounted = false;
+      };
+    }, []);
 
     return (
       <div className="mx-auto w-130 max-w-full">
         <FileUploader
+          {...args}
           multiple
           fileListMode="bottom"
           label="فاکتورها و رسیدها (لیست زیر اینپوت)"
@@ -396,19 +472,33 @@ export const MultipleFilesBottomList: Story = {
  * سناریوی ۲ (ب): نمایش لیست فایل‌ها در کنار اینپوت (Side-by-Side)
  */
 export const MultipleFilesSideList: Story = {
-  render: () => {
-    const [files, setFiles] = React.useState<File[]>(() => [
-      new File(["content-1"], "design_layout.png", {
-        type: "image/png",
-      }),
-      new File(["content-2"], "architecture_doc.pdf", {
-        type: "application/pdf",
-      }),
-    ]);
+  render: (args) => {
+    const [files, setFiles] = React.useState<File[]>([]);
+
+    React.useEffect(() => {
+      let isMounted = true;
+      urlToFile(accessibilityPng, "design_layout.png", "image/png").then(
+        (imageFile) => {
+          if (isMounted) {
+            setFiles([
+              imageFile,
+              new File(["%PDF-1.4 architecture"], "architecture_doc.pdf", {
+                type: "application/pdf",
+              }),
+            ]);
+          }
+        }
+      );
+
+      return () => {
+        isMounted = false;
+      };
+    }, []);
 
     return (
       <div className="mx-auto w-190 max-w-full">
         <FileUploader
+          {...args}
           multiple
           fileListMode="side"
           label="فایل‌های پروژه (نمایش دو ستونه در کنار هم)"
