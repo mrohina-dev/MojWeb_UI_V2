@@ -19,7 +19,7 @@ import type { TableRootProps, SortState, FilterState } from "./table.types";
 import { SkeletonTable } from "../skeleton";
 
 export function Table<T extends Record<string, unknown>>({
-    data = [],
+    data,
     columns = [],
     rowKey,
     isLoading = false,
@@ -79,6 +79,11 @@ export function Table<T extends Record<string, unknown>>({
     children,
     ...props
 }: TableRootProps<T>) {
+    // 0. Safe Data Normalization (Prevents crashes if null or undefined is passed)
+    const safeData = React.useMemo<readonly T[]>(() => {
+        return Array.isArray(data) ? data : [];
+    }, [data]);
+
     // 1. Internal Sort State
     const [internalSortState, setInternalSortState] = React.useState<SortState | null>(
         defaultSortState
@@ -199,10 +204,10 @@ export function Table<T extends Record<string, unknown>>({
     // Client-side Filter Logic
     const filteredData = React.useMemo(() => {
         if (manualFiltering || currentFilters.length === 0) {
-            return data;
+            return safeData;
         }
 
-        return data.filter((item) => {
+        return safeData.filter((item) => {
             return currentFilters.every((filter) => {
                 const itemVal = item[filter.columnKey];
                 if (itemVal === undefined || itemVal === null) return false;
@@ -224,7 +229,7 @@ export function Table<T extends Record<string, unknown>>({
                 }
             });
         });
-    }, [data, currentFilters, manualFiltering]);
+    }, [safeData, currentFilters, manualFiltering]);
 
     // Client-side Sort Logic
     const sortedData = React.useMemo(() => {
@@ -280,7 +285,7 @@ export function Table<T extends Record<string, unknown>>({
             setInternalSelectedKeys(nextKeys);
         }
         if (onSelectionChange) {
-            const selectedRowItems = data.filter((item, idx) =>
+            const selectedRowItems = safeData.filter((item, idx) =>
                 nextKeys.includes(getRowKey(item, idx))
             );
             onSelectionChange(nextKeys, [...selectedRowItems]);

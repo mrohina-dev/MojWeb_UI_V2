@@ -42,7 +42,7 @@ export interface PaginationState {
 export interface TableRootProps<T>
     extends Omit<React.HTMLAttributes<HTMLDivElement>, "children">,
     VariantProps<typeof tableVariants> {
-    data: readonly T[];
+    data?: readonly T[] | null;
     columns: TableColumn<T>[];
     rowKey?: keyof T | ((item: T) => string | number);
 

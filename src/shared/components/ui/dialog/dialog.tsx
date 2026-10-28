@@ -348,7 +348,7 @@ export const Dialog = ({
           </DialogHeader>
         )}
 
-        {children && <div className="py-2">{children}</div>}
+        {children && <div className="py-3">{children}</div>}
 
         {footer && <DialogFooter>{footer}</DialogFooter>}
       </DialogContent>
