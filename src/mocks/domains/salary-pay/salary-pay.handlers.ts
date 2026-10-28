@@ -83,6 +83,56 @@ export const salaryPayHandlers = [
     });
   }),
 
+  http.post('/api/SalaryPay/Confirm', async ({ request }) => {
+    await delay();
+
+    let account = '';
+    let serial = '';
+
+    try {
+      const formData = await request.formData();
+      account = String(formData.get('account') ?? '');
+      serial = String(formData.get('serial') ?? '');
+
+      if (!account || !serial) {
+        return HttpResponse.json(
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 400,
+            message: 'اطلاعات درخواست جهت تایید (شماره حساب و سریال) ناقص است.',
+          },
+          { status: 400 }
+        );
+      }
+
+      // استفاده از account و serial برای یافتن دقیق رکورد و تغییر وضعیت در دیتای ماک
+      const targetFile = mockFiles.find(
+        (f) => f.serial === serial && (f.accNumber === account || !f.accNumber)
+      );
+      if (targetFile) {
+        targetFile.statusName = 'تایید شده';
+      }
+    } catch {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'فرمت داده‌های ارسالی نامعتبر است.',
+        },
+        { status: 400 }
+      );
+    }
+
+    return HttpResponse.json({
+      data: null,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'درخواست پرداخت با موفقیت تایید شد.',
+    });
+  }),
+
   http.get('/api/SalaryPay/GetPayType', async () => {
     await delay();
     return HttpResponse.json({
