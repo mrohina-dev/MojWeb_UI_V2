@@ -16,7 +16,7 @@ export const mockFiles: SvjSendFileItem[] = [
     count: 24,
     createDate: '2026-03-23 10:30',
     serial: 'SVJ-1403-001',
-    statusName: 'تایید شده',
+    statusName: 'ثبت شده',
     sumPrice: 185000000,
   },
   {
@@ -36,7 +36,7 @@ export const mockFiles: SvjSendFileItem[] = [
     count: 8,
     createDate: '2026-02-03 14:10',
     serial: 'SVJ-1403-003',
-    statusName: 'لغو شده',
+    statusName: 'لغو درخواست',
     sumPrice: 47500000,
   },
 ];

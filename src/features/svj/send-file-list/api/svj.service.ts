@@ -57,7 +57,6 @@ export const salaryPayService = {
     formData.append('index', "0");
 
     return http.post<SvjGetDataWithAcc[]>('/api/SalaryPay/GetDataWithAcc', formData, {
-      showSuccessToast: true,
       headers: {
         'Content-Type': 'multipart/form-data',
       },
