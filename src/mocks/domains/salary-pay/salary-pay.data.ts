@@ -141,3 +141,6 @@ export const mockDefaultSalaryDetails: SvjGetDataWithAcc[] = [
     row_count: 2,
   },
 ];
+
+export const mockAccountBalance: string = '485250000';
+

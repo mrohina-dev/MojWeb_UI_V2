@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { delay } from '../../utils/mock.utils';
 import {
+  mockAccountBalance,
   mockBabat,
   mockCheckStructureOk,
   mockDefaultSalaryDetails,
@@ -8,6 +9,7 @@ import {
   mockPayTypes,
   mockSalaryDetails,
 } from './salary-pay.data';
+
 
 export const salaryPayHandlers = [
   http.get('/api/SalaryPay/GetSendFileList', async ({ request }) => {
@@ -246,4 +248,16 @@ export const salaryPayHandlers = [
       message: 'اطلاعات با موفقیت دریافت شد',
     });
   }),
+
+  http.get('/api/SalaryPay/GetAccountBalance', async () => {
+    await delay();
+
+    return HttpResponse.json({
+      data: mockAccountBalance,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'مانده حساب با موفقیت دریافت شد',
+    });
+  }),
+
 ];
