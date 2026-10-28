@@ -1,11 +1,10 @@
-// src/features/home/components/home-view.tsx
 import { useState, type FC, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Download } from 'lucide-react';
 import ModuleCard from '@/shared/components/common/module-card';
 import { Button } from '@/shared/components/ui/button';
 import { commonDownloadService } from '@/shared/services/common-download-service';
-import { HOME_MODULES, HOME_NOTICE } from '../constants/home.constants';
+import { HOME_MODULES, HOME_NOTICE } from '../../../shared/constants/home.constants';
 import { HomeNoticeBanner } from './homeNoticeBanner';
 import type { SampleFileItem } from '../types/home.types';
 

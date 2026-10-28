@@ -20,6 +20,7 @@ import {
   BaseCollapsibleContent,
 } from '@/shared/components/ui/collapsible';
 import { sidebarItemVariants } from './Sidebar.variants';
+import { SidebarIconRenderer } from './SidebarIconRenderer';
 import type { SidebarNavItem, SidebarNavItemRowProps } from './Sidebar.types';
 
 export function SidebarNavItemRow({
@@ -29,14 +30,13 @@ export function SidebarNavItemRow({
   currentPath,
   onNavigate,
   level = 0,
+  customIconMap,
 }: SidebarNavItemRowProps) {
   const { isCollapsed, isMobile, setIsMobileOpen } = useSidebar();
   const hasChildren = Boolean(item.children && item.children.length > 0);
 
-  // بررسی فعال بودن روت جاری
   const isActive = Boolean(item.path && currentPath === item.path);
 
-  // بررسی فعال بودن یکی از فرزندان (برای باز نگه داشتن و هایلایت ریشه)
   const isChildActive = React.useMemo(() => {
     if (!hasChildren || !currentPath) return false;
     const checkActive = (children: SidebarNavItem[]): boolean =>
@@ -47,7 +47,6 @@ export function SidebarNavItemRow({
     return checkActive(item.children!);
   }, [hasChildren, currentPath, item.children]);
 
-  // همگام‌سازی State رندر به شیوه React 19 بدون نیاز به useEffect
   const [openState, setOpenState] = React.useState<boolean>(isChildActive);
   const [prevChildActive, setPrevChildActive] = React.useState<boolean>(isChildActive);
 
@@ -68,7 +67,6 @@ export function SidebarNavItemRow({
     }
   };
 
-  // رندر نشانگر و بج (ظریف، فشرده و بدون شکست خط)
   const renderBadge = (targetItem: SidebarNavItem, isNested: boolean = false) => {
     if (!targetItem.badge) return null;
     if (level >= 3) return null;
@@ -93,9 +91,6 @@ export function SidebarNavItemRow({
     );
   };
 
-  /* -------------------------------------------------------------
-     ۱. وضعیت سایدبار جمع‌شده (Collapsed) در دسکتاپ
-     ------------------------------------------------------------- */
   if (isCollapsed && !isMobile) {
     if (hasChildren) {
       return (
@@ -118,7 +113,7 @@ export function SidebarNavItemRow({
                   })
                 )}
               >
-                {item.icon}
+                <SidebarIconRenderer icon={item.icon} customIconMap={customIconMap} />
               </Button>
             }
           >
@@ -149,16 +144,13 @@ export function SidebarNavItemRow({
               })
             )}
           >
-            {item.icon}
+            <SidebarIconRenderer icon={item.icon} customIconMap={customIconMap} />
           </Button>
         </SimpleTooltip>
       </div>
     );
   }
 
-  /* -------------------------------------------------------------
-     رندر بازگشتی آیتم‌های دراپ‌دان منو (هنگام جمع بودن سایدبار)
-     ------------------------------------------------------------- */
   function renderDropdownItems(children: SidebarNavItem[]) {
     return children.map((child) => {
       const childHasNested = Boolean(child.children && child.children.length > 0);
@@ -175,7 +167,7 @@ export function SidebarNavItemRow({
               )}
             >
               <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                {child.icon && <span className="size-4 shrink-0">{child.icon}</span>}
+                <SidebarIconRenderer icon={child.icon} customIconMap={customIconMap} />
                 <span className="truncate min-w-0 flex-1 text-start" title={child.title}>
                   {child.title}
                 </span>
@@ -200,7 +192,7 @@ export function SidebarNavItemRow({
           )}
         >
           <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
-            {child.icon && <span className="size-4 shrink-0">{child.icon}</span>}
+            <SidebarIconRenderer icon={child.icon} customIconMap={customIconMap} />
             <span className="truncate min-w-0 flex-1 text-start" title={child.title}>
               {child.title}
             </span>
@@ -219,9 +211,6 @@ export function SidebarNavItemRow({
     });
   }
 
-  /* -------------------------------------------------------------
-     ۲. منوی تاشو (Collapsible) در حالت باز یا موبایل
-     ------------------------------------------------------------- */
   if (hasChildren) {
     return (
       <BaseCollapsible
@@ -243,19 +232,13 @@ export function SidebarNavItemRow({
             level > 0 && 'min-h-8.5 py-1 px-2.5 text-xs'
           )}
         >
-          {/* سمت راست: آیکون و عنوان با قابلیت truncate */}
           <div className="flex min-w-0 flex-1 flex-row items-center gap-2 overflow-hidden text-start">
-            {item.icon && (
-              <span className="size-4 shrink-0 flex items-center justify-center">
-                {item.icon}
-              </span>
-            )}
+            <SidebarIconRenderer icon={item.icon} customIconMap={customIconMap} />
             <span className="truncate leading-normal min-w-0 flex-1" title={item.title}>
               {item.title}
             </span>
           </div>
 
-          {/* سمت چپ: بج و آیکون بازشونده */}
           <div className="flex shrink-0 flex-row items-center gap-1.5 ms-1.5">
             {renderBadge(item, level > 0)}
             <ChevronDown
@@ -267,17 +250,14 @@ export function SidebarNavItemRow({
           </div>
         </BaseCollapsibleTrigger>
 
-        {/* پنل فرزندان: پشتیبانی از هر دو حالت line و card */}
         <BaseCollapsibleContent className="space-y-1">
           <div
             className={cn(
               'space-y-1 my-1 transition-all duration-200',
-              // استایل خطی کلاسیک
               subGroupStyle === 'line' && [
                 'ms-2.5 border-s ps-1.5',
                 variant === 'primary' ? 'border-white/20' : 'border-border/70',
               ],
-              // استایل کارتی مدرن با سایه و پس‌زمینه لطیف
               subGroupStyle === 'card' && [
                 'ms-1.5 me-0.5 p-1 rounded-xl',
                 variant === 'primary'
@@ -295,6 +275,7 @@ export function SidebarNavItemRow({
                 currentPath={currentPath}
                 onNavigate={onNavigate}
                 level={level + 1}
+                customIconMap={customIconMap}
               />
             ))}
           </div>
@@ -303,9 +284,6 @@ export function SidebarNavItemRow({
     );
   }
 
-  /* -------------------------------------------------------------
-     ۳. آیتم تک‌سطری نهایی با استفاده مستقیم از Button
-     ------------------------------------------------------------- */
   return (
     <Button
       variant="ghost"
@@ -314,9 +292,7 @@ export function SidebarNavItemRow({
       onClick={() => handleSelect(item)}
       iconStart={
         item.icon ? (
-          <span className="size-4 shrink-0 flex items-center justify-center">
-            {item.icon}
-          </span>
+          <SidebarIconRenderer icon={item.icon} customIconMap={customIconMap} />
         ) : level > 0 ? (
           <span className="size-1.5 shrink-0 rounded-full bg-muted-foreground/40 me-0.5" />
         ) : undefined

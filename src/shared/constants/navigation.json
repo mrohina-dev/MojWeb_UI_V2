@@ -1,0 +1,46 @@
+{
+  "svj": {
+    "title": "واریز گروهی داخلی",
+    "icon": "Landmark",
+    "groups": [
+      {
+        "id": "svj-main",
+        "items": [
+          { "id": "svj-message", "title": "پیام", "icon": "MessageSquare", "path": "/svj/Message" },
+          { "id": "svj-notification", "title": "اطلاعیه", "icon": "Bell", "path": "/svj/Notification", "badgeVariant": "primary-subtle" },
+          { "id": "svj-sendFileList", "title": "لیست فایل های ارسالی", "icon": "Files", "path": "/svj/SendFileList" },
+          { "id": "svj-sendFile", "title": "ارسال فایل", "icon": "Upload", "path": "/svj/SendFile" },
+          { "id": "svj-reports", "title": "گزارش", "icon": "FileBarChart2", "path": "/svj/Report" }
+        ]
+      }
+    ]
+  },
+  "paya": {
+    "title": "واریز گروهی پایا",
+    "icon": "Network",
+    "groups": [
+      {
+        "id": "paya-main",
+        "items": [
+          { "id": "paya-sendFileList", "title": "لیست فایل های ارسالی", "icon": "Files", "path": "/paya/List" },
+          { "id": "paya-sendFile", "title": "ارسال فایل", "icon": "Upload", "path": "/Paya" },
+          { "id": "paya-reports", "title": "گزارش", "icon": "FileBarChart2", "path": "/Paya/Report" }
+        ]
+      }
+    ]
+  },
+  "satna": {
+    "title": "واریز گروهی ساتنا",
+    "icon": "Hash",
+    "groups": [
+      {
+        "id": "satna-main",
+        "items": [
+          { "id": "satna-sendFileList", "title": "لیست فایل های ارسالی", "icon": "Files", "path": "/Satna/List" },
+          { "id": "satna-sendFile", "title": "ارسال فایل", "icon": "Upload", "path": "/Satna" },
+          { "id": "satna-reports", "title": "گزارش", "icon": "FileBarChart2", "path": "/Satna/Report" }
+        ]
+      }
+    ]
+  }
+}

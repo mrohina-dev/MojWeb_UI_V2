@@ -1,41 +1,26 @@
 import * as React from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Home, LayoutGrid } from 'lucide-react';
 import AppShell from '../AppShell';
 import { SidebarProvider } from '../sidebar/SidebarProvider';
 import { Sidebar } from '../sidebar/Sidebar';
+import { SidebarFooterDropdown } from '../sidebar/SidebarFooterDropdown';
+import type { SidebarGridAppItem } from '../sidebar/SidebarFooterDropdown.types';
 import Breadcrumbs from '@/shared/components/ui/breadcrumbs/Breadcrumbs';
 import { useRouteMetadata } from '@/shared/hooks/useRouteMetadata';
 import { userService } from '@/features/auth/api/user.service';
+import { HOME_MODULES } from '@/shared/constants/home.constants';
 import {
   getModuleNavigationConfig,
-  type NavigationGroup,
-  type NavigationItem,
   type DynamicBadgesMap,
 } from '@/shared/constants/navigation.constants';
-import type { SidebarNavItem, SidebarNavGroup } from '../sidebar/Sidebar.types';
+import type { SidebarNavItem } from '../sidebar/Sidebar.types';
 import type { ModuleLayoutProps } from './ModuleLayout.type';
+import { colorVariants } from '../../common/module-card/module-card.variant';
 
 const LOGIN_ROUTE = '/login';
 
-function mapNavItems(items: NavigationItem[]): SidebarNavItem[] {
-  return items.map((item) => {
-    const ItemIcon = item.icon;
-    return {
-      id: item.id,
-      title: item.title,
-      path: item.path,
-      badge: item.badge,
-      badgeVariant: item.badgeVariant,
-      icon: ItemIcon ? <ItemIcon className="size-4 shrink-0" /> : undefined,
-      children: item.children ? mapNavItems(item.children) : undefined,
-    };
-  });
-}
-
-export function ModuleLayout({
-  moduleKey,
-  showBreadcrumbs = true,
-}: ModuleLayoutProps) {
+export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { breadcrumbs } = useRouteMetadata(moduleKey);
@@ -60,27 +45,23 @@ export function ModuleLayout({
     return getModuleNavigationConfig(moduleKey, dynamicBadges);
   }, [moduleKey, dynamicBadges]);
 
-  const sidebarGroups: SidebarNavGroup[] = React.useMemo(() => {
-    if (!moduleConfig?.groups) return [];
-    return moduleConfig.groups.map((group: NavigationGroup) => ({
-      id: group.id,
-      title: group.title,
-      items: mapNavItems(group.items),
-    }));
-  }, [moduleConfig]);
-
   const handleSidebarNavigate = React.useCallback(
     (item: SidebarNavItem) => {
-      if (item.path) {
-        navigate(item.path);
-      }
+      if (item.path) navigate(item.path);
     },
     [navigate]
   );
 
-  const HeaderIcon = moduleConfig?.icon;
+  const gridAppItems: SidebarGridAppItem[] = React.useMemo(() => {
+    return HOME_MODULES.map((mod) => ({
+      id: mod.id,
+      title: mod.shortTitle ?? mod.title,
+      icon: mod.icon,
+      iconClassName: colorVariants[mod.iconBgColor].bg + ' ' + colorVariants[mod.iconBgColor].text,
+      onClick: () => navigate(mod.route),
+    }));
+  }, [navigate]);
 
-  // رندر مشروط نوار مسیر: پیش‌فرض فعال است مگر اینکه صریحاً false شود یا مسیری موجود نباشد
   const shouldRenderBreadcrumbs = showBreadcrumbs && breadcrumbs.length > 0;
 
   return (
@@ -91,19 +72,33 @@ export function ModuleLayout({
         onLogout={handleLogout}
         sidebar={
           <Sidebar
-            groups={sidebarGroups}
-            headerTitle={moduleConfig?.title}
-            headerIcon={
-              HeaderIcon ? (
-                <HeaderIcon className="size-5 text-primary shrink-0" />
-              ) : undefined
-            }
+            // کلیدی‌ترین تغییر:
+            rawConfig={moduleConfig}
+            // اگر future: rawConfig چندماژوله شد:
+            // activeModuleKey={moduleKey}
+
+            headerTitle={moduleConfig.title}
+            headerIcon={moduleConfig.icon} // string مثل 'Landmark'، Sidebar خودش resolve می‌کند
             currentPath={location.pathname}
             onNavigate={handleSidebarNavigate}
+            footer={
+              <SidebarFooterDropdown
+                layout="grid"
+                label="سایر سامانه‌ها"
+                sublabel="دسترسی سریع به ماژول‌ها"
+                icon={<LayoutGrid className="size-4 text-primary" />}
+                gridTitle="انتخاب سامانه"
+                gridApps={gridAppItems}
+                gridFooterAction={{
+                  label: 'بازگشت به صفحه اصلی',
+                  icon: <Home className="size-4 text-primary" />,
+                  onClick: () => navigate('/SelectOptions'),
+                }}
+              />
+            }
           />
         }
       >
-        {/* فریم استاندارد عرض صفحه + Breadcrumbs سراسری */}
         <div className="mx-auto w-full px-4 py-6 sm:px-6 lg:px-8">
           {shouldRenderBreadcrumbs && (
             <div className="mb-4">
