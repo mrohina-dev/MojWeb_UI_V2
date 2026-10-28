@@ -14,6 +14,16 @@ export interface SvjSendFileItem extends Record<string, unknown> {
   sumPrice?: number | string;
 }
 
+export interface SvjGetDataWithAcc extends Record<string, unknown> {
+  id: number | string;
+  firstName: string;
+  lastName: string;
+  DesAccNumber: number;
+  price?: string;
+  vaziat?: string;
+  row_count?: number | string;
+}
+
 
 /**
  * ساختار پاسخ سرور برای اندپوینت GetSendFileList

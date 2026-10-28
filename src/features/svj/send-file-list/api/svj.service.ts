@@ -1,6 +1,7 @@
 import type { ApiPostAction, PaginationParams } from '@/shared/types/api.types';
 import type {
   GetSendFileListResponse,
+  SvjGetDataWithAcc,
 } from '../types/salary-pay.types';
 import { http } from '@/shared/services/http/http-service';
 
@@ -55,7 +56,7 @@ export const salaryPayService = {
     formData.append('serial', payload.serial);
     formData.append('index', "0");
 
-    return http.post<null>('/api/SalaryPay/GetDataWithAcc', formData, {
+    return http.post<SvjGetDataWithAcc[]>('/api/SalaryPay/GetDataWithAcc', formData, {
       showSuccessToast: true,
       headers: {
         'Content-Type': 'multipart/form-data',

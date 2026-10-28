@@ -1,5 +1,7 @@
 import type { BabatTypeOptionItem, CheckStructureResult, PayTypesItem } from '@/features/svj/send-file-form/types/send-file-form.types';
 import type { SvjSendFileItem } from '@/features/svj/send-file-list/types/salary-pay.types';
+import type { SvjGetDataWithAcc } from '@/features/svj/send-file-list/types/salary-pay.types';
+
 
 export const mockFiles: SvjSendFileItem[] = [
   {
@@ -72,3 +74,89 @@ export const mockCheckStructureOk: CheckStructureResult = {
   recordsCount: 24,
   totalAmount: 185000000,
 };
+
+// ماک جزئیات رکوردهای فایل (GetDataWithAcc)
+export const mockSalaryDetails: Record<string, SvjGetDataWithAcc[]> = {
+  // رکوردهای متناظر با سریال فایل SVJ-1403-001 و حساب 0101234567890
+  'SVJ-1403-001': [
+    {
+      id: 1,
+      firstName: 'علی',
+      lastName: 'محمدی',
+      DesAccNumber: 1029384756,
+      price: '25000000',
+      vaziat: 'موفق',
+      row_count: 1,
+    },
+    {
+      id: 2,
+      firstName: 'رضا',
+      lastName: 'حسینی',
+      DesAccNumber: 1048592019,
+      price: '32000000',
+      vaziat: 'موفق',
+      row_count: 2,
+    },
+    {
+      id: 3,
+      firstName: 'مریم',
+      lastName: 'کریمی',
+      DesAccNumber: 1092837465,
+      price: '48000000',
+      vaziat: 'موفق',
+      row_count: 3,
+    },
+    {
+      id: 4,
+      firstName: 'سارا',
+      lastName: 'احمدی',
+      DesAccNumber: 1083746501,
+      price: '80000000',
+      vaziat: 'موفق',
+      row_count: 4,
+    },
+  ],
+  // رکوردهای متناظر با سریال فایل SVJ-1403-002
+  'SVJ-1403-002': [
+    {
+      id: 101,
+      firstName: 'مهدی',
+      lastName: 'کاظمی',
+      DesAccNumber: 2019283746,
+      price: '42000000',
+      vaziat: 'در حال پردازش',
+      row_count: 1,
+    },
+    {
+      id: 102,
+      firstName: 'زهرا',
+      lastName: 'صادقی',
+      DesAccNumber: 2038475619,
+      price: '50000000',
+      vaziat: 'در حال پردازش',
+      row_count: 2,
+    },
+  ],
+};
+
+// لیست پیش‌فرض در صورت نبودن سریال در لیست بالا
+export const mockDefaultSalaryDetails: SvjGetDataWithAcc[] = [
+  {
+    id: 991,
+    firstName: 'حسین',
+    lastName: 'رضایی',
+    DesAccNumber: 3019283746,
+    price: '20000000',
+    vaziat: 'موفق',
+    row_count: 1,
+  },
+  {
+    id: 992,
+    firstName: 'نرگس',
+    lastName: 'فرهادی',
+    DesAccNumber: 3048592019,
+    price: '27500000',
+    vaziat: 'ناموفق',
+    row_count: 2,
+  },
+];
