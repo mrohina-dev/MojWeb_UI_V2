@@ -2,6 +2,8 @@ import { cn } from '@/shared/lib/utils';
 import { useSidebar } from './useSidebar';
 import { SidebarToggle } from './SidebarToggle';
 import { SidebarNavItemRow } from './SidebarNavItemRow';
+import { SidebarIconRenderer } from './SidebarIconRenderer';
+import { parseRawSidebarConfig } from './sidebar-json.util';
 import {
   sidebarContainerVariants,
   sidebarGroupLabelVariants,
@@ -20,7 +22,10 @@ export function Sidebar({
   headerExtra,
   footer,
   footerClassName,
-  groups = [],
+  groups: propGroups,
+  rawConfig,
+  activeModuleKey,
+  customIconMap,
   currentPath,
   onNavigate,
   className,
@@ -39,13 +44,16 @@ export function Sidebar({
   const effectiveCollapseMode = propCollapseMode ?? contextCollapseMode;
   const effectiveSubGroupStyle = subGroupStyle ?? contextSubGroupStyle ?? 'line';
 
-  // بررسی اینکه آیا اصلاً گروهی دارای عنوان (title) هست یا نه
-  const hasNamedGroups = groups.some((group) => Boolean(group.title));
+  // ادغام هوشمند گروه‌ها: اگر rawConfig داده شده باشد، از آن پارس می‌کند؛ وگرنه از propGroups استفاده می‌کند
+  const resolvedGroups = rawConfig
+    ? parseRawSidebarConfig(rawConfig, activeModuleKey)
+    : (propGroups ?? []);
 
-  // تابع رندر محتوای لیست آیتم‌ها
+  const hasNamedGroups = resolvedGroups.some((group) => Boolean(group.title));
+
   const renderNavList = () => (
     <div className={cn('overflow-x-hidden', hasNamedGroups ? 'space-y-4' : 'space-y-1')}>
-      {groups.map((group) => (
+      {resolvedGroups.map((group) => (
         <div key={group.id} className="space-y-1">
           {group.title && (
             <div
@@ -65,6 +73,7 @@ export function Sidebar({
               subGroupStyle={effectiveSubGroupStyle}
               currentPath={currentPath}
               onNavigate={onNavigate}
+              customIconMap={customIconMap}
             />
           ))}
         </div>
@@ -72,13 +81,9 @@ export function Sidebar({
     </div>
   );
 
-  /* ------------------------------------------------------------------
-     حالت موبایل: نمایش به‌صورت Overlay کشویی
-     ------------------------------------------------------------------ */
   if (isMobile) {
     return (
       <>
-        {/* Overlay پس‌زمینه */}
         {isMobileOpen && (
           <div
             className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs transition-opacity"
@@ -95,24 +100,20 @@ export function Sidebar({
           )}
           {...props}
         >
-          {/* هدر موبایل */}
           <div className="flex h-16 shrink-0 items-center justify-between px-4">
             <div className="flex items-center gap-2.5 overflow-hidden">
-              {headerIcon && <span className="size-5 shrink-0">{headerIcon}</span>}
+              {headerIcon && <SidebarIconRenderer icon={headerIcon} customIconMap={customIconMap} className="size-5 shrink-0" />}
               {headerTitle && <span className="font-bold text-sm truncate">{headerTitle}</span>}
             </div>
             {showToggle && <SidebarToggle variant="menu" sidebarVariant={variant} />}
           </div>
 
-          {/* خط جداکننده تورفته */}
           <div className={sidebarHeaderDividerVariants({ variant, isCollapsed: false })} aria-hidden="true" />
 
-          {/* محتوای اسکرول‌شونده موبایل */}
           <div className="flex-1 overflow-y-auto px-3 py-4">
             {renderNavList()}
           </div>
 
-          {/* فوتر موبایل */}
           {footer && (
             <>
               <div className={sidebarHeaderDividerVariants({ variant, isCollapsed: false })} aria-hidden="true" />
@@ -124,9 +125,6 @@ export function Sidebar({
     );
   }
 
-  /* ------------------------------------------------------------------
-     حالت دسکتاپ
-     ------------------------------------------------------------------ */
   const isMiniCollapsed = isCollapsed && effectiveCollapseMode === 'mini';
 
   return (
@@ -141,12 +139,10 @@ export function Sidebar({
       )}
       {...props}
     >
-      {/* دکمه تاگل شناور روی لبه بیرونی مرز سایدبار با تم هماهنگ */}
       {showToggle && (effectiveCollapseMode !== 'hidden' || !isCollapsed) && (
         <SidebarToggle sidebarVariant={variant} />
       )}
 
-      {/* هدر سایدبار */}
       <div
         className={cn(
           sidebarHeaderVariants({
@@ -157,14 +153,13 @@ export function Sidebar({
       >
         {(!isCollapsed || effectiveCollapseMode === 'mini') && (
           <div className="flex min-w-0 items-center gap-2.5 overflow-hidden">
-            {headerIcon && <span className="size-5 shrink-0">{headerIcon}</span>}
+            {headerIcon && <SidebarIconRenderer icon={headerIcon} customIconMap={customIconMap} className="size-5 shrink-0" />}
             {!isCollapsed && headerTitle && (
               <span className="font-bold text-sm truncate leading-none">{headerTitle}</span>
             )}
           </div>
         )}
 
-        {/* اکسترا در هدر (در صورت وجود) */}
         {!isCollapsed && headerExtra && (
           <div className="flex items-center gap-1 shrink-0">
             {headerExtra}
@@ -172,7 +167,6 @@ export function Sidebar({
         )}
       </div>
 
-      {/* خط جداکننده نرم با محوشدگی طرفین */}
       {effectiveCollapseMode !== 'hidden' || !isCollapsed ? (
         <div
           className={sidebarHeaderDividerVariants({
@@ -183,12 +177,10 @@ export function Sidebar({
         />
       ) : null}
 
-      {/* محتوای آیتم‌ها و گروه‌ها با اسکرول مستقل */}
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2.5 py-3 custom-scrollbar">
         {renderNavList()}
       </div>
 
-      {/* فوتر سایدبار */}
       {footer && (!isCollapsed || effectiveCollapseMode === 'mini') && (
         <>
           <div

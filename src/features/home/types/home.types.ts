@@ -11,6 +11,7 @@ export interface ModuleItem {
   id: string;
   title: string;
   icon: ReactNode;
+  shortTitle?: string;
   iconBgColor: 'blue' | 'emerald' | 'violet';
   badge?: string;
   route: string;

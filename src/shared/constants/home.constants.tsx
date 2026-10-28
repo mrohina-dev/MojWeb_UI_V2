@@ -1,10 +1,11 @@
+import type { ModuleItem } from '@/features/home';
 import { Landmark, Network, Hash } from 'lucide-react';
-import type { ModuleItem } from '../types/home.types';
 
 export const HOME_MODULES: ModuleItem[] = [
   {
     id: 'internal-transfer',
     title: 'واریز گروهی داخلی (واریز به حساب‌های بانک صادرات)',
+    shortTitle: "واریز داخلی",
     icon: <Landmark className="h-6 w-6" />,
     iconBgColor: 'blue',
     actionText: 'ورود به واریز گروهی داخلی',
@@ -31,6 +32,7 @@ export const HOME_MODULES: ModuleItem[] = [
   {
     id: 'paya-transfer',
     title: 'واریز گروهی پایا',
+    shortTitle: "پایا",
     icon: <Network className="h-6 w-6" />,
     iconBgColor: 'emerald',
     actionText: 'ورود به واریز گروهی پایا',
@@ -57,6 +59,7 @@ export const HOME_MODULES: ModuleItem[] = [
   {
     id: 'satna-transfer',
     title: 'واریز گروهی از طریق شماره شبا',
+    shortTitle: "شبا",
     icon: <Hash className="h-6 w-6" />,
     iconBgColor: 'violet',
     actionText: 'ورود به واریز گروهی از طریق شماره شبا',
