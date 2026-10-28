@@ -29,12 +29,58 @@ export const salaryPayHandlers = [
       },
       isSuccess: true,
       statusCode: 0,
+      message: 'لیست فایل‌ها با موفقیت دریافت شد',
     });
   }),
 
-  http.post('/api/SalaryPay/Cancel', async () => {
+  http.post('/api/SalaryPay/Cancel', async ({ request }) => {
     await delay();
-    return HttpResponse.json({ data: null, isSuccess: true, statusCode: 0 });
+
+    let account = '';
+    let serial = '';
+
+    try {
+      const formData = await request.formData();
+      account = String(formData.get('account') ?? '');
+      serial = String(formData.get('serial') ?? '');
+
+      if (!account || !serial) {
+        return HttpResponse.json(
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 400,
+            message: 'اطلاعات درخواست جهت لغو (شماره حساب و سریال) ناقص است.',
+          },
+          { status: 400 }
+        );
+      }
+
+      // استفاده از account و serial برای یافتن دقیق رکورد و به‌روزرسانی وضعیت در دیتای ماک
+      const targetFile = mockFiles.find(
+        (f) => f.serial === serial && (f.accNumber === account || !f.accNumber)
+      );
+      if (targetFile) {
+        targetFile.statusName = 'لغو درخواست';
+      }
+    } catch {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'فرمت داده‌های ارسالی نامعتبر است.',
+        },
+        { status: 400 }
+      );
+    }
+
+    return HttpResponse.json({
+      data: null,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'درخواست پرداخت با موفقیت لغو شد.',
+    });
   }),
 
   http.get('/api/SalaryPay/GetPayType', async () => {
@@ -43,6 +89,7 @@ export const salaryPayHandlers = [
       data: mockPayTypes,
       isSuccess: true,
       statusCode: 0,
+      message: 'انواع پرداخت با موفقیت دریافت شد',
     });
   }),
 
@@ -52,6 +99,7 @@ export const salaryPayHandlers = [
       data: mockBabat,
       isSuccess: true,
       statusCode: 0,
+      message: 'اطلاعات بابت با موفقیت دریافت شد',
     });
   }),
 
@@ -66,18 +114,24 @@ export const salaryPayHandlers = [
 
       if (!payType || !fileType || !babat || !file) {
         return HttpResponse.json(
-          { message: 'پارامترهای بررسی ساختار ناقص هستند.' },
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 400,
+            message: 'پارامترهای بررسی ساختار ناقص هستند.',
+          },
           { status: 400 }
         );
       }
     } catch {
-      // فرمت غیراز FormData
+      // فرمت غیر از FormData
     }
 
     return HttpResponse.json({
       data: mockCheckStructureOk,
       isSuccess: true,
       statusCode: 0,
+      message: 'ساختار فایل با موفقیت بررسی شد',
     });
   }),
 
@@ -93,18 +147,33 @@ export const salaryPayHandlers = [
 
       if (!payTypes || !babatType || !fileFormat || acceptTerms !== 'true' || !file) {
         return HttpResponse.json(
-          { message: 'اطلاعات فرم ناقص یا نامعتبر است.' },
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 422,
+            message: 'اطلاعات فرم ناقص یا نامعتبر است.',
+          },
           { status: 422 }
         );
       }
     } catch {
       return HttpResponse.json(
-        { message: 'اطلاعات فرم نامعتبر است.' },
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'اطلاعات فرم نامعتبر است.',
+        },
         { status: 400 }
       );
     }
 
-    return HttpResponse.json({ data: null, isSuccess: true, statusCode: 0 });
+    return HttpResponse.json({
+      data: null,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'فایل با موفقیت ارسال و ثبت شد.',
+    });
   }),
 
   http.post('/api/SalaryPay/GetDataWithAcc', async ({ request }) => {
