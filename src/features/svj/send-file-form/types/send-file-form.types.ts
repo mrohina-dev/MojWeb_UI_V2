@@ -20,10 +20,11 @@ export interface CheckStructurePayload {
 }
 
 export interface CheckStructureResult {
-  isValid: boolean;
-  message?: string;
-  recordsCount?: number;
-  totalAmount?: number;
+  Id: string | number;
+  Account: string;
+  Serial: string;
+  SumPrice: string;
+  TotalCount: string;
 }
 
 export interface SubmitSendFilePayload {
@@ -32,4 +33,8 @@ export interface SubmitSendFilePayload {
   fileFormat: string;
   acceptTerms: boolean;
   file: File;
+}
+
+export interface SvjSendFileFormProps {
+  onSuccess?: () => void;
 }
