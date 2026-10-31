@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import PageContainer from '@/shared/components/layout/page-container';
+import EmptyState from '@/shared/components/common/empty-state';
 
 export const NotificationPage: FC = () => {
   return (
@@ -7,9 +8,13 @@ export const NotificationPage: FC = () => {
       title="لیست اطلاعیه ها"
       size="sm"
       headerProps={{ variant: 'primary' }}
-      withCard={false}
+      withCard={true}
     >
-      <p> اطلاعیه ای برای نمایش وجود ندارد.</p>
+      <EmptyState
+        message="اطلاعیه ای برای نمایش وجود ندارد."
+        appearance="minimal"
+        variant="primary"
+      />
     </PageContainer>
   );
 };

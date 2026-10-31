@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import PageContainer from '@/shared/components/layout/page-container';
+import EmptyState from '@/shared/components/common/empty-state';
 
 export const MessagePage: FC = () => {
   return (
@@ -7,9 +8,13 @@ export const MessagePage: FC = () => {
       title="لیست پیام ها"
       size="sm"
       headerProps={{ variant: 'primary' }}
-      withCard={false}
+      withCard={true}
     >
-      <p> پیامی برای نمایش وجود ندارد.</p>
+      <EmptyState
+        message="پیامی برای نمایش وجود ندارد."
+        appearance="minimal"
+        variant="primary"
+      />
     </PageContainer>
   );
 };
