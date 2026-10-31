@@ -1,11 +1,17 @@
 import { useCallback, useMemo, useState, type FC } from 'react';
 import { Table } from '@/shared/components/ui/table';
 import ConfirmDialog from '@/shared/components/common/confirm-dialog';
-import type { ActionType, ActiveAction, SvjSendFileItem } from '../types/salary-pay.types';
+import type {
+  ActionType,
+  ActiveAction,
+  SvjSendFileItem,
+  SvjGetDataWithAcc,
+} from '../types/salary-pay.types';
 import { getSvjSendFileColumns } from './svjSendFileColumns';
 import salaryPayService from '../api/svj.service';
 import { useSvjSendFiles } from '../api/useSvjSendFiles';
 import commonService from '@/shared/services/api/common.service';
+import { SvjFileDetailsDialog } from './SvjFileDetailsDialog';
 
 const SvjSendFileList: FC = () => {
   const {
@@ -28,6 +34,10 @@ const SvjSendFileList: FC = () => {
   const [isCancelDialogOpen, setIsCancelDialogOpen] = useState(false);
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
 
+  // استیت‌های مربوط به نمایش جزئیات رکوردها
+  const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
+  const [detailsData, setDetailsData] = useState<SvjGetDataWithAcc[] | null>(null);
+
   // مدیریت بستن دیالوگ لغو
   const handleCancelDialogOpenChange = (open: boolean) => {
     setIsCancelDialogOpen(open);
@@ -44,6 +54,15 @@ const SvjSendFileList: FC = () => {
     }
   };
 
+  // مدیریت بستن دیالوگ جزئیات
+  const handleDetailsDialogOpenChange = (open: boolean) => {
+    setIsDetailsDialogOpen(open);
+    if (!open) {
+      setSelectedRow(null);
+      setDetailsData(null);
+    }
+  };
+
   // کلیک روی دکمه لغو در سطر جدول: ذخیره سطر و باز کردن دیالوگ
   const handleCancelPayment = useCallback((row: SvjSendFileItem) => {
     setSelectedRow(row);
@@ -56,14 +75,23 @@ const SvjSendFileList: FC = () => {
     setIsConfirmDialogOpen(true);
   }, []);
 
-  // مشاهده جزئیات (استفاده مستقیم از پارامتر row برای جلوگیری از ارجاع به null)
+  // مشاهده جزئیات: فراخوانی API و باز کردن دیالوگ در صورت موفقیت
   const handleViewDetails = useCallback(async (row: SvjSendFileItem) => {
     setActiveAction({ id: row.id, type: 'detail' });
     try {
-      await salaryPayService.postSalaryGetDataWithAcc({
+      const response = await salaryPayService.postSalaryGetDataWithAcc({
         account: row.accNumber,
         serial: row.serial ?? '',
       });
+
+      // بر اساس ساختار خروجی سرویس شما (response یا response.data)
+      const resultData = (response as unknown as { data?: SvjGetDataWithAcc[] })?.data ?? response;
+
+      setSelectedRow(row);
+      setDetailsData(Array.isArray(resultData) ? resultData : []);
+      setIsDetailsDialogOpen(true);
+    } catch {
+      // خطاها توسط اینترسپتور http مدیریت می‌شوند
     } finally {
       setActiveAction(null);
     }
@@ -227,6 +255,13 @@ const SvjSendFileList: FC = () => {
         variant="primary"
         isLoading={isConfirming}
         onConfirm={handleConfirmPaymentConfirm}
+      />
+
+      {/* دیالوگ جزئیات فایل */}
+      <SvjFileDetailsDialog
+        open={isDetailsDialogOpen}
+        onOpenChange={handleDetailsDialogOpenChange}
+        records={detailsData}
       />
     </>
   );
