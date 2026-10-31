@@ -162,23 +162,24 @@ export const salaryPayHandlers = [
       const payType = form.get('PayType');
       const fileType = form.get('FileType');
       const babat = form.get('Babat');
-      const file = form.get('file');
 
-      if (!payType || !fileType || !babat || !file) {
+      // فقط فیلدهای متنی (PayType, FileType, Babat) را چک می‌کنیم
+      if (!payType || !fileType || !babat) {
         return HttpResponse.json(
           {
             data: null,
             isSuccess: false,
             statusCode: 400,
-            message: 'پارامترهای بررسی ساختار ناقص هستند.',
+            message: 'پارامترهای اصلی فرم ناقص هستند.',
           },
           { status: 400 }
         );
       }
     } catch {
-      // فرمت غیر از FormData
+      // اگر مشکل در پارس فرم‌دیتا بود (در حالت عادی ماک، این بخش نباید اجرا شود)
     }
 
+    // بازگشت موفقیت‌آمیز بدون توجه به وجود فایل
     return HttpResponse.json({
       data: mockCheckStructureOk,
       isSuccess: true,
@@ -186,6 +187,7 @@ export const salaryPayHandlers = [
       message: 'ساختار فایل با موفقیت بررسی شد',
     });
   }),
+
 
   http.post('/api/Svj/SubmitSendFile', async ({ request }) => {
     await delay();

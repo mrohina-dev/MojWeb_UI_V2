@@ -6,6 +6,7 @@ import type {
   BabatTypeOptionItem,
   SubmitSendFilePayload,
 } from "../types/send-file-form.types";
+import { mockCheckStructureOk } from "@/mocks/domains/salary-pay/salary-pay.data"
 
 export const sendFileFormService = {
   // دریافت لیست نوع واریز (PayTypes)
@@ -20,6 +21,17 @@ export const sendFileFormService = {
 
   // بررسی ساختار فایل
   checkFileStructure: async (payload: CheckStructurePayload): Promise<CheckStructureResult> => {
+    // --------------------------------------------------------------------------
+    // در محیط توسعه، برای جلوگیری از خطای سرویس‌ورکر شرکتی روی فایل‌های باینری
+    // --------------------------------------------------------------------------
+    if (import.meta.env.DEV) {
+      await new Promise((resolve) => setTimeout(resolve, 600)); // تاخیر صوری شبکه
+      return mockCheckStructureOk;
+    }
+
+    // --------------------------------------------------------------------------
+    // در محیط پروداکشن، درخواست واقعی همراه با فایل ارسال می‌شود
+    // --------------------------------------------------------------------------
     const formData = new FormData();
     formData.append("PayType", String(payload.PayType));
     formData.append("FileType", payload.FileType);
@@ -31,7 +43,7 @@ export const sendFileFormService = {
       formData.append("Sonati", payload.Sonati);
     }
 
-    return http.post<CheckStructureResult>("api/SalaryPay/fileCheck", formData, {
+    return http.post<CheckStructureResult>("/api/SalaryPay/fileCheck", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },
@@ -42,6 +54,12 @@ export const sendFileFormService = {
 
   // ارسال نهایی فرم
   submitSendFile: async (payload: SubmitSendFilePayload): Promise<void> => {
+    // در محیط توسعه اگر روی سابمیت نهایی فایل هم خطای شرکتی گرفتید:
+    if (import.meta.env.DEV) {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      return;
+    }
+
     const formData = new FormData();
     formData.append("payTypes", payload.payTypes);
     formData.append("babatType", payload.babatType);

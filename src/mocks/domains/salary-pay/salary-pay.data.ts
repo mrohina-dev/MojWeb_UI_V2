@@ -54,10 +54,11 @@ export const mockBabat: BabatTypeOptionItem[] = [
 ];
 
 export const mockCheckStructureOk: CheckStructureResult = {
-  isValid: true,
-  message: 'ساختار فایل معتبر است',
-  recordsCount: 24,
-  totalAmount: 185000000,
+  Id: 'CHV-9042',
+  Account: '0101234567890',
+  Serial: 'SR-78945',
+  SumPrice: '185000000',
+  TotalCount: '24',
 };
 
 export const mockSalaryDetails: Record<string, SvjGetDataWithAcc[]> = {
