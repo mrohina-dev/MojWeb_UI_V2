@@ -2,7 +2,7 @@ import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, FileCheck2, Send } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileCheck2, RefreshCw, Send } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import Checkbox from "@/shared/components/ui/checkbox";
@@ -27,7 +27,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
   } = useSendFileFormData();
 
   const [isCheckingStructure, setIsCheckingStructure] = React.useState(false);
-  const [verifiedSignature, setVerifiedSignature] = React.useState<string | null>(null);
+  const [isStructureVerified, setIsStructureVerified] = React.useState(false);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const {
@@ -53,14 +53,6 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
     name: ["files", "payTypes", "babatType", "fileFormat"],
   });
 
-  // محاسبه مشخصات فعلی برای تشخیص تغییرات فرم
-  const currentFile = selectedFiles?.[0];
-  const currentSignature = `${currentPayType ?? ""}|${currentBabat ?? ""}|${currentFormat ?? ""}|${currentFile?.name ?? ""}|${currentFile?.size ?? ""}|${currentFile?.lastModified ?? ""}`;
-
-  // تایید ساختار به صورت مشتق‌شده (Derived State) بدون نیاز به useEffect
-  const isStructureVerified =
-    verifiedSignature !== null && verifiedSignature === currentSignature;
-
   // مقدار فرمت مجاز فایل
   const matchedOption = fileFormatOptions.find((opt) => opt.value === currentFormat);
   const currentAccept = matchedOption?.accept ?? ".xlsx,.xls,.csv,.txt";
@@ -78,7 +70,10 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
       return;
     }
 
+    // ریست کردن بلافاصله وضعیت تایید قبلی هنگام شروع بررسی مجدد
+    setIsStructureVerified(false);
     setIsCheckingStructure(true);
+
     try {
       const res = await sendFileFormService.checkFileStructure({
         PayType: currentPayType,
@@ -89,10 +84,11 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
         Babat: currentBabat,
       });
 
-      setVerifiedSignature(currentSignature);
+      setIsStructureVerified(true);
       console.log(res);
+      toast.success("ساختار فایل با موفقیت بررسی و تایید شد.");
     } catch {
-      setVerifiedSignature(null);
+      setIsStructureVerified(false);
     } finally {
       setIsCheckingStructure(false);
     }
@@ -138,6 +134,8 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               value={field.value}
               onValueChange={(val) => {
                 field.onChange(val);
+                setIsStructureVerified(false);
+                // در صورت تغییر فرمت، فایل قبلی پاک می‌شود
                 if (selectedFiles?.length) {
                   setValue("files", [], { shouldValidate: true });
                 }
@@ -157,7 +155,10 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               placeholder="انتخاب نوع واریز..."
               options={payTypeOptions}
               value={field.value}
-              onValueChange={field.onChange}
+              onValueChange={(val) => {
+                field.onChange(val);
+                setIsStructureVerified(false);
+              }}
               error={errors.payTypes?.message}
               isLoading={isLoadingPayTypes}
               searchable
@@ -176,7 +177,10 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               placeholder="انتخاب بابت..."
               options={babatOptions}
               value={field.value}
-              onValueChange={field.onChange}
+              onValueChange={(val) => {
+                field.onChange(val);
+                setIsStructureVerified(false);
+              }}
               error={errors.babatType?.message}
               isLoading={isLoadingBabat}
               searchable
@@ -195,7 +199,11 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               id="file-uploader-input"
               label="لطفا فایل خود را انتخاب نمائید"
               value={field.value}
-              onValueChange={(files) => field.onChange(files)}
+              onValueChange={(files) => {
+                field.onChange(files);
+                // هر بار حذف فایل، تغییر فایل یا انتخاب مجدد، وضعیت تایید کاملاً ریست می‌شود
+                setIsStructureVerified(false);
+              }}
               maxFiles={1}
               maxSize={10 * 1024 * 1024}
               accept={currentAccept}
@@ -232,33 +240,33 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/80 pt-5">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <Button
             type="button"
-            variant={isStructureVerified ? "muted" : "secondary"}
+            variant="secondary"
             onClick={handleCheckStructure}
             loading={isCheckingStructure}
             disabled={isCheckingStructure || isSubmitting}
             iconStart={
               isStructureVerified ? (
-                <CheckCircle2 className="size-4 text-emerald-600" />
+                <RefreshCw className="size-4 text-muted-foreground" />
               ) : (
                 <FileCheck2 className="size-4" />
               )
             }
           >
-            {isStructureVerified ? "ساختار بررسی و تایید شد" : "بررسی ساختار فایل"}
+            {isStructureVerified ? "بررسی مجدد ساختار فایل" : "بررسی ساختار فایل"}
           </Button>
 
-          {isStructureVerified && (
-            <span className="flex items-center gap-1 text-xs font-medium text-emerald-600 animate-in fade-in-50">
-              <CheckCircle2 className="size-3.5" />
-              فایل آماده ارسال است
-            </span>
+          {isStructureVerified && !isCheckingStructure && (
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-600 animate-in fade-in-50 duration-200">
+              <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" />
+              <span>ساختار فایل تایید شد؛ آماده ارسال</span>
+            </div>
           )}
         </div>
 
-        {isStructureVerified && (
+        {isStructureVerified && !isCheckingStructure && (
           <Button
             type="submit"
             variant="primary"
