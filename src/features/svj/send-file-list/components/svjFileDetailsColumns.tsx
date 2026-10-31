@@ -23,7 +23,7 @@ export const getSvjFileDetailsColumns = (): TableColumn<SvjGetDataWithAcc>[] => 
     header: 'شماره حساب',
     align: 'center',
     cell: (item) => (
-      <span className="font-mono text-xs tabular-nums text-muted-foreground" dir="ltr">
+      <span className="text-xs tabular-nums text-muted-foreground" dir="ltr">
         {item.DesAccNumber}
       </span>
     ),
