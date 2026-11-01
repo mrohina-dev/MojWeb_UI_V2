@@ -2,12 +2,24 @@ import * as React from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, FileCheck2, RefreshCw, Send } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileCheck2,
+  Hash,
+  KeyRound,
+  Layers,
+  RefreshCw,
+  Send,
+  Wallet,
+} from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
 import Checkbox from "@/shared/components/ui/checkbox";
+import { PasswordInput } from "@/shared/components/ui/password-input";
 import { Select } from "@/shared/components/ui/select";
 import { FileUploader } from "@/shared/components/ui/file-uploader";
+import { Card } from "@/shared/components/ui/card";
 
 import {
   sendFileFormSchema,
@@ -15,7 +27,11 @@ import {
 } from "../schemas/send-file-form.schema";
 import { useSendFileFormData } from "../api/useSendFileFormData";
 import { sendFileFormService } from "../api/send-file-form.service";
-import type { SvjSendFileFormProps } from "../types/send-file-form.types";
+import type {
+  CheckStructureResult,
+  SvjSendFileFormProps,
+} from "../types/send-file-form.types";
+import { formatPrice } from "@/shared/lib/formatters";
 
 export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) => {
   const {
@@ -28,6 +44,8 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
 
   const [isCheckingStructure, setIsCheckingStructure] = React.useState(false);
   const [isStructureVerified, setIsStructureVerified] = React.useState(false);
+  const [structureResult, setStructureResult] =
+    React.useState<CheckStructureResult | null>(null);
   const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   const {
@@ -44,22 +62,34 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
       fileFormat: "",
       acceptTerms: false,
       files: [],
+      securityCode: "",
     },
     mode: "onChange",
   });
 
-  const [selectedFiles, currentPayType, currentBabat, currentFormat] = useWatch({
+  const [
+    selectedFiles,
+    currentPayType,
+    currentBabat,
+    currentFormat,
+    currentSecurityCode,
+  ] = useWatch({
     control,
-    name: ["files", "payTypes", "babatType", "fileFormat"],
+    name: ["files", "payTypes", "babatType", "fileFormat", "securityCode"],
   });
 
-  // مقدار فرمت مجاز فایل
   const matchedOption = fileFormatOptions.find((opt) => opt.value === currentFormat);
   const currentAccept = matchedOption?.accept ?? ".xlsx,.xls,.csv,.txt";
 
+  const resetVerificationState = React.useCallback(() => {
+    setIsStructureVerified(false);
+    setStructureResult(null);
+    setValue("securityCode", "", { shouldValidate: false, shouldDirty: false });
+  }, [setValue]);
+
   const handleCheckStructure = async () => {
-    const isValid = await trigger(["payTypes", "babatType", "fileFormat", "files"]);
-    if (!isValid) {
+    const isFormValid = await trigger(["payTypes", "babatType", "fileFormat", "files"]);
+    if (!isFormValid) {
       toast.warning("لطفاً ابتدا تمام فیلدهای اجباری و فایل را انتخاب فرمایید.");
       return;
     }
@@ -70,8 +100,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
       return;
     }
 
-    // ریست کردن بلافاصله وضعیت تایید قبلی هنگام شروع بررسی مجدد
-    setIsStructureVerified(false);
+    resetVerificationState();
     setIsCheckingStructure(true);
 
     try {
@@ -84,24 +113,33 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
         Babat: currentBabat,
       });
 
+      setStructureResult(res);
       setIsStructureVerified(true);
-      console.log(res);
-      toast.success("ساختار فایل با موفقیت بررسی و تایید شد.");
     } catch {
-      setIsStructureVerified(false);
+      resetVerificationState();
     } finally {
       setIsCheckingStructure(false);
     }
   };
 
   const onSubmit = async (values: SendFileFormSchemaType) => {
-    if (!isStructureVerified) {
+    if (!isStructureVerified || !structureResult) {
       toast.warning("پیش از ارسال نهایی، باید ساختار فایل بررسی و تایید گردد.");
+      return;
+    }
+
+    if (!values.securityCode?.trim()) {
+      toast.error("لطفاً رمز امنیتی را وارد فرمایید.");
       return;
     }
 
     const file = values.files?.[0];
     if (!(file instanceof File)) return;
+
+    console.log("=== SEND FILE SUBMIT PAYLOAD ===", {
+      formValues: values,
+      fileCheckResult: structureResult,
+    });
 
     setIsSubmitting(true);
     try {
@@ -109,7 +147,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
         payTypes: values.payTypes,
         babatType: values.babatType,
         fileFormat: values.fileFormat,
-        acceptTerms: values.acceptTerms,
+        acceptTerms: Boolean(values.acceptTerms),
         file,
       });
 
@@ -119,6 +157,22 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
       setIsSubmitting(false);
     }
   };
+
+  const areRequiredFieldsFilled = Boolean(
+    currentPayType &&
+    currentBabat &&
+    currentFormat &&
+    selectedFiles &&
+    selectedFiles.length > 0 &&
+    currentSecurityCode?.trim()
+  );
+
+  const isSubmitDisabled =
+    !isStructureVerified ||
+    !structureResult ||
+    !areRequiredFieldsFilled ||
+    isSubmitting ||
+    isCheckingStructure;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
@@ -134,8 +188,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               value={field.value}
               onValueChange={(val) => {
                 field.onChange(val);
-                setIsStructureVerified(false);
-                // در صورت تغییر فرمت، فایل قبلی پاک می‌شود
+                resetVerificationState();
                 if (selectedFiles?.length) {
                   setValue("files", [], { shouldValidate: true });
                 }
@@ -157,7 +210,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               value={field.value}
               onValueChange={(val) => {
                 field.onChange(val);
-                setIsStructureVerified(false);
+                resetVerificationState();
               }}
               error={errors.payTypes?.message}
               isLoading={isLoadingPayTypes}
@@ -179,7 +232,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               value={field.value}
               onValueChange={(val) => {
                 field.onChange(val);
-                setIsStructureVerified(false);
+                resetVerificationState();
               }}
               error={errors.babatType?.message}
               isLoading={isLoadingBabat}
@@ -201,8 +254,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               value={field.value}
               onValueChange={(files) => {
                 field.onChange(files);
-                // هر بار حذف فایل، تغییر فایل یا انتخاب مجدد، وضعیت تایید کاملاً ریست می‌شود
-                setIsStructureVerified(false);
+                resetVerificationState();
               }}
               maxFiles={1}
               maxSize={10 * 1024 * 1024}
@@ -214,9 +266,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
         />
       </div>
 
-      <div className="space-y-2"></div>
-
-      <div className="rounded-xl border border-warning/30 bg-warning/5 p-4">
+      <Card variant="warning" size="sm">
         <div className="space-y-2">
           <Controller
             name="acceptTerms"
@@ -225,7 +275,10 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
               <Checkbox
                 id="accept-terms-checkbox"
                 checked={field.value}
-                onCheckedChange={field.onChange}
+                onCheckedChange={(checked) => {
+                  field.onChange(checked);
+                  resetVerificationState();
+                }}
                 label="بررسی کد ملی و شماره حساب"
               />
             )}
@@ -237,7 +290,68 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
             </p>
           </div>
         </div>
-      </div>
+      </Card>
+
+      {isStructureVerified && structureResult && !isCheckingStructure && (
+        <Card
+          variant="default"
+          size="default"
+          icon={<CheckCircle2 className="size-4 text-emerald-600" />}
+          title="خلاصه اطلاعات ساختار فایل تایید شده"
+          className="animate-in fade-in-50 slide-in-from-top-2 duration-300"
+          headerBorder={false}
+        >
+          {/* ردیف ۳تایی کارت‌های آماری */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <Card
+              size="xs"
+              variant="muted"
+              iconVariant="primary"
+              icon={<Wallet className="size-4" />}
+              description={structureResult.Account}
+              title="شماره حساب"
+            />
+
+            <Card
+              size="xs"
+              variant="muted"
+              iconVariant="success"
+              icon={<Hash className="size-4" />}
+              title="مجموع پرداختی"
+              description={formatPrice(structureResult.SumPrice, { unit: "ریال" })}
+            />
+
+            <Card
+              size="xs"
+              variant="muted"
+              iconVariant="lightPrimary"
+              icon={<Layers className="size-4" />}
+              title="مجموع تعداد رکوردها"
+              description={structureResult.TotalCount + " عدد"}
+            />
+            <Controller
+              name="securityCode"
+              control={control}
+              render={({ field }) => (
+                <PasswordInput
+                  id="securityCode"
+                  label="رمز امنیتی تایید ارسال"
+                  required
+                  iconStart={<KeyRound className="size-4" />}
+                  placeholder="رمز امنیتی..."
+                  autoComplete="one-time-code"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  value={field.value ?? ""}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={errors.securityCode?.message}
+                />
+              )}
+            />
+          </div>
+        </Card>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/80 pt-5">
         <div className="flex items-center gap-3">
@@ -261,7 +375,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
           {isStructureVerified && !isCheckingStructure && (
             <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-600 animate-in fade-in-50 duration-200">
               <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" />
-              <span>ساختار فایل تایید شد؛ آماده ارسال</span>
+              <span>ساختار فایل تایید شد؛ مشخصات و رمز را بررسی کنید</span>
             </div>
           )}
         </div>
@@ -271,7 +385,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
             type="submit"
             variant="primary"
             loading={isSubmitting}
-            disabled={isSubmitting}
+            disabled={isSubmitDisabled}
             iconStart={<Send className="size-4" />}
             className="animate-in fade-in zoom-in-95 duration-200"
           >
