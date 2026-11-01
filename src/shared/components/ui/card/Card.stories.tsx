@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { CardProps } from "./card.types";
+import type { CardIconVariantProps, CardProps } from "./card.types";
 import Button from "@/shared/components/ui/button";
 import {
   Card,
@@ -23,6 +23,18 @@ const variantOptions = [
   "warning",
   "destructive",
 ] as const satisfies readonly NonNullable<CardProps["variant"]>[];
+
+const iconVariantOptions = [
+  "default",
+  "primary",
+  "lightPrimary",
+  "secondary",
+  "muted",
+  "ghost",
+  "success",
+  "warning",
+  "destructive",
+] as const satisfies readonly NonNullable<CardIconVariantProps>[];
 
 const sizeOptions = [
   "xs",
@@ -72,6 +84,12 @@ const meta: Meta<typeof Card> = {
     icon: {
       control: false,
       description: "آیکون هدر کارت",
+    },
+    iconVariant: {
+      control: "select",
+      options: iconVariantOptions,
+      description:
+        "واریانت رنگی کانتینر آیکون (در صورت تعیین نشدن، از واریانت خود کارت تبعیت می‌کند)",
     },
     iconClassName: {
       control: "text",
@@ -146,7 +164,6 @@ export const Default: Story = {
 export const HeaderOnly: Story = {
   render: () => (
     <div
-      dir="rtl"
       className="grid w-full max-w-2xl grid-cols-1 gap-4 md:grid-cols-2"
     >
       <Card
@@ -176,12 +193,35 @@ export const HeaderOnly: Story = {
 };
 
 /**
- * ۳. بررسی تمام سایزهای کارت
+ * ۳. تفکیک رنگ آیکون با استفاده از پراپ iconVariant (مینی‌استات کارت‌ها)
+ */
+export const CustomIconVariants: Story = {
+  render: () => (
+    <div
+      className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3"
+    >
+      {variantOptions.map((variant) => (
+        <Card
+          key={variant}
+          variant="muted"
+          iconVariant={variant}
+          size="xs"
+          title={variant}
+          description="نمونه‌ی نمایش واریانت کارت"
+          icon={<span aria-hidden="true">🎨</span>}
+        >
+        </Card>
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * ۴. بررسی تمام سایزهای کارت
  */
 export const Sizes: Story = {
   render: () => (
     <div
-      dir="rtl"
       className="grid w-full grid-cols-1 gap-4 md:grid-cols-2"
     >
       {sizeOptions.map((size) => (
@@ -201,12 +241,11 @@ export const Sizes: Story = {
 };
 
 /**
- * ۴. بررسی تمام واریانت‌ها
+ * ۵. بررسی تمام واریانت‌ها
  */
 export const Variants: Story = {
   render: () => (
     <div
-      dir="rtl"
       className="grid w-full grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
     >
       {variantOptions.map((variant) => (
@@ -232,7 +271,7 @@ export const Variants: Story = {
 };
 
 /**
- * ۵. جهت راست‌چین (RTL)
+ * ۶. جهت راست‌چین (RTL)
  */
 export const RTL: Story = {
   args: {
@@ -252,7 +291,7 @@ export const RTL: Story = {
 };
 
 /**
- * ۶. جهت چپ‌چین (LTR)
+ * ۷. جهت چپ‌چین (LTR)
  */
 export const LTR: Story = {
   args: {
@@ -273,7 +312,7 @@ export const LTR: Story = {
 };
 
 /**
- * ۷. استفاده‌ی پیشرفته از اجزای پایه (Primitive Composition)
+ * ۸. استفاده‌ی پیشرفته از اجزای پایه (Primitive Composition)
  */
 export const Composition: Story = {
   render: () => (

@@ -178,6 +178,7 @@ export function Card({
   dir = "rtl",
   icon,
   iconClassName,
+  iconVariant,
   title,
   description,
   extra,
@@ -214,7 +215,10 @@ export function Card({
         >
           <div className="flex items-center gap-3 min-w-0">
             {icon && (
-              <CardIconContainer variant={variant} className={iconClassName}>
+              <CardIconContainer
+                variant={iconVariant ?? variant}
+                className={iconClassName}
+              >
                 {icon}
               </CardIconContainer>
             )}

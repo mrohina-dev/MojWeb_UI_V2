@@ -9,6 +9,7 @@ import type {
 export type CardVariantProps = VariantProps<typeof cardVariants>;
 export type CardSizeProps = CardVariantProps["size"];
 export type CardColorVariantProps = CardVariantProps["variant"];
+export type CardIconVariantProps = VariantProps<typeof cardIconContainerVariants>["variant"];
 
 /* --- Base / Primitive Types --- */
 
@@ -53,6 +54,8 @@ export interface CardIconContainerProps
 export interface CardProps extends Omit<BaseCardProps, "title"> {
   icon?: React.ReactNode;
   iconClassName?: string;
+  /** واریانت مستقل آیکون کانتینر در صورتی که بخواهیم با واریانت اصلی کارت متفاوت باشد */
+  iconVariant?: CardIconVariantProps;
   title?: React.ReactNode;
   description?: React.ReactNode;
   extra?: React.ReactNode;

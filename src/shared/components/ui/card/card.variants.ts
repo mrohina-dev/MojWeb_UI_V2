@@ -12,7 +12,7 @@ export const cardVariants = cva(
           "bg-primary-50/50 border-primary-100 text-foreground hover:border-primary-200",
         secondary:
           "bg-secondary-50 border-secondary-200 text-secondary-foreground hover:bg-secondary-100",
-        muted: "bg-muted/70 border-border/80 text-muted-foreground",
+        muted: "bg-muted/50 border-border/80 text-muted-foreground",
         ghost:
           "bg-transparent border-transparent shadow-none hover:bg-muted/50",
         success:
