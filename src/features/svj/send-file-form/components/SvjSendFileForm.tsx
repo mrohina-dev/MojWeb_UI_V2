@@ -33,6 +33,15 @@ import type {
 } from "../types/send-file-form.types";
 import { formatPrice } from "@/shared/lib/formatters";
 
+const defaultFormValues: SendFileFormSchemaType = {
+  payTypes: "",
+  babatType: "",
+  fileFormat: "",
+  acceptTerms: false,
+  files: [],
+  securityCode: "",
+};
+
 export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) => {
   const {
     payTypeOptions,
@@ -52,18 +61,12 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
     control,
     handleSubmit,
     setValue,
+    reset,
     trigger,
     formState: { errors },
   } = useForm<SendFileFormSchemaType>({
     resolver: zodResolver(sendFileFormSchema),
-    defaultValues: {
-      payTypes: "",
-      babatType: "",
-      fileFormat: "",
-      acceptTerms: false,
-      files: [],
-      securityCode: "",
-    },
+    defaultValues: defaultFormValues,
     mode: "onChange",
   });
 
@@ -152,6 +155,8 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
       });
 
       toast.success("اطلاعات فایل با موفقیت ارسال شد.");
+      reset(defaultFormValues);
+      resetVerificationState();
       onSuccess?.();
     } finally {
       setIsSubmitting(false);
