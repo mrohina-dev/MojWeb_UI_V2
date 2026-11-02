@@ -2,6 +2,7 @@ import type {
   BabatTypeOptionItem,
   CheckStructureResult,
   PayTypesItem,
+  registerSendFilePayload,
 } from '@/features/svj/send-file-form/types/send-file-form.types';
 import type {
   SvjSendFileItem,
@@ -59,6 +60,14 @@ export const mockCheckStructureOk: CheckStructureResult = {
   Serial: 'SR-78945',
   SumPrice: '185000000',
   TotalCount: '24',
+};
+
+export const mockRegisterSendFilePayload: registerSendFilePayload = {
+  Account: mockCheckStructureOk.Account,
+  Serial: mockCheckStructureOk.Serial,
+  SumPrice: mockCheckStructureOk.SumPrice,
+  TotalCount: mockCheckStructureOk.TotalCount,
+  Otp: '123456',
 };
 
 export const mockSalaryDetails: Record<string, SvjGetDataWithAcc[]> = {
