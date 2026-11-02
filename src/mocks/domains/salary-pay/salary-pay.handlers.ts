@@ -162,23 +162,24 @@ export const salaryPayHandlers = [
       const payType = form.get('PayType');
       const fileType = form.get('FileType');
       const babat = form.get('Babat');
-      const file = form.get('file');
 
-      if (!payType || !fileType || !babat || !file) {
+      // فقط فیلدهای متنی (PayType, FileType, Babat) را چک می‌کنیم
+      if (!payType || !fileType || !babat) {
         return HttpResponse.json(
           {
             data: null,
             isSuccess: false,
             statusCode: 400,
-            message: 'پارامترهای بررسی ساختار ناقص هستند.',
+            message: 'پارامترهای اصلی فرم ناقص هستند.',
           },
           { status: 400 }
         );
       }
     } catch {
-      // فرمت غیر از FormData
+      // اگر مشکل در پارس فرم‌دیتا بود (در حالت عادی ماک، این بخش نباید اجرا شود)
     }
 
+    // بازگشت موفقیت‌آمیز بدون توجه به وجود فایل
     return HttpResponse.json({
       data: mockCheckStructureOk,
       isSuccess: true,
@@ -186,6 +187,126 @@ export const salaryPayHandlers = [
       message: 'ساختار فایل با موفقیت بررسی شد',
     });
   }),
+
+  http.post('/api/SalaryPay/Register', async ({ request }) => {
+    await delay();
+
+    try {
+      const formData = await request.formData();
+
+      const account = String(formData.get('Account') ?? '').trim();
+      const serial = String(formData.get('Serial') ?? '').trim();
+      const sumPrice = String(formData.get('SumPrice') ?? '').trim();
+      const totalCount = String(formData.get('TotalCount') ?? '').trim();
+      const otp = String(formData.get('Otp') ?? '').trim();
+
+      if (!account || !serial || !sumPrice || !totalCount || !otp) {
+        return HttpResponse.json(
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 422,
+            message: 'اطلاعات ثبت فایل ناقص است.',
+          },
+          { status: 422 }
+        );
+      }
+
+      if (!/^\d+$/.test(sumPrice) || Number(sumPrice) <= 0) {
+        return HttpResponse.json(
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 422,
+            message: 'مبلغ کل فایل نامعتبر است.',
+          },
+          { status: 422 }
+        );
+      }
+
+      if (!/^\d+$/.test(totalCount) || Number(totalCount) <= 0) {
+        return HttpResponse.json(
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 422,
+            message: 'تعداد رکوردهای فایل نامعتبر است.',
+          },
+          { status: 422 }
+        );
+      }
+
+      if (!/^\d{4,8}$/.test(otp)) {
+        return HttpResponse.json(
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 422,
+            message: 'رمز امنیتی واردشده نامعتبر است.',
+          },
+          { status: 422 }
+        );
+      }
+
+      const duplicateFile = mockFiles.some(
+        (item) => item.accNumber === account && item.serial === serial
+      );
+
+      if (duplicateFile) {
+        return HttpResponse.json(
+          {
+            data: null,
+            isSuccess: false,
+            statusCode: 409,
+            message: 'این فایل قبلاً ثبت شده است.',
+          },
+          { status: 409 }
+        );
+      }
+
+      const nextId =
+        mockFiles.length > 0
+          ? Math.max(...mockFiles.map((item) => Number(item.id) || 0)) + 1
+          : 1;
+
+      mockFiles.unshift({
+        id: nextId,
+        accNumber: account,
+        shebaNumber: '',
+        count: Number(totalCount),
+        createDate: new Intl.DateTimeFormat('fa-IR-u-nu-latn', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(new Date()),
+        serial,
+        statusName: 'ثبت شده',
+        sumPrice: Number(sumPrice),
+      });
+
+      return HttpResponse.json({
+        data: null,
+        isSuccess: true,
+        statusCode: 0,
+        message: 'فایل با موفقیت ثبت شد.',
+      });
+    } catch {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'فرمت اطلاعات ارسالی نامعتبر است.',
+        },
+        { status: 400 }
+      );
+    }
+  }),
+
+
 
   http.post('/api/Svj/SubmitSendFile', async ({ request }) => {
     await delay();

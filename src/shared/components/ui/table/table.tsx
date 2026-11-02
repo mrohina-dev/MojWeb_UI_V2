@@ -404,15 +404,15 @@ export function Table<T extends Record<string, unknown>>({
                                                     <button
                                                         type="button"
                                                         onClick={() => handleSort(col.key)}
-                                                        className="flex items-center gap-1 font-semibold text-foreground/60 hover:text-primary transition-colors select-none focus:outline-none"
+                                                        className="flex items-center gap-1 font-semibold text-current opacity-90 hover:opacity-100 transition-opacity select-none focus:outline-none"
                                                     >
                                                         <span>{col.header}</span>
-                                                        <span className="text-muted-foreground/60 group-hover:text-primary transition-colors">
+                                                        <span className="opacity-70 group-hover:opacity-100 transition-opacity">
                                                             {isSorted && currentSort?.direction ? (
                                                                 currentSort.direction === "asc" ? (
-                                                                    <ArrowUp className="size-3.5 text-primary" />
+                                                                    <ArrowUp className="size-3.5" />
                                                                 ) : (
-                                                                    <ArrowDown className="size-3.5 text-primary" />
+                                                                    <ArrowDown className="size-3.5" />
                                                                 )
                                                             ) : (
                                                                 <ArrowUpDown className="size-3 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -420,7 +420,7 @@ export function Table<T extends Record<string, unknown>>({
                                                         </span>
                                                     </button>
                                                 ) : (
-                                                    <span className="text-foreground/60">{col.header}</span>
+                                                    <span className="text-current opacity-90 font-semibold">{col.header}</span>
                                                 )}
 
                                                 {isColumnFilterable && (
@@ -429,6 +429,7 @@ export function Table<T extends Record<string, unknown>>({
                                                         columnTitle={col.header}
                                                         placeholder={col.filterPlaceholder}
                                                         currentFilter={activeFilter}
+                                                        isHeaderPrimary={variant === "primary"}
                                                         onFilterChange={(filter) =>
                                                             handleColumnFilterChange(col.key, filter)
                                                         }

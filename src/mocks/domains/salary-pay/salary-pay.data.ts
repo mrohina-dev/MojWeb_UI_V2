@@ -2,6 +2,7 @@ import type {
   BabatTypeOptionItem,
   CheckStructureResult,
   PayTypesItem,
+  registerSendFilePayload,
 } from '@/features/svj/send-file-form/types/send-file-form.types';
 import type {
   SvjSendFileItem,
@@ -54,10 +55,19 @@ export const mockBabat: BabatTypeOptionItem[] = [
 ];
 
 export const mockCheckStructureOk: CheckStructureResult = {
-  isValid: true,
-  message: 'ساختار فایل معتبر است',
-  recordsCount: 24,
-  totalAmount: 185000000,
+  Id: 'CHV-9042',
+  Account: '0101234567890',
+  Serial: 'SR-78945',
+  SumPrice: '185000000',
+  TotalCount: '24',
+};
+
+export const mockRegisterSendFilePayload: registerSendFilePayload = {
+  Account: mockCheckStructureOk.Account,
+  Serial: mockCheckStructureOk.Serial,
+  SumPrice: mockCheckStructureOk.SumPrice,
+  TotalCount: mockCheckStructureOk.TotalCount,
+  Otp: '123456',
 };
 
 export const mockSalaryDetails: Record<string, SvjGetDataWithAcc[]> = {

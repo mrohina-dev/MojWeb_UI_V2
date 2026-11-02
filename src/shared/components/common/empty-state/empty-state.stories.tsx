@@ -4,7 +4,7 @@ import { EmptyState } from './empty-state';
 import { Button } from '@/shared/components/ui/button';
 
 const meta = {
-  title: 'Shared/Common/EmptyState',
+  title: 'Components/Common/EmptyState',
   component: EmptyState,
   tags: ['autodocs'],
   parameters: {

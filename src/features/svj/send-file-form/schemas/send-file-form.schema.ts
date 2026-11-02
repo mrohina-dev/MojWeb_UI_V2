@@ -1,21 +1,13 @@
 import { z } from "zod";
 
 export const sendFileFormSchema = z.object({
-  payTypes: z
-    .string({ error: "انتخاب نوع واریز / حساب مبدا الزامی است" })
-    .min(1, "انتخاب نوع واریز / حساب مبدا الزامی است"),
+  payTypes: z.string().min(1, "انتخاب نوع واریز / حساب مبدا الزامی است"),
 
-  babatType: z
-    .string({ error: "انتخاب بابت الزامی است" })
-    .min(1, "انتخاب بابت الزامی است"),
+  babatType: z.string().min(1, "انتخاب بابت الزامی است"),
 
-  fileFormat: z
-    .string({ error: "انتخاب قالب فایل الزامی است" })
-    .min(1, "انتخاب قالب فایل الزامی است"),
+  fileFormat: z.string().min(1, "انتخاب قالب فایل الزامی است"),
 
-  acceptTerms: z.boolean().refine((val) => val === true, {
-    message: "تایید صحت داده‌ها و ساختار فایل الزامی است",
-  }),
+  acceptTerms: z.boolean(),
 
   files: z
     .array(
@@ -25,6 +17,8 @@ export const sendFileFormSchema = z.object({
     )
     .min(1, "بارگذاری فایل الزامی است")
     .max(1, "تنها یک فایل مجاز به بارگذاری است"),
+
+  securityCode: z.string().optional(),
 });
 
 export type SendFileFormSchemaType = z.infer<typeof sendFileFormSchema>;
