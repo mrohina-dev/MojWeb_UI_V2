@@ -230,7 +230,7 @@ const SvjSendFileList: FC = () => {
         onPageChange={setPageIndex}
         onPageSizeChange={setPageSize}
         showRowIndex
-        variant="secondary"
+        variant="primary"
       />
 
       {/* دیالوگ لغو پرداخت */}

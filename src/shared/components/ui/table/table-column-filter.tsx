@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Filter, X } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 import { Button } from "../button/button";
 import { Popover } from "../popover/popover";
 import { Input } from "../input/input";
@@ -11,6 +12,7 @@ interface TableColumnFilterProps {
     columnTitle?: React.ReactNode;
     placeholder?: string;
     currentFilter?: FilterState;
+    isHeaderPrimary?: boolean;
     onFilterChange: (filter: FilterState | null) => void;
 }
 
@@ -121,6 +123,7 @@ export const TableColumnFilter: React.FC<TableColumnFilterProps> = ({
     columnKey,
     placeholder = "جست‌وجو...",
     currentFilter,
+    isHeaderPrimary = false,
     onFilterChange,
 }) => {
     const hasActiveFilter = Boolean(currentFilter && currentFilter.value.trim() !== "");
@@ -141,7 +144,6 @@ export const TableColumnFilter: React.FC<TableColumnFilterProps> = ({
         onFilterChange(null);
     };
 
-    // کلید ریست برای ایجاد یک نمونه تمیز با استیت هماهنگ بر اساس فیلتر جاری
     const formKey = `${columnKey}-${currentFilter?.operator ?? "contains"}-${currentFilter?.value ?? ""}`;
 
     return (
@@ -154,12 +156,16 @@ export const TableColumnFilter: React.FC<TableColumnFilterProps> = ({
                     <span
                         tabIndex={0}
                         role="button"
-                        className={
-                            "inline-flex items-center justify-center size-6 rounded-full transition-colors cursor-pointer " +
-                            (hasActiveFilter
-                                ? "text-primary bg-primary/10 hover:bg-primary/20"
-                                : "text-muted-foreground/60 hover:text-foreground hover:bg-muted")
-                        }
+                        className={cn(
+                            "inline-flex items-center justify-center size-6 rounded-full transition-colors cursor-pointer focus:outline-none",
+                            isHeaderPrimary
+                                ? hasActiveFilter
+                                    ? "bg-primary-foreground text-primary shadow-xs"
+                                    : "text-primary-foreground/75 hover:text-primary-foreground hover:bg-primary-foreground/15"
+                                : hasActiveFilter
+                                  ? "text-primary bg-primary/10 hover:bg-primary/20"
+                                  : "text-muted-foreground/60 hover:text-foreground hover:bg-muted"
+                        )}
                         title="فیلتر ستون"
                     >
                         <Filter className="size-3" />
