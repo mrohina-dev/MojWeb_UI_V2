@@ -100,10 +100,28 @@ const SvjSendFileList: FC = () => {
   const handleDownloadPdf = useCallback(async (row: SvjSendFileItem) => {
     setActiveAction({ id: row.id, type: 'pdf' });
     try {
-      await commonService.postCommonGetpdf({
+      const response = await commonService.postCommonGetpdf({
         account: row.accNumber,
         serial: row.serial ?? '',
       });
+
+      // در صورتی که اینترسپتور http دیتای خام رو مستقیم میده یا داخل response.data قرار میده:
+      const blobData = (response as unknown as { data?: Blob })?.data ?? (response as unknown as Blob);
+      const blob = blobData instanceof Blob ? blobData : new Blob([blobData], { type: 'application/pdf' });
+
+      // ساخت لینک دانلود و تریگر کردن مرورگر
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = downloadUrl;
+      link.download = `salary-report-${row.serial || row.accNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+
+      // پاک‌سازی حافظه و المان موقت
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+    } catch {
+      // خطا توسط اینترسپتور یا showErrorToast هندل می‌شود
     } finally {
       setActiveAction(null);
     }
