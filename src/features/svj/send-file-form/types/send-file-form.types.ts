@@ -35,6 +35,14 @@ export interface SubmitSendFilePayload {
   file: File;
 }
 
+export interface registerSendFilePayload {
+  Account: string;
+  Serial: string;
+  TotalCount: string;
+  SumPrice: string;
+  Otp: string;
+}
+
 export interface SvjSendFileFormProps {
   onSuccess?: () => void;
 }

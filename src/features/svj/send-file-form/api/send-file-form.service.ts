@@ -5,6 +5,7 @@ import type {
   CheckStructureResult,
   BabatTypeOptionItem,
   SubmitSendFilePayload,
+  registerSendFilePayload,
 } from "../types/send-file-form.types";
 import { mockCheckStructureOk } from "@/mocks/domains/salary-pay/salary-pay.data"
 
@@ -52,7 +53,6 @@ export const sendFileFormService = {
     });
   },
 
-  // ارسال نهایی فرم
   submitSendFile: async (payload: SubmitSendFilePayload): Promise<void> => {
     // در محیط توسعه اگر روی سابمیت نهایی فایل هم خطای شرکتی گرفتید:
     if (import.meta.env.DEV) {
@@ -68,6 +68,25 @@ export const sendFileFormService = {
     formData.append("file", payload.file);
 
     return http.post<void>("/api/Svj/SubmitSendFile", formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      showSuccessToast: true,
+      showErrorToast: true,
+    });
+  },
+
+  // ارسال نهایی فرم
+  registerSendFile: async (payload: registerSendFilePayload): Promise<void> => {
+
+    const formData = new FormData();
+    formData.append("Account", payload.Account);
+    formData.append("Serial", payload.Serial);
+    formData.append("SumPrice", payload.SumPrice);
+    formData.append("TotalCount", payload.TotalCount);
+    formData.append("Otp", payload.Otp);
+
+    return http.post<void>("/api/SalaryPay/Register", formData, {
       headers: {
         "Content-Type": "multipart/form-data",
       },

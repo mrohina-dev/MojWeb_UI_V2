@@ -146,15 +146,14 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
 
     setIsSubmitting(true);
     try {
-      await sendFileFormService.submitSendFile({
-        payTypes: values.payTypes,
-        babatType: values.babatType,
-        fileFormat: values.fileFormat,
-        acceptTerms: Boolean(values.acceptTerms),
-        file,
+      await sendFileFormService.registerSendFile({
+        Account: structureResult.Account,
+        Serial: structureResult.Serial,
+        SumPrice: structureResult.SumPrice,
+        TotalCount: structureResult.TotalCount,
+        Otp: values.securityCode,
       });
 
-      toast.success("اطلاعات فایل با موفقیت ارسال شد.");
       reset(defaultFormValues);
       resetVerificationState();
       onSuccess?.();
