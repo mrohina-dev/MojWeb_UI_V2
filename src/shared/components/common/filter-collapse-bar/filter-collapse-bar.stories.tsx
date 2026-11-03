@@ -1,5 +1,4 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useForm } from "react-hook-form";
 import { FilterCollapseBar } from "./FilterCollapseBar";
 import Input from "@/shared/components/ui/input";
 import type { FilterCollapseBarProps } from "./filter-collapse-bar.types";
@@ -56,7 +55,8 @@ const meta: Meta<typeof FilterCollapseBar> = {
         "muted",
         "ghost",
       ],
-      description: "واریانت سفارشی دکمه جستجو (در صورت خالی بودن خودکار با تم کادر ست می‌شود)",
+      description:
+        "واریانت سفارشی دکمه جستجو (در صورت خالی بودن خودکار با تم کادر ست می‌شود)",
     },
     resetButtonVariant: {
       control: "select",
@@ -83,57 +83,33 @@ const meta: Meta<typeof FilterCollapseBar> = {
       control: "boolean",
       description: "نمایش دکمه تاگل فیلترهای بیشتر/کمتر",
     },
+    actionsStyle: {
+      control: "select",
+      options: ["whitespace", "background", "divider"],
+      description: "استایل بصری بخش دکمه‌های اکشن",
+    },
   },
 };
 
 export default meta;
 type Story = StoryObj<typeof FilterCollapseBar>;
 
-// کامپوننت دمو متصل به React Hook Form با Input واقعی
-function FormIntegrationDemo(args: React.ComponentProps<typeof FilterCollapseBar>) {
-  const { register, handleSubmit, reset } = useForm({
-    defaultValues: {
-      account: "",
-      nationalId: "",
-      serial: "",
-      startDate: "",
-      endDate: "",
-      status: "",
-    },
-  });
-
-  const onSubmit = (data: unknown) => {
-    alert(`داده‌های جستجو ارسال شد:\n${JSON.stringify(data, null, 2)}`);
-  };
-
-  const handleReset = () => {
-    reset();
-  };
-
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} className="w-full">
-      <FilterCollapseBar
-        {...args}
-        onReset={handleReset}
-        title="فیلترهای پیشرفته جستجو"
-      >
-        <Input label="شماره حساب" placeholder="مثال: 12345678" {...register("account")} />
-        <Input label="کد ملی" placeholder="مثال: 0012345678" {...register("nationalId")} />
-        <Input label="شماره سریال" placeholder="مثال: 998877" {...register("serial")} />
-        <Input label="از تاریخ" placeholder="1403/01/01" {...register("startDate")} />
-        <Input label="تا تاریخ" placeholder="1403/12/29" {...register("endDate")} />
-        <Input label="وضعیت تراکنش" placeholder="انتخاب وضعیت" {...register("status")} />
-      </FilterCollapseBar>
-    </form>
-  );
-}
-
 /**
- * ۱. حالت پیش‌فرض با اتصال به React Hook Form و ۶ فیلد
+ * ۱. حالت پیش‌فرض؛ نمایش مستقل کامپوننت بدون وابستگی به فرم
  */
-export const DefaultWithHookForm: Story = {
-  render: (args) => <FormIntegrationDemo {...args} />,
+export const Default: Story = {
+  render: (args) => (
+    <FilterCollapseBar {...args}>
+      <Input label="فیلتر اول" placeholder="مقدار..." />
+      <Input label="فیلتر دوم" placeholder="مقدار..." />
+      <Input label="فیلتر سوم" placeholder="مقدار..." />
+      <Input label="فیلتر چهارم" placeholder="مقدار..." />
+      <Input label="فیلتر پنجم" placeholder="مقدار..." />
+      <Input label="فیلتر ششم" placeholder="مقدار..." />
+    </FilterCollapseBar>
+  ),
   args: {
+    title: "فیلترهای پیشرفته جستجو",
     initialVisibleCount: 3,
     columns: 3,
     variant: "default",
@@ -144,7 +120,7 @@ export const DefaultWithHookForm: Story = {
 };
 
 /**
- * ۲. گالری تمام واریانت‌ها
+ * ۲. گالری تمام واریانت‌ها (با استایل background فوتر)
  */
 export const Variants: Story = {
   render: () => (
@@ -159,6 +135,7 @@ export const Variants: Story = {
             title={`پنل جستجو با تم ${v}`}
             columns={3}
             initialVisibleCount={3}
+            actionsStyle="background"
           >
             <Input label="فیلتر اول" placeholder="مقدار..." />
             <Input label="فیلتر دوم" placeholder="مقدار..." />
@@ -173,13 +150,89 @@ export const Variants: Story = {
 };
 
 /**
- * ۳. حالت تعداد فیلد کم (دکمه تاگل خودکار حذف می‌شود)
+ * ۳. گالری تمام واریانت‌ها با خط دیوایدر (actionsStyle="divider")
+ */
+export const VariantsWithDivider: Story = {
+  render: () => (
+    <div className="flex flex-col gap-6 w-full">
+      {ALL_VARIANTS.map((v) => (
+        <div key={v} className="flex flex-col gap-2">
+          <span className="text-xs font-bold text-muted-foreground uppercase">
+            واریانت با خط تفکیک: {v}
+          </span>
+          <FilterCollapseBar
+            variant={v}
+            title={`پنل جستجو با خط جداکننده متناظر با ${v}`}
+            columns={3}
+            initialVisibleCount={3}
+            actionsStyle="divider"
+          >
+            <Input label="فیلتر اول" placeholder="مقدار..." />
+            <Input label="فیلتر دوم" placeholder="مقدار..." />
+            <Input label="فیلتر سوم" placeholder="مقدار..." />
+            <Input label="فیلتر چهارم (مخفی)" placeholder="مقدار..." />
+            <Input label="فیلتر پنجم (مخفی)" placeholder="مقدار..." />
+          </FilterCollapseBar>
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/**
+ * ۴. شخصی‌سازی کامل با className سفارشی
+ */
+export const CustomClassNameOverrides: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-6 w-full">
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-bold text-muted-foreground">
+          کادر با پس‌زمینه تیره/گرادیان ملایم، خط تیره و سایه برجسته:
+        </span>
+        <FilterCollapseBar
+          {...args}
+          title="کادر سفارشی‌سازی شده با className"
+          className="bg-linear-to-br from-card to-muted/80 border-dashed border-2 border-primary/40 shadow-md rounded-2xl"
+          actionsStyle="divider"
+        >
+          <Input label="فیلتر اول" placeholder="مقدار..." />
+          <Input label="فیلتر دوم" placeholder="مقدار..." />
+          <Input label="فیلتر سوم" placeholder="مقدار..." />
+          <Input label="فیلتر چهارم (مخفی)" placeholder="مقدار..." />
+        </FilterCollapseBar>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-bold text-muted-foreground">
+          کادر شناور با پس‌زمینه رنگی خیلی ملایم و بردر ضخیم اختصاصی:
+        </span>
+        <FilterCollapseBar
+          variant="primary"
+          title="پنل فیلتر با استایل های‌لایت"
+          className="bg-primary-50/15 border-2 border-primary-400 shadow-sm"
+          actionsStyle="background"
+        >
+          <Input label="فیلتر اول" placeholder="مقدار..." />
+          <Input label="فیلتر دوم" placeholder="مقدار..." />
+          <Input label="فیلتر سوم" placeholder="مقدار..." />
+        </FilterCollapseBar>
+      </div>
+    </div>
+  ),
+  args: {
+    columns: 3,
+    initialVisibleCount: 3,
+  },
+};
+
+/**
+ * ۵. حالت تعداد فیلد کم (دکمه تاگل خودکار حذف می‌شود)
  */
 export const LessFieldsNoToggle: Story = {
   render: (args) => (
     <FilterCollapseBar {...args}>
-      <Input label="نام متقاضی" placeholder="نام را وارد کنید" />
-      <Input label="شماره موبایل" placeholder="0912..." />
+      <Input label="فیلتر اول" placeholder="مقدار..." />
+      <Input label="فیلتر دوم" placeholder="مقدار..." />
     </FilterCollapseBar>
   ),
   args: {
@@ -190,7 +243,7 @@ export const LessFieldsNoToggle: Story = {
 };
 
 /**
- * ۴. گرید ۴ ستونه
+ * ۶. گرید ۴ ستونه
  */
 export const FourColumnsLayout: Story = {
   render: (args) => (
@@ -214,30 +267,32 @@ export const FourColumnsLayout: Story = {
 };
 
 /**
- * ۵. تغییر دستی استایل دکمه‌ها مستقل از تم کادر
+ * ۷. تغییر دستی استایل دکمه‌ها مستقل از تم کادر به همراه خط تفکیک
  */
 export const CustomButtonVariants: Story = {
   render: (args) => (
     <FilterCollapseBar
       {...args}
-      title="کادر پیش‌فرض با دکمه‌های سفارشی"
+      title="کادر پیش‌فرض با دکمه‌های سفارشی و خط جداکننده"
       searchButtonVariant="destructive"
       resetButtonVariant="ghost"
       searchText="حذف گروهی"
       resetText="انصراف"
+      actionsStyle="divider"
     >
-      <Input label="کد رهگیری" placeholder="12345" />
-      <Input label="علت عملیات" placeholder="توضیحات..." />
+      <Input label="فیلتر اول" placeholder="مقدار..." />
+      <Input label="فیلتر دوم" placeholder="مقدار..." />
     </FilterCollapseBar>
   ),
   args: {
     variant: "default",
     columns: 2,
+    actionsStyle: "divider",
   },
 };
 
 /**
- * ۶. مقایسه زنده تمام سایزها
+ * ۸. مقایسه زنده تمام سایزها
  */
 export const SizesComparison: Story = {
   render: () => (
@@ -265,13 +320,15 @@ export const SizesComparison: Story = {
 };
 
 /**
- * ۷. مقایسه جهت RTL و LTR با Input واقعی
+ * ۹. مقایسه جهت RTL و LTR با Input واقعی
  */
 export const DirectionComparison: Story = {
   render: () => (
     <div className="flex flex-col gap-8 w-full">
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-bold text-muted-foreground">جهت RTL (پیش‌فرض فارسی):</span>
+        <span className="text-xs font-bold text-muted-foreground">
+          جهت RTL (پیش‌فرض فارسی):
+        </span>
         <FilterCollapseBar
           dir="rtl"
           title="فیلترهای پیشرفته سیستم"
@@ -288,7 +345,9 @@ export const DirectionComparison: Story = {
       </div>
 
       <div className="flex flex-col gap-2">
-        <span className="text-xs font-bold text-muted-foreground">LTR Direction (English):</span>
+        <span className="text-xs font-bold text-muted-foreground">
+          LTR Direction (English):
+        </span>
         <FilterCollapseBar
           dir="ltr"
           title="Advanced Filters"
@@ -301,6 +360,63 @@ export const DirectionComparison: Story = {
           <Input dir="ltr" label="Customer Name" placeholder="Enter name..." />
           <Input dir="ltr" label="National Code" placeholder="Enter code..." />
           <Input dir="ltr" label="Phone Number" placeholder="Enter phone..." />
+        </FilterCollapseBar>
+      </div>
+    </div>
+  ),
+};
+
+/**
+ * ۱۰. مقایسه استایل‌های تفکیک دکمه‌های اکشن
+ */
+export const ActionsStyleComparison: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8 w-full">
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-bold text-muted-foreground">
+          حالت ۱: whitespace (پیش‌فرض مدرن و سبک بدون خط)
+        </span>
+        <FilterCollapseBar
+          actionsStyle="whitespace"
+          title="فیلتر پیش‌فرض (بدون خط)"
+          initialVisibleCount={3}
+        >
+          <Input label="فیلد اول" placeholder="فیلد اول..." />
+          <Input label="فیلد دوم" placeholder="فیلد دوم..." />
+          <Input label="فیلد سوم" placeholder="فیلد سوم..." />
+          <Input label="فیلد چهارم (مخفی)" placeholder="فیلد چهارم..." />
+        </FilterCollapseBar>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-bold text-muted-foreground">
+          حالت ۲: background (نوار پس‌زمینه ملایم و هماهنگ با واریانت کادر)
+        </span>
+        <FilterCollapseBar
+          actionsStyle="background"
+          title="فیلتر با نوار پس‌زمینه اکشن‌ها"
+          initialVisibleCount={3}
+        >
+          <Input label="فیلد اول" placeholder="فیلد اول..." />
+          <Input label="فیلد دوم" placeholder="فیلد دوم..." />
+          <Input label="فیلد سوم" placeholder="فیلد سوم..." />
+          <Input label="فیلد چهارم (مخفی)" placeholder="فیلد چهارم..." />
+        </FilterCollapseBar>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-xs font-bold text-muted-foreground">
+          حالت ۳: divider (خط تفکیک‌کننده کلاسیک با رنگ متناسب با واریانت)
+        </span>
+        <FilterCollapseBar
+          actionsStyle="divider"
+          title="فیلتر کلاسیک با خط تفکیک"
+          initialVisibleCount={3}
+        >
+          <Input label="فیلد اول" placeholder="فیلد اول..." />
+          <Input label="فیلد دوم" placeholder="فیلد دوم..." />
+          <Input label="فیلد سوم" placeholder="فیلد سوم..." />
+          <Input label="فیلد چهارم (مخفی)" placeholder="فیلد چهارم..." />
         </FilterCollapseBar>
       </div>
     </div>

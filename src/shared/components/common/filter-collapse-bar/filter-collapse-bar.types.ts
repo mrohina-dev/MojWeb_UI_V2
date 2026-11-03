@@ -2,6 +2,14 @@ import type { ComponentProps, ReactNode } from "react";
 import type { ButtonProps } from "@/shared/components/ui/button";
 import type { FilterCollapseBarVariantProps } from "./filter-collapse-bar.variants";
 
+/**
+ * سبک‌های مختلف تفکیک بخش دکمه‌های اکشن از فیلدهای فرم:
+ * - whitespace: تفکیک صرفاً با فاصله بدون هیچ خط یا باکس اضافه (بسیار تمیز و مدرن)
+ * - background: تفکیک از طریق نوار پس‌زمینه ملایم و یکپارچه با کادر
+ * - divider: خط جداکننده کلاسیک بین فیلدها و دکمه‌ها
+ */
+export type FilterCollapseBarActionsStyle = "whitespace" | "background" | "divider";
+
 export interface FilterCollapseBarProps
   extends Omit<ComponentProps<"div">, "title">,
     FilterCollapseBarVariantProps {
@@ -25,6 +33,12 @@ export interface FilterCollapseBarProps
    * آیکون عنوان فیلتر
    */
   titleIcon?: ReactNode;
+
+  /**
+   * استایل بصری بخش دکمه‌های اکشن
+   * @default "whitespace"
+   */
+  actionsStyle?: FilterCollapseBarActionsStyle;
 
   /**
    * واریانت دکمه جستجو (در صورت خالی بودن، متناسب با variant کلی کامپوننت ست می‌شود)
@@ -141,6 +155,8 @@ export interface FilterCollapseBarContentProps extends ComponentProps<"div"> {
 
 export interface FilterCollapseBarActionsProps extends ComponentProps<"div"> {
   children?: ReactNode;
+  actionsStyle?: FilterCollapseBarActionsStyle;
+  size?: FilterCollapseBarProps["size"];
 }
 
 export interface FilterCollapseBarToggleProps
