@@ -208,6 +208,9 @@ const handleSessionExpired = async (
 
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    if (config.data instanceof FormData) {
+      config.headers.setContentType(false);
+    }
     // برای اندپوینت‌های عمومی لاگین و کپچا هدر Authorization ارسال نشود
     if (isPublicAuthEndpoint(config.url)) {
       if (config.headers) {
