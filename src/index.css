@@ -184,7 +184,7 @@
 
 :root {
   /* تنظیمات پایه لایت مد */
-  --background: oklch(0.985 0.006 248);
+  --background: oklch(0.993 0.005 248);
   --foreground: oklch(0.22 0.04 248);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.22 0.04 248);
@@ -285,7 +285,7 @@
 
 .dark {
   /* تنظیمات پایه دارک مد */
-  --background: oklch(0.18 0.028 248);
+  --background: oklch(0.15 0.035 248);
   --foreground: oklch(0.96 0.01 245);
   --card: oklch(0.22 0.032 248);
   --card-foreground: oklch(0.96 0.01 245);
@@ -372,7 +372,7 @@
   --chart-5: oklch(0.64 0.09 265);
 
   /* سایدبار در دارک مد */
-  --sidebar: oklch(0.16 0.028 248);
+  --sidebar: oklch(0.10 0.023 248);
   --sidebar-foreground: oklch(0.96 0.01 245);
   --sidebar-primary: oklch(0.66 0.11 245);
   --sidebar-primary-foreground: oklch(0.15 0.03 248);
