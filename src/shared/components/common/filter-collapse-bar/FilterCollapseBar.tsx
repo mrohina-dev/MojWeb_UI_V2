@@ -145,7 +145,7 @@ export function FilterCollapseBarToggle({
           className={cn(
             "inline-flex items-center justify-center bg-primary-100 text-primary-700 font-bold rounded-full leading-none",
             size === "sm"
-              ? "text-[9px] px-1 py-0.5 min-w-3.5 h-3.5" 
+              ? "text-[9px] px-1 py-0.5 min-w-3.5 h-3.5"
               : "text-[10px] px-1.5 py-0.5 min-w-4 h-4"
           )}
         >
@@ -185,7 +185,7 @@ export function FilterCollapseBarActions({
   return (
     <div
       className={cn(
-        "filter-actions flex flex-wrap items-center justify-between gap-3 border-t border-border/70 mt-1",
+        "filter-actions flex flex-wrap items-center justify-between gap-3",
         className
       )}
       {...props}
@@ -229,6 +229,7 @@ export function FilterCollapseBar({
   expanded: controlledExpanded,
   defaultExpanded = false,
   onExpandedChange,
+  actionsStyle = "whitespace",
   showSearchButton = true,
   searchText = "جستجو",
   searchButtonVariant,
@@ -283,7 +284,7 @@ export function FilterCollapseBar({
       ref={ref}
       dir={dir}
       className={cn(
-        filterCollapseBarVariants({ variant, columns, size }),
+        filterCollapseBarVariants({ variant, columns, size, actionsStyle }),
         className
       )}
       {...props}

@@ -52,7 +52,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {iconStart && (
           <div
             className={cn(
-              "absolute start-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground pointer-events-none",
+              "absolute inset-s-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground pointer-events-none",
               size === "xs" ? "size-3.5" : "size-4"
             )}
           >
@@ -80,7 +80,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {iconEnd && (
           <div
             className={cn(
-              "absolute end-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground",
+              "absolute inset-e-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground",
               size === "xs" ? "size-3.5" : "size-4"
             )}
           >
