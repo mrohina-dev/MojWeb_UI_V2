@@ -171,6 +171,8 @@ export interface FilterCollapseBarContentProps extends ComponentProps<"div"> {
 
 export interface FilterCollapseBarActionsProps extends ComponentProps<"div"> {
   children?: ReactNode;
+  actionsStyle?: FilterCollapseBarActionsStyle;
+  size?: FilterCollapseBarProps["size"];
 }
 
 export interface FilterCollapseBarToggleProps
