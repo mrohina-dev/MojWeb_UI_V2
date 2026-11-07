@@ -16,9 +16,9 @@ import {
 } from "./table-elements";
 import { tableVariants } from "./table.variants";
 import type { TableRootProps, SortState, FilterState } from "./table.types";
-import { SkeletonTable } from "../skeleton";
+import Skeleton from "../skeleton";
 
-export function Table<T extends Record<string, unknown>>({
+export function Table<T extends object>({
     data,
     columns = [],
     rowKey,
@@ -79,7 +79,7 @@ export function Table<T extends Record<string, unknown>>({
     children,
     ...props
 }: TableRootProps<T>) {
-    // 0. Safe Data Normalization (Prevents crashes if null or undefined is passed)
+    // 0. Safe Data Normalization
     const safeData = React.useMemo<readonly T[]>(() => {
         return Array.isArray(data) ? data : [];
     }, [data]);
@@ -152,8 +152,8 @@ export function Table<T extends Record<string, unknown>>({
             if (typeof rowKey === "function") {
                 return rowKey(item);
             }
-            if (typeof rowKey === "string" && item[rowKey] !== undefined) {
-                return item[rowKey as keyof T] as unknown as string | number;
+            if (typeof rowKey === "string" && (item as Record<string, unknown>)[rowKey] !== undefined) {
+                return (item as Record<string, unknown>)[rowKey] as unknown as string | number;
             }
             return index;
         },
@@ -209,7 +209,7 @@ export function Table<T extends Record<string, unknown>>({
 
         return safeData.filter((item) => {
             return currentFilters.every((filter) => {
-                const itemVal = item[filter.columnKey];
+                const itemVal = item[filter.columnKey as keyof T];
                 if (itemVal === undefined || itemVal === null) return false;
 
                 const strItemVal = String(itemVal).toLowerCase();
@@ -238,8 +238,8 @@ export function Table<T extends Record<string, unknown>>({
         }
 
         return [...filteredData].sort((a, b) => {
-            const aVal = a[currentSort.columnKey];
-            const bVal = b[currentSort.columnKey];
+            const aVal = a[currentSort.columnKey as keyof T];
+            const bVal = b[currentSort.columnKey as keyof T];
 
             if (aVal === bVal) return 0;
             if (aVal === undefined || aVal === null) return 1;
@@ -327,7 +327,6 @@ export function Table<T extends Record<string, unknown>>({
     const totalColumnCount =
         columns.length + (selectable ? 1 : 0) + (showRowIndex ? 1 : 0);
 
-    // Helper function to safely render cell content with null/empty fallback
     const renderCellValue = (
         col: (typeof columns)[number],
         record: T,
@@ -335,7 +334,7 @@ export function Table<T extends Record<string, unknown>>({
     ): React.ReactNode => {
         const rawContent = col.cell
             ? col.cell(record, index)
-            : (record[col.key] as React.ReactNode);
+            : ((record as Record<string, unknown>)[col.key] as React.ReactNode);
 
         if (
             rawContent === null ||
@@ -348,34 +347,66 @@ export function Table<T extends Record<string, unknown>>({
         return rawContent;
     };
 
+    const isPrimaryVariant = variant === "primary";
+
     return (
         <div className={cn("w-full flex flex-col gap-2", className)} {...props}>
             <TableContainer variant={variant}>
                 <TableScrollWrapper style={{ maxHeight }}>
                     <table className={cn(tableVariants({ variant, density, bordered, striped }))}>
+                        <colgroup>
+                            {selectable && <col style={{ width: "44px" }} />}
+                            {showRowIndex && <col style={{ width: "48px" }} />}
+                            {columns.map((col) => (
+                                <col
+                                    key={col.key}
+                                    style={{
+                                        width: col.width,
+                                    }}
+                                />
+                            ))}
+                        </colgroup>
+
                         <TableHeader sticky={stickyHeader}>
                             <TableRow className="group">
                                 {/* 1. Selection Header */}
                                 {selectable && (
-                                    <TableHead className="w-10 px-3 text-center" align="center">
-                                        {multiSelect && (
-                                            <Checkbox
-                                                size="sm"
-                                                isTableInline
-                                                checked={isAllSelected}
-                                                indeterminate={isSomeSelected}
-                                                onCheckedChange={handleSelectAll}
-                                                aria-label="انتخاب همه سطرها"
-                                                stopPropagation
-                                            />
-                                        )}
+                                    <TableHead
+                                        data-control="true"
+                                        align="center"
+                                        style={{ width: 44, minWidth: 44, maxWidth: 44 }}
+                                        className="w-11! min-w-11! max-w-11! p-0! m-0! overflow-hidden text-center align-middle"
+                                    >
+                                        <div className="w-11 h-9 max-w-11 mx-auto flex items-center justify-center p-0 m-0 overflow-hidden contain-[paint]">
+                                            {multiSelect ? (
+                                                <div className="flex items-center justify-center shrink-0 size-4 overflow-hidden">
+                                                    <Checkbox
+                                                        size="sm"
+                                                        isTableInline
+                                                        checked={isAllSelected}
+                                                        indeterminate={isSomeSelected}
+                                                        onCheckedChange={handleSelectAll}
+                                                        aria-label="انتخاب همه سطرها"
+                                                        stopPropagation
+                                                        variant={isPrimaryVariant ? "secondary" : "default"}
+                                                    />
+                                                </div>
+                                            ) : null}
+                                        </div>
                                     </TableHead>
                                 )}
 
                                 {/* 2. Index Header */}
                                 {showRowIndex && (
-                                    <TableHead className="w-12 px-2 text-center" align="center">
-                                        {rowIndexHeader}
+                                    <TableHead
+                                        data-control="true"
+                                        align="center"
+                                        style={{ width: "48px", minWidth: "48px", maxWidth: "48px" }}
+                                        className="w-12! min-w-12! max-w-12! p-0! m-0! box-border overflow-hidden text-center align-middle font-mono text-xs"
+                                    >
+                                        <div className="w-12 h-full flex items-center justify-center p-0 m-0 overflow-hidden box-border">
+                                            {rowIndexHeader}
+                                        </div>
                                     </TableHead>
                                 )}
 
@@ -429,7 +460,7 @@ export function Table<T extends Record<string, unknown>>({
                                                         columnTitle={col.header}
                                                         placeholder={col.filterPlaceholder}
                                                         currentFilter={activeFilter}
-                                                        isHeaderPrimary={variant === "primary"}
+                                                        isHeaderPrimary={isPrimaryVariant}
                                                         onFilterChange={(filter) =>
                                                             handleColumnFilterChange(col.key, filter)
                                                         }
@@ -444,11 +475,56 @@ export function Table<T extends Record<string, unknown>>({
 
                         <TableBody>
                             {isLoading ? (
-                                <tr>
-                                    <td colSpan={totalColumnCount} className="p-0 border-none">
-                                        <SkeletonTable rows={loadingRows} columns={totalColumnCount} />
-                                    </td>
-                                </tr>
+                                Array.from({ length: loadingRows }).map((_, rowIndex) => (
+                                    <TableRow key={`skeleton-row-${rowIndex}`}>
+                                        {/* 1. ستون چک‌باکس در صورت وجود */}
+                                        {selectable && (
+                                            <TableCell
+                                                data-control="true"
+                                                align="center"
+                                                style={{ width: "44px", minWidth: "44px", maxWidth: "44px" }}
+                                                className="w-11! min-w-11! max-w-11! p-0! m-0! box-border overflow-hidden text-center align-middle"
+                                            >
+                                                <div className="w-11 h-full flex items-center justify-center p-0 m-0 overflow-hidden box-border">
+                                                    <Skeleton className="size-4 rounded-sm" />
+                                                </div>
+                                            </TableCell>
+                                        )}
+
+                                        {/* 2. ستون ردیف‌شمار در صورت وجود */}
+                                        {showRowIndex && (
+                                            <TableCell
+                                                data-control="true"
+                                                align="center"
+                                                style={{ width: "48px", minWidth: "48px", maxWidth: "48px" }}
+                                                className="w-12! min-w-12! max-w-12! p-0! m-0! box-border overflow-hidden text-center align-middle"
+                                            >
+                                                <div className="w-12 h-full flex items-center justify-center p-0 m-0 overflow-hidden box-border">
+                                                    <Skeleton className="h-4 w-5 rounded-sm" />
+                                                </div>
+                                            </TableCell>
+                                        )}
+
+                                        {/* 3. ستون‌های داده */}
+                                        {columns.map((col, colIndex) => (
+                                            <TableCell
+                                                key={`skeleton-cell-${col.key}-${colIndex}`}
+                                                align={col.align}
+                                                style={{ width: col.width, minWidth: col.minWidth }}
+                                                className={col.className}
+                                            >
+                                                <Skeleton
+                                                    className={cn(
+                                                        "h-4 rounded-sm",
+                                                        colIndex === 0 ? "w-2/3" : colIndex === columns.length - 1 ? "w-1/3" : "w-4/5",
+                                                        col.align === "center" && "mx-auto",
+                                                        col.align === "left" && "mr-auto"
+                                                    )}
+                                                />
+                                            </TableCell>
+                                        ))}
+                                    </TableRow>
+                                ))
                             ) : paginatedData.length === 0 ? (
                                 <tr>
                                     <td
@@ -483,25 +559,38 @@ export function Table<T extends Record<string, unknown>>({
                                         >
                                             {/* Selection Cell */}
                                             {selectable && (
-                                                <TableCell className="w-10 px-3 text-center" align="center">
-                                                    <Checkbox
-                                                        size="sm"
-                                                        isTableInline
-                                                        checked={isSelected}
-                                                        onCheckedChange={() => handleSelectRow(key)}
-                                                        aria-label={`انتخاب ردیف ${getDisplayIndex(index)}`}
-                                                        stopPropagation
-                                                    />
+                                                <TableCell
+                                                    data-control="true"
+                                                    align="center"
+                                                    style={{ width: "44px", minWidth: "44px", maxWidth: "44px" }}
+                                                    className="w-11! min-w-11! max-w-11! p-0! m-0! box-border overflow-hidden text-center align-middle"
+                                                >
+                                                    <div className="w-11 h-full flex items-center justify-center p-0 m-0 overflow-hidden box-border">
+                                                        <div className="flex items-center justify-center shrink-0 leading-none">
+                                                            <Checkbox
+                                                                size="sm"
+                                                                isTableInline
+                                                                checked={isSelected}
+                                                                onCheckedChange={() => handleSelectRow(key)}
+                                                                aria-label={`انتخاب ردیف ${getDisplayIndex(index)}`}
+                                                                stopPropagation
+                                                            />
+                                                        </div>
+                                                    </div>
                                                 </TableCell>
                                             )}
 
                                             {/* Index Cell */}
                                             {showRowIndex && (
                                                 <TableCell
-                                                    className="w-12 px-2 text-center text-muted-foreground/70 font-mono"
+                                                    data-control="true"
                                                     align="center"
+                                                    style={{ width: "48px", minWidth: "48px", maxWidth: "48px" }}
+                                                    className="w-12! min-w-12! max-w-12! p-0! m-0! box-border overflow-hidden text-center text-muted-foreground/70 font-mono text-xs align-middle"
                                                 >
-                                                    {getDisplayIndex(index)}
+                                                    <div className="w-12 h-full flex items-center justify-center p-0 m-0 overflow-hidden box-border">
+                                                        {getDisplayIndex(index)}
+                                                    </div>
                                                 </TableCell>
                                             )}
 

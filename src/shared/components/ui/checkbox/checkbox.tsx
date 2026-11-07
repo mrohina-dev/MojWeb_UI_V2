@@ -6,143 +6,142 @@ import type { CheckboxProps } from "./checkbox.types";
 import {
   checkboxControlVariants,
   checkboxDescriptionVariants,
+  checkboxIconVariants,
+  checkboxLabelVariants,
   checkboxRootVariants,
 } from "./checkbox.variants";
 import { cn } from "@/shared/lib/utils";
-import Label from "../label/label"; // مسیر قرارگیری کامپوننت Label
+import Label from "../label/label";
 
-// استخراج تایپ دقیق المان DOM مربوط به BaseCheckbox.Root
-type BaseCheckboxElement = React.ComponentRef<typeof BaseCheckbox.Root>;
-
-// استخراج تایپ دقیق ایونت کلیک Base UI
 type BaseCheckboxClickEvent = Parameters<
-  NonNullable<React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>["onClick"]>
+  NonNullable<
+    React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>["onClick"]
+  >
 >[0];
 
-const Checkbox = React.forwardRef<BaseCheckboxElement, CheckboxProps>(
-  (
-    {
-      label,
-      description,
-      size = "default",
-      hasError = false,
-      isTableInline = false,
-      stopPropagation = false,
-      className,
-      indicatorClassName,
-      labelWrapperClassName,
-      labelClassName,
-      descriptionClassName,
-      disabled,
-      required,
-      onClick,
-      children,
-      id,
-      ...props
-    },
-    ref
-  ) => {
-    const generatedId = React.useId();
-    const checkboxId = id || generatedId;
+const Checkbox = ({
+  ref,
+  label,
+  description,
+  size = "default",
+  variant = "default",
+  hasError = false,
+  isTableInline = false,
+  stopPropagation = false,
+  className,
+  indicatorClassName,
+  labelWrapperClassName,
+  labelClassName,
+  descriptionClassName,
+  disabled,
+  required,
+  onClick,
+  children,
+  id,
+  ...props
+}: CheckboxProps) => {
+  const generatedId = React.useId();
+  const checkboxId = id || generatedId;
+  const finalLabel = children ?? label;
 
-    const finalLabel = children ?? label;
-
-    // متوقف کردن انتشار رویداد برای سناریوهایی مثل ردیف‌های جدول
-    const handleClick = (e: BaseCheckboxClickEvent) => {
-      if (stopPropagation) {
-        e.stopPropagation();
-      }
-      onClick?.(e);
-    };
-
-    const checkboxElement = (
-      <BaseCheckbox.Root
-        ref={ref}
-        id={checkboxId}
-        disabled={disabled}
-        className={cn(
-          checkboxControlVariants({ size, hasError, isTableInline }),
-          className
-        )}
-        onClick={handleClick}
-        {...props}
-      >
-        <BaseCheckbox.Indicator
-          className={cn(
-            "flex items-center justify-center text-current transition-none",
-            indicatorClassName
-          )}
-        >
-          <Check
-            className={cn(
-              "hidden [[data-checked]:not([data-indeterminate])_&]:block",
-              size === "xs" ? "size-3" : size === "sm" ? "size-3.5" : "size-4"
-            )}
-          />
-          <Minus
-            className={cn(
-              "hidden in-[data-indeterminate]:block",
-              size === "xs" ? "size-3" : size === "sm" ? "size-3.5" : "size-4"
-            )}
-          />
-        </BaseCheckbox.Indicator>
-      </BaseCheckbox.Root>
-    );
-
-    // اگر لیبل و توضیحات وجود نداشته باشد، فقط خود جعبه را برگردان
-    if (!finalLabel && !description) {
-      return checkboxElement;
+  const handleClick = (event: BaseCheckboxClickEvent) => {
+    if (stopPropagation) {
+      event.stopPropagation();
     }
 
-    return (
-      <div
-        className={checkboxRootVariants({ size, isTableInline })}
-        onClick={stopPropagation ? (e) => e.stopPropagation() : undefined}
+    onClick?.(event);
+  };
+
+  const checkboxElement = (
+    <BaseCheckbox.Root
+      ref={ref}
+      id={checkboxId}
+      disabled={disabled}
+      required={required}
+      className={cn(
+        checkboxControlVariants({
+          size,
+          variant: hasError ? "destructive" : variant,
+          isTableInline,
+        }),
+        className
+      )}
+      onClick={handleClick}
+      {...props}
+    >
+      <BaseCheckbox.Indicator
+        className={cn(
+          "flex items-center justify-center text-current transition-none",
+          indicatorClassName
+        )}
       >
-        {checkboxElement}
-
-        <div
+        <Check
           className={cn(
-            "flex flex-col select-none leading-none",
-            !disabled && "cursor-pointer",
-            disabled && "cursor-not-allowed opacity-50",
-            labelWrapperClassName
+            "hidden [[data-checked]:not([data-indeterminate])_&]:block",
+            checkboxIconVariants({ size })
           )}
-        >
-          {finalLabel && (
-            <Label
-              htmlFor={checkboxId}
-              hasError={hasError}
-              size={size}
-              disabled={Boolean(disabled)}
-              required={required}
-              className={cn(
-                "cursor-pointer",
-                disabled && "cursor-not-allowed",
-                labelClassName
-              )}
-            >
-              {finalLabel}
-            </Label>
+        />
+        <Minus
+          className={cn(
+            "hidden in-[data-indeterminate]:block",
+            checkboxIconVariants({ size })
           )}
+        />
+      </BaseCheckbox.Indicator>
+    </BaseCheckbox.Root>
+  );
 
-          {description && (
-            <span
-              className={cn(
-                checkboxDescriptionVariants({ size }),
-                "mt-1",
-                descriptionClassName
-              )}
-            >
-              {description}
-            </span>
-          )}
-        </div>
-      </div>
-    );
+  if (!finalLabel && !description) {
+    return checkboxElement;
   }
-);
 
-Checkbox.displayName = "Checkbox";
+  return (
+    <div
+      className={checkboxRootVariants({ size, isTableInline })}
+      onClick={stopPropagation ? (event) => event.stopPropagation() : undefined}
+    >
+      {checkboxElement}
+
+      <div
+        className={cn(
+          "flex flex-col select-none leading-none",
+          !disabled && "cursor-pointer",
+          disabled && "cursor-not-allowed opacity-50",
+          labelWrapperClassName
+        )}
+      >
+        {finalLabel && (
+          <Label
+            htmlFor={checkboxId}
+            hasError={hasError}
+            size={size === "xl" ? "lg" : size}
+            disabled={Boolean(disabled)}
+            required={required}
+            className={cn(
+              "cursor-pointer",
+              disabled && "cursor-not-allowed",
+              checkboxLabelVariants({ size, disabled: Boolean(disabled) }),
+              labelClassName
+            )}
+          >
+            {finalLabel}
+          </Label>
+        )}
+
+        {description && (
+          <span
+            className={cn(
+              checkboxDescriptionVariants({ size }),
+              "mt-1",
+              descriptionClassName
+            )}
+          >
+            {description}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+};
 
 export default Checkbox;
