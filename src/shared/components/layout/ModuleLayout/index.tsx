@@ -67,7 +67,7 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
   return (
     <SidebarProvider>
       <AppShell
-        showSidebarToggle={false}
+        showSidebarToggle={true}
         isLoggingOut={isLoggingOut}
         onLogout={handleLogout}
         sidebar={
@@ -78,9 +78,10 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
             // activeModuleKey={moduleKey}
 
             headerTitle={moduleConfig.title}
-            headerIcon={moduleConfig.icon} // string مثل 'Landmark'، Sidebar خودش resolve می‌کند
+            headerIcon={moduleConfig.icon}
             currentPath={location.pathname}
             onNavigate={handleSidebarNavigate}
+            showToggle={false}
             footer={
               <SidebarFooterDropdown
                 layout="grid"

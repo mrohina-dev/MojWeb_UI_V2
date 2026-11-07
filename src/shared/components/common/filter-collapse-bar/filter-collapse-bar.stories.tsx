@@ -43,6 +43,11 @@ const meta: Meta<typeof FilterCollapseBar> = {
       options: ["rtl", "ltr"],
       description: "جهت چیدمان کامپوننت",
     },
+    togglePosition: {
+      control: "select",
+      options: ["floating", "inline"],
+      description: "محل نمایش دکمه فیلترهای بیشتر/کمتر",
+    },
     searchButtonVariant: {
       control: "select",
       options: [
@@ -83,6 +88,10 @@ const meta: Meta<typeof FilterCollapseBar> = {
       control: "boolean",
       description: "نمایش دکمه تاگل فیلترهای بیشتر/کمتر",
     },
+    showHiddenCountBadge: {
+      control: "boolean",
+      description: "نمایش بج تعداد فیلدهای پنهان روی دکمه تاگل",
+    },
     actionsStyle: {
       control: "select",
       options: ["whitespace", "background", "divider"],
@@ -115,12 +124,65 @@ export const Default: Story = {
     variant: "default",
     showSearchButton: true,
     showResetButton: true,
+    showHiddenCountBadge: false,
     isLoading: false,
   },
 };
 
 /**
- * ۲. گالری تمام واریانت‌ها (با استایل background فوتر)
+ * ۲. قرارگیری دکمه فیلترهای بیشتر داخل نوار اکشن‌ها
+ */
+export const InlineToggle: Story = {
+  render: (args) => (
+    <FilterCollapseBar {...args}>
+      <Input label="نام مشتری" placeholder="نام مشتری..." />
+      <Input label="کد ملی" placeholder="کد ملی..." />
+      <Input label="شماره تماس" placeholder="شماره تماس..." />
+      <Input label="وضعیت سفارش" placeholder="وضعیت..." />
+      <Input label="تاریخ شروع" placeholder="تاریخ شروع..." />
+      <Input label="تاریخ پایان" placeholder="تاریخ پایان..." />
+    </FilterCollapseBar>
+  ),
+  args: {
+    title: "فیلترها با دکمه بیشتر در نوار اکشن‌ها",
+    initialVisibleCount: 3,
+    columns: 3,
+    variant: "primary",
+    togglePosition: "inline",
+    actionsStyle: "divider",
+    showToggleButton: true,
+    showHiddenCountBadge: true,
+    showSearchButton: true,
+    showResetButton: true,
+  },
+};
+
+/**
+ * ۳. حالت شناور همراه با بج تعداد فیلدهای پنهان
+ */
+export const WithHiddenCountBadge: Story = {
+  render: (args) => (
+    <FilterCollapseBar {...args}>
+      <Input label="فیلتر اول" placeholder="مقدار..." />
+      <Input label="فیلتر دوم" placeholder="مقدار..." />
+      <Input label="فیلتر سوم" placeholder="مقدار..." />
+      <Input label="فیلتر چهارم (مخفی)" placeholder="مقدار..." />
+      <Input label="فیلتر پنجم (مخفی)" placeholder="مقدار..." />
+    </FilterCollapseBar>
+  ),
+  args: {
+    title: "فیلتر همراه با نمایش تعداد فیلدهای پنهان",
+    initialVisibleCount: 3,
+    columns: 3,
+    variant: "primary",
+    togglePosition: "floating",
+    showHiddenCountBadge: true,
+    actionsStyle: "background",
+  },
+};
+
+/**
+ * ۴. گالری تمام واریانت‌ها (با استایل background فوتر)
  */
 export const Variants: Story = {
   render: () => (
@@ -136,6 +198,7 @@ export const Variants: Story = {
             columns={3}
             initialVisibleCount={3}
             actionsStyle="background"
+            showHiddenCountBadge
           >
             <Input label="فیلتر اول" placeholder="مقدار..." />
             <Input label="فیلتر دوم" placeholder="مقدار..." />
@@ -150,7 +213,7 @@ export const Variants: Story = {
 };
 
 /**
- * ۳. گالری تمام واریانت‌ها با خط دیوایدر (actionsStyle="divider")
+ * ۵. گالری تمام واریانت‌ها با خط دیوایدر (actionsStyle="divider")
  */
 export const VariantsWithDivider: Story = {
   render: () => (
@@ -180,7 +243,7 @@ export const VariantsWithDivider: Story = {
 };
 
 /**
- * ۴. شخصی‌سازی کامل با className سفارشی
+ * ۶. شخصی‌سازی کامل با className سفارشی
  */
 export const CustomClassNameOverrides: Story = {
   render: (args) => (
@@ -211,6 +274,7 @@ export const CustomClassNameOverrides: Story = {
           title="پنل فیلتر با استایل های‌لایت"
           className="bg-primary-50/15 border-2 border-primary-400 shadow-sm"
           actionsStyle="background"
+          showHiddenCountBadge
         >
           <Input label="فیلتر اول" placeholder="مقدار..." />
           <Input label="فیلتر دوم" placeholder="مقدار..." />
@@ -226,7 +290,7 @@ export const CustomClassNameOverrides: Story = {
 };
 
 /**
- * ۵. حالت تعداد فیلد کم (دکمه تاگل خودکار حذف می‌شود)
+ * ۷. حالت تعداد فیلد کم (دکمه تاگل خودکار حذف می‌شود)
  */
 export const LessFieldsNoToggle: Story = {
   render: (args) => (
@@ -243,7 +307,7 @@ export const LessFieldsNoToggle: Story = {
 };
 
 /**
- * ۶. گرید ۴ ستونه
+ * ۸. گرید ۴ ستونه
  */
 export const FourColumnsLayout: Story = {
   render: (args) => (
@@ -263,11 +327,12 @@ export const FourColumnsLayout: Story = {
     columns: 4,
     variant: "secondary",
     title: "گرید چهار ستونه",
+    showHiddenCountBadge: true,
   },
 };
 
 /**
- * ۷. تغییر دستی استایل دکمه‌ها مستقل از تم کادر به همراه خط تفکیک
+ * ۹. تغییر دستی استایل دکمه‌ها مستقل از تم کادر به همراه خط تفکیک
  */
 export const CustomButtonVariants: Story = {
   render: (args) => (
@@ -292,7 +357,7 @@ export const CustomButtonVariants: Story = {
 };
 
 /**
- * ۸. مقایسه زنده تمام سایزها
+ * ۱۰. مقایسه زنده تمام سایزها
  */
 export const SizesComparison: Story = {
   render: () => (
@@ -307,6 +372,7 @@ export const SizesComparison: Story = {
             title={`پنل جستجو با سایز ${s}`}
             columns={3}
             initialVisibleCount={3}
+            showHiddenCountBadge
           >
             <Input label="فیلتر اول" placeholder="مقدار..." />
             <Input label="فیلتر دوم" placeholder="مقدار..." />
@@ -320,7 +386,7 @@ export const SizesComparison: Story = {
 };
 
 /**
- * ۹. مقایسه جهت RTL و LTR با Input واقعی
+ * ۱۱. مقایسه جهت RTL و LTR با Input واقعی
  */
 export const DirectionComparison: Story = {
   render: () => (
@@ -337,6 +403,7 @@ export const DirectionComparison: Story = {
           expandText="فیلترهای بیشتر"
           collapseText="فیلترهای کمتر"
           initialVisibleCount={2}
+          showHiddenCountBadge
         >
           <Input dir="rtl" label="نام مشتری" placeholder="وارد کنید..." />
           <Input dir="rtl" label="کد ملی" placeholder="وارد کنید..." />
@@ -356,6 +423,7 @@ export const DirectionComparison: Story = {
           expandText="Show more"
           collapseText="Show less"
           initialVisibleCount={2}
+          showHiddenCountBadge
         >
           <Input dir="ltr" label="Customer Name" placeholder="Enter name..." />
           <Input dir="ltr" label="National Code" placeholder="Enter code..." />
@@ -367,7 +435,7 @@ export const DirectionComparison: Story = {
 };
 
 /**
- * ۱۰. مقایسه استایل‌های تفکیک دکمه‌های اکشن
+ * ۱۲. مقایسه استایل‌های تفکیک دکمه‌های اکشن
  */
 export const ActionsStyleComparison: Story = {
   render: () => (
@@ -380,6 +448,7 @@ export const ActionsStyleComparison: Story = {
           actionsStyle="whitespace"
           title="فیلتر پیش‌فرض (بدون خط)"
           initialVisibleCount={3}
+          showHiddenCountBadge
         >
           <Input label="فیلد اول" placeholder="فیلد اول..." />
           <Input label="فیلد دوم" placeholder="فیلد دوم..." />
@@ -396,6 +465,7 @@ export const ActionsStyleComparison: Story = {
           actionsStyle="background"
           title="فیلتر با نوار پس‌زمینه اکشن‌ها"
           initialVisibleCount={3}
+          showHiddenCountBadge
         >
           <Input label="فیلد اول" placeholder="فیلد اول..." />
           <Input label="فیلد دوم" placeholder="فیلد دوم..." />
@@ -412,6 +482,7 @@ export const ActionsStyleComparison: Story = {
           actionsStyle="divider"
           title="فیلتر کلاسیک با خط تفکیک"
           initialVisibleCount={3}
+          showHiddenCountBadge
         >
           <Input label="فیلد اول" placeholder="فیلد اول..." />
           <Input label="فیلد دوم" placeholder="فیلد دوم..." />

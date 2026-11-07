@@ -3,29 +3,40 @@ import type { ButtonProps } from "@/shared/components/ui/button";
 import type { FilterCollapseBarVariantProps } from "./filter-collapse-bar.variants";
 
 /**
- * سبک‌های مختلف تفکیک بخش دکمه‌های اکشن از فیلدهای فرم:
- * - whitespace: تفکیک صرفاً با فاصله بدون هیچ خط یا باکس اضافه (بسیار تمیز و مدرن)
- * - background: تفکیک از طریق نوار پس‌زمینه ملایم و یکپارچه با کادر
- * - divider: خط جداکننده کلاسیک بین فیلدها و دکمه‌ها
+ * سبک‌های مختلف تفکیک بخش دکمه‌های اکشن از فیلدهای فرم
  */
-export type FilterCollapseBarActionsStyle = "whitespace" | "background" | "divider";
+export type FilterCollapseBarActionsStyle =
+  | "whitespace"
+  | "background"
+  | "divider";
+
+/**
+ * موقعیت قرارگیری دکمه تاگل فیلترهای بیشتر/کمتر
+ */
+export type FilterCollapseBarTogglePosition = "floating" | "inline";
 
 export interface FilterCollapseBarProps
   extends Omit<ComponentProps<"div">, "title">,
     FilterCollapseBarVariantProps {
   /**
-   * جهت چیدمان کامپوننت (پیش‌فرض rtl با پشتیبانی کامل از ltr)
+   * جهت چیدمان کامپوننت
    * @default "rtl"
    */
   dir?: "rtl" | "ltr";
 
   /**
-   * المان‌ها و فیلدهای فرم که رندر می‌شوند (Input, Select, DatePicker و ...)
+   * محل قرارگیری دکمه تاگل فیلترهای بیشتر
+   * @default "floating"
+   */
+  togglePosition?: FilterCollapseBarTogglePosition;
+
+  /**
+   * فیلدهای فرم (Input, Select, DatePicker و ...)
    */
   children?: ReactNode;
 
   /**
-   * عنوان کادر فیلتر (متن یا المان سفارشی React)
+   * عنوان کادر فیلتر
    */
   title?: ReactNode;
 
@@ -35,13 +46,13 @@ export interface FilterCollapseBarProps
   titleIcon?: ReactNode;
 
   /**
-   * استایل بصری بخش دکمه‌های اکشن
+   * استایل بصری بخش اکشن‌ها
    * @default "whitespace"
    */
   actionsStyle?: FilterCollapseBarActionsStyle;
 
   /**
-   * واریانت دکمه جستجو (در صورت خالی بودن، متناسب با variant کلی کامپوننت ست می‌شود)
+   * واریانت دکمه جستجو
    */
   searchButtonVariant?: ButtonProps["variant"];
 
@@ -52,8 +63,7 @@ export interface FilterCollapseBarProps
   resetButtonVariant?: ButtonProps["variant"];
 
   /**
-   * سایز دکمه‌های اکشن (جستجو و ریست)
-   * در صورت خالی بودن، به صورت هوشمند بر اساس size کلی کامپوننت هماهنگ می‌شود
+   * سایز دکمه‌های اکشن
    */
   actionButtonsSize?: ButtonProps["size"];
 
@@ -64,7 +74,7 @@ export interface FilterCollapseBarProps
   initialVisibleCount?: number;
 
   /**
-   * آیا پنل فیلترها باز است؟ (کنترل از بیرون - اختیاری)
+   * وضعیت باز/بسته بودن فیلترها (حالت کنترل‌شده)
    */
   expanded?: boolean;
 
@@ -92,24 +102,24 @@ export interface FilterCollapseBarProps
   searchText?: string;
 
   /**
-   * نمایش وضعیت لودینگ روی دکمه جستجو
+   * لودینگ دکمه جستجو
    * @default false
    */
   isLoading?: boolean;
 
   /**
-   * نوع دکمه جستجو (برای فرم‌های React Hook Form روی 'submit' تنظیم می‌شود)
+   * نوع دکمه جستجو
    * @default "submit"
    */
   searchButtonType?: "submit" | "button";
 
   /**
-   * رویداد کلیک دکمه جستجو (در صورتی که بیرون از form استفاده شود)
+   * رویداد کلیک دکمه جستجو
    */
   onSearch?: () => void;
 
   /**
-   * نمایش دکمه پاک‌سازی فیلترها
+   * نمایش دکمه پاک‌سازی
    * @default true
    */
   showResetButton?: boolean;
@@ -126,7 +136,7 @@ export interface FilterCollapseBarProps
   onReset?: () => void;
 
   /**
-   * دکمه‌ها یا المان‌های اختصاصی دیگر که در کنار دکمه‌های جستجو و ریست قرار می‌گیرند
+   * المان‌ها و اکشن‌های اضافه
    */
   extraActions?: ReactNode;
 
@@ -135,6 +145,12 @@ export interface FilterCollapseBarProps
    * @default true
    */
   showToggleButton?: boolean;
+
+  /**
+   * نمایش بج تعداد فیلدهای پنهان روی دکمه تاگل
+   * @default false
+   */
+  showHiddenCountBadge?: boolean;
 
   /**
    * متن دکمه فیلترهای بیشتر
@@ -155,17 +171,27 @@ export interface FilterCollapseBarContentProps extends ComponentProps<"div"> {
 
 export interface FilterCollapseBarActionsProps extends ComponentProps<"div"> {
   children?: ReactNode;
-  actionsStyle?: FilterCollapseBarActionsStyle;
-  size?: FilterCollapseBarProps["size"];
 }
 
 export interface FilterCollapseBarToggleProps
-  extends Omit<ComponentProps<"button">, "children"> {
+  extends Omit<ButtonProps, "children" | "variant" | "size" | "onClick"> {
   isExpanded: boolean;
   onToggle: () => void;
   dir?: "rtl" | "ltr";
   size?: FilterCollapseBarProps["size"];
+
+  /**
+   * واریانت کانتینر اصلی جهت ست شدن رنگ بردر و متن دکمه تاگل
+   */
+  containerVariant?: FilterCollapseBarProps["variant"];
+
+  /**
+   * موقعیت نمایش تاگل (شناور روی لبه یا هم‌ردیف با اکشن‌ها)
+   */
+  position?: FilterCollapseBarTogglePosition;
+
   expandText?: string;
   collapseText?: string;
+  showBadge?: boolean; // Added to control badge visibility
   countBadge?: number;
 }

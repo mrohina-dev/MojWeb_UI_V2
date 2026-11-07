@@ -1,7 +1,7 @@
 import { cva, type VariantProps } from "class-variance-authority";
 
 export const filterCollapseBarVariants = cva(
-  "w-full transition-all duration-200 overflow-hidden bg-card text-card-foreground border rounded-xl shadow-2xs",
+  "w-full bg-card text-card-foreground border rounded-xl shadow-2xs transition-all duration-200",
   {
     variants: {
       variant: {
@@ -146,32 +146,27 @@ export const filterCollapseBarVariants = cva(
       {
         variant: "default",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-muted/50 ",
+        class: "[&_.filter-actions]:bg-muted/50",
       },
       {
         variant: "primary",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-primary-100/30 ",
+        class: "[&_.filter-actions]:bg-primary-100/30",
       },
       {
         variant: "lightPrimary",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-primary-100/20 ",
+        class: "[&_.filter-actions]:bg-primary-100/20",
       },
       {
         variant: "secondary",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-secondary-200/30 ",
+        class: "[&_.filter-actions]:bg-secondary-200/30",
       },
       {
         variant: "muted",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-muted/40 ",
+        class: "[&_.filter-actions]:bg-muted/40",
       },
       {
         variant: "ghost",
@@ -181,20 +176,17 @@ export const filterCollapseBarVariants = cva(
       {
         variant: "destructive",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-destructive-50/40",
+        class: "[&_.filter-actions]:bg-destructive-50/40",
       },
       {
         variant: "success",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-success-50/40 ",
+        class: "[&_.filter-actions]:bg-success-50/40",
       },
       {
         variant: "warning",
         actionsStyle: "background",
-        class:
-          "[&_.filter-actions]:bg-warning-50/40",
+        class: "[&_.filter-actions]:bg-warning-50/40",
       },
     ],
     defaultVariants: {

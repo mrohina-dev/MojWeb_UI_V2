@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import Button, { type ButtonProps } from "@/shared/components/ui/button";
+import Badge from "@/shared/components/ui/badge"; // Assuming Badge component is available
 import { filterCollapseBarVariants } from "./filter-collapse-bar.variants";
 import type {
   FilterCollapseBarActionsProps,
@@ -16,7 +17,7 @@ import type {
 } from "./filter-collapse-bar.types";
 
 /**
- * تعیین واریانت دکمه جستجو متناسب با تم کادر
+ *تعیین واریانت دکمه جستجو متناسب با تم کادر
  */
 function resolveSearchButtonVariant(
   containerVariant: FilterCollapseBarProps["variant"],
@@ -46,7 +47,7 @@ function resolveSearchButtonVariant(
 }
 
 /**
- * تعیین رنگ آیکون هدر متناسب با واریانت کادر
+ *تعیین رنگ آیکون هدر متناسب با واریانت کادر
  */
 function getHeaderIconColor(variant: FilterCollapseBarProps["variant"]): string {
   switch (variant) {
@@ -84,19 +85,56 @@ function resolveButtonSize(
 }
 
 /**
- * مپ کردن سایز کانتینر به سایز مناسب دکمه تاگل فیلترهای بیشتر/کمتر
+ * تعیین واریانت دکمه تاگل متناسب با تم اصلی کادر
  */
-function resolveToggleSize(
-  containerSize: FilterCollapseBarProps["size"]
-): ButtonProps["size"] {
-  switch (containerSize) {
-    case "sm":
-      return "xs";
-    case "lg":
-      return "default";
+function resolveToggleButtonVariant(
+  containerVariant: FilterCollapseBarProps["variant"]
+): ButtonProps["variant"] {
+  switch (containerVariant) {
+    case "destructive":
+      return "destructive";
+    case "success":
+      return "success";
+    case "warning":
+      return "warning";
+    case "secondary":
+      return "secondary";
+    case "muted":
+      return "muted";
+    case "lightPrimary":
+      return "lightPrimary";
+    case "ghost":
+      return "secondary";
+    case "primary":
     case "default":
     default:
-      return "sm";
+      return "primary";
+  }
+}
+
+/**
+ * تعیین رنگ ملایم بج متناسب با واریانت کادر
+ */
+function resolveBadgeVariant(
+  containerVariant: FilterCollapseBarProps["variant"]
+): NonNullable<ComponentProps<typeof Badge>["variant"]> {
+  switch (containerVariant) {
+    case "primary":
+    case "lightPrimary":
+      return "primary-subtle";
+    case "secondary":
+      return "secondary-subtle";
+    case "success":
+      return "success-subtle";
+    case "warning":
+      return "warning-subtle";
+    case "destructive":
+      return "destructive-subtle";
+    case "muted":
+    case "ghost":
+    case "default":
+    default:
+      return "muted";
   }
 }
 
@@ -108,50 +146,66 @@ export function FilterCollapseBarToggle({
   onToggle,
   dir = "rtl",
   size = "default",
+  containerVariant = "default",
+  position = "inline",
   expandText = "فیلترهای بیشتر",
   collapseText = "فیلترهای کمتر",
+  showBadge = false,
   countBadge,
   className,
   ...props
 }: FilterCollapseBarToggleProps) {
-  const toggleButtonSize = resolveToggleSize(size);
+  const buttonVariant = resolveToggleButtonVariant(containerVariant);
+  const badgeVariant = resolveBadgeVariant(containerVariant);
+
+  const buttonSize: ButtonProps["size"] =
+    size === "sm" ? "xs" : "sm";
 
   return (
     <Button
       type="button"
-      variant="ghost"
       dir={dir}
-      size={toggleButtonSize}
+      variant={buttonVariant}
+      outline
+      size={buttonSize}
+      shape="circle"
       onClick={onToggle}
+      aria-expanded={isExpanded}
       className={cn(
-        "text-muted-foreground hover:text-foreground gap-1.5 transition-colors select-none",
-        size === "sm" ? "text-[11px]" : size === "lg" ? "text-sm" : "text-xs",
+        "group/toggle relative whitespace-nowrap font-medium transition-all duration-200",
+        position === "floating" &&
+          "bg-card ring-4 ring-card shadow-2xs hover:shadow-xs",
+        size === "sm" && "text-[11px]",
+        size === "default" && "text-xs",
+        size === "lg" && "text-sm",
         className
       )}
       iconEnd={
         <ChevronDown
+          aria-hidden="true"
           className={cn(
             "transition-transform duration-200",
-            size === "sm" ? "size-3" : size === "lg" ? "size-4" : "size-3.5",
             isExpanded && "rotate-180"
           )}
         />
       }
       {...props}
     >
-      <span className="px-1">{isExpanded ? collapseText : expandText}</span>
-      {typeof countBadge === "number" && countBadge > 0 && !isExpanded && (
-        <span
-          className={cn(
-            "inline-flex items-center justify-center bg-primary-100 text-primary-700 font-bold rounded-full leading-none",
-            size === "sm"
-              ? "text-[9px] px-1 py-0.5 min-w-3.5 h-3.5"
-              : "text-[10px] px-1.5 py-0.5 min-w-4 h-4"
-          )}
-        >
-          +{countBadge}
-        </span>
-      )}
+      <span>{isExpanded ? collapseText : expandText}</span>
+
+      {showBadge &&
+        !isExpanded &&
+        typeof countBadge === "number" &&
+        countBadge > 0 && (
+          <Badge
+            variant={badgeVariant}
+            size="counter"
+            dir="ltr"
+            className="ms-1.5"
+          >
+            +{countBadge}
+          </Badge>
+        )}
     </Button>
   );
 }
@@ -243,11 +297,13 @@ export function FilterCollapseBar({
   onReset,
   extraActions,
   showToggleButton = true,
+  showHiddenCountBadge = false, // New prop to control badge visibility
   expandText = "فیلترهای بیشتر",
   collapseText = "فیلترهای کمتر",
   variant = "default",
   columns = 3,
   size = "default",
+  togglePosition = "floating",
   className,
   ...props
 }: FilterCollapseBarProps & { ref?: Ref<HTMLDivElement> }) {
@@ -279,12 +335,35 @@ export function FilterCollapseBar({
 
   const finalButtonsSize = resolveButtonSize(size, actionButtonsSize);
 
+  // تعریف المان تاگل و پاس دادن دقیق containerVariant و position
+  const toggleAffordance = hasMore && showToggleButton && (
+    <FilterCollapseBarToggle
+      isExpanded={isExpanded}
+      onToggle={handleToggle}
+      dir={dir}
+      size={size}
+      containerVariant={variant}
+      position={togglePosition}
+      expandText={expandText}
+      collapseText={collapseText}
+      showBadge={showHiddenCountBadge} // Pass the new prop to Toggle
+      countBadge={hiddenCount}
+      className={cn(
+        togglePosition === "floating" &&
+          "absolute -bottom-3.5 left-1/2 -translate-x-1/2 z-10"
+      )}
+    />
+  );
+
   return (
     <div
       ref={ref}
       dir={dir}
       className={cn(
+        "relative",
+        togglePosition === "floating" && hasMore && showToggleButton && "mb-3.5",
         filterCollapseBarVariants({ variant, columns, size, actionsStyle }),
+        togglePosition === "floating" ? "overflow-visible" : "overflow-hidden",
         className
       )}
       {...props}
@@ -311,19 +390,9 @@ export function FilterCollapseBar({
 
       {/* نوار پایین فرم: اکشن‌ها و تاگل */}
       <FilterCollapseBarActions>
-        {/* سمت شروع (راست در RTL، چپ در LTR) */}
+        {/* اگر حالت inline بود، دکمه اینجا قرار می‌گیرد */}
         <div className="flex items-center gap-2">
-          {hasMore && showToggleButton && (
-            <FilterCollapseBarToggle
-              isExpanded={isExpanded}
-              onToggle={handleToggle}
-              dir={dir}
-              size={size}
-              expandText={expandText}
-              collapseText={collapseText}
-              countBadge={hiddenCount}
-            />
-          )}
+          {togglePosition === "inline" && toggleAffordance}
         </div>
 
         {/* سمت پایان (چپ در RTL، راست در LTR) با ms-auto */}
@@ -344,8 +413,8 @@ export function FilterCollapseBar({
                     size === "sm"
                       ? "size-3"
                       : size === "lg"
-                      ? "size-4"
-                      : "size-3.5"
+                        ? "size-4"
+                        : "size-3.5"
                   }
                 />
               }
@@ -368,8 +437,8 @@ export function FilterCollapseBar({
                     size === "sm"
                       ? "size-3.5"
                       : size === "lg"
-                      ? "size-4.5"
-                      : "size-4"
+                        ? "size-4.5"
+                        : "size-4"
                   }
                 />
               }
@@ -379,6 +448,9 @@ export function FilterCollapseBar({
           )}
         </div>
       </FilterCollapseBarActions>
+
+      {/* اگر حالت floating بود، شناور روی مرز پایینی رندر می‌شود */}
+      {togglePosition === "floating" && toggleAffordance}
     </div>
   );
 }
