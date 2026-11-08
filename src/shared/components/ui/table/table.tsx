@@ -40,6 +40,7 @@ export function Table<T extends object>({
     // Row Selection
     selectable = false,
     multiSelect = true,
+    selectAllAcrossPages = false,
     selectedRowKeys: controlledSelectedRowKeys,
     defaultSelectedRowKeys = [],
     onSelectionChange,
@@ -269,8 +270,10 @@ export function Table<T extends object>({
 
     // Selection Logic
     const allRowKeysOnCurrentView = React.useMemo(() => {
-        return paginatedData.map((item, idx) => getRowKey(item, idx));
-    }, [paginatedData, getRowKey]);
+        const selectableData = selectAllAcrossPages ? sortedData : paginatedData;
+
+        return selectableData.map((item, idx) => getRowKey(item, idx));
+    }, [selectAllAcrossPages, sortedData, paginatedData, getRowKey]);
 
     const isAllSelected =
         allRowKeysOnCurrentView.length > 0 &&

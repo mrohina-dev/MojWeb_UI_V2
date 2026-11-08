@@ -65,6 +65,7 @@ export interface TableRootProps<T>
     selectable?: boolean;
     multiSelect?: boolean;
     selectedRowKeys?: (string | number)[];
+    selectAllAcrossPages?: boolean;
     defaultSelectedRowKeys?: (string | number)[];
     onSelectionChange?: (selectedKeys: (string | number)[], selectedRows: T[]) => void;
 
