@@ -14,6 +14,8 @@ import {
   cardVariants,
   cardHeaderVariants,
   cardIconContainerVariants,
+  cardTitleVariants,
+  cardDescriptionVariants,
 } from "./card.variants";
 
 /* =========================================================================
@@ -69,6 +71,7 @@ export function BaseCardHeader({
 export function BaseCardTitle({
   ref,
   className,
+  size = "default",
   dir = "rtl",
   children,
   ...props
@@ -77,10 +80,7 @@ export function BaseCardTitle({
     <h4
       ref={ref}
       dir={dir}
-      className={cn(
-        "text-sm font-semibold text-foreground truncate",
-        className
-      )}
+      className={cn(cardTitleVariants({ size }), className)}
       {...props}
     >
       {children}
@@ -91,6 +91,7 @@ export function BaseCardTitle({
 export function BaseCardDescription({
   ref,
   className,
+  size = "default",
   dir = "rtl",
   children,
   ...props
@@ -99,7 +100,7 @@ export function BaseCardDescription({
     <p
       ref={ref}
       dir={dir}
-      className={cn("text-xs text-muted-foreground truncate", className)}
+      className={cn(cardDescriptionVariants({ size }), className)}
       {...props}
     >
       {children}
@@ -152,13 +153,14 @@ export function CardIconContainer({
   ref,
   className,
   variant = "default",
+  size = "default",
   children,
   ...props
 }: CardIconContainerProps & { ref?: React.Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
-      className={cn(cardIconContainerVariants({ variant }), className)}
+      className={cn(cardIconContainerVariants({ variant, size }), className)}
       {...props}
     >
       {children}
@@ -180,7 +182,9 @@ export function Card({
   iconClassName,
   iconVariant,
   title,
+  titleClassName,
   description,
+  descriptionClassName,
   extra,
   headerBorder,
   headerClassName,
@@ -193,7 +197,6 @@ export function Card({
   const hasHeader = Boolean(icon || title || description || extra);
   const hasContentOrFooter = Boolean(children || footer);
 
-  // اگر headerBorder به صورت صریح تعریف نشده بود، فقط در صورت داشتن محتوا یا فوتر خط زیر هدر می‌آید
   const isHeaderBordered = headerBorder ?? hasContentOrFooter;
 
   return (
@@ -217,6 +220,7 @@ export function Card({
             {icon && (
               <CardIconContainer
                 variant={iconVariant ?? variant}
+                size={size}
                 className={iconClassName}
               >
                 {icon}
@@ -224,9 +228,21 @@ export function Card({
             )}
             {(title || description) && (
               <div className="space-y-0.5 min-w-0">
-                {title && <BaseCardTitle dir={dir}>{title}</BaseCardTitle>}
+                {title && (
+                  <BaseCardTitle
+                    size={size}
+                    dir={dir}
+                    className={titleClassName}
+                  >
+                    {title}
+                  </BaseCardTitle>
+                )}
                 {description && (
-                  <BaseCardDescription dir={dir}>
+                  <BaseCardDescription
+                    size={size}
+                    dir={dir}
+                    className={descriptionClassName}
+                  >
                     {description}
                   </BaseCardDescription>
                 )}

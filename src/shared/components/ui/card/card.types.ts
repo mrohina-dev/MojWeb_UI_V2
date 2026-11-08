@@ -4,6 +4,8 @@ import type {
   cardVariants,
   cardHeaderVariants,
   cardIconContainerVariants,
+  cardTitleVariants,
+  cardDescriptionVariants,
 } from "./card.variants";
 
 export type CardVariantProps = VariantProps<typeof cardVariants>;
@@ -26,12 +28,14 @@ export interface BaseCardHeaderProps
 }
 
 export interface BaseCardTitleProps
-  extends React.HTMLAttributes<HTMLHeadingElement> {
+  extends React.HTMLAttributes<HTMLHeadingElement>,
+    VariantProps<typeof cardTitleVariants> {
   dir?: "rtl" | "ltr";
 }
 
 export interface BaseCardDescriptionProps
-  extends React.HTMLAttributes<HTMLParagraphElement> {
+  extends React.HTMLAttributes<HTMLParagraphElement>,
+    VariantProps<typeof cardDescriptionVariants> {
   dir?: "rtl" | "ltr";
 }
 
@@ -54,12 +58,12 @@ export interface CardIconContainerProps
 export interface CardProps extends Omit<BaseCardProps, "title"> {
   icon?: React.ReactNode;
   iconClassName?: string;
-  /** واریانت مستقل آیکون کانتینر در صورتی که بخواهیم با واریانت اصلی کارت متفاوت باشد */
   iconVariant?: CardIconVariantProps;
   title?: React.ReactNode;
+  titleClassName?: string;
   description?: React.ReactNode;
+  descriptionClassName?: string;
   extra?: React.ReactNode;
-  /** نمایش خط جداکننده زیر هدر؛ به صورت خودکار در صورتی که محتوا یا فوتر نباشد false می‌شود */
   headerBorder?: boolean;
   headerClassName?: string;
   footer?: React.ReactNode;
