@@ -14,7 +14,7 @@ export const SvjSendFileFormPage: React.FC = () => {
       title="فرم انتقال فایل"
       size="sm"
       headerProps={{ variant: 'primary' }}
-      withCard={true}
+      withCard={false}
       titleSlot={<UploadCloud className="size-5" />}
     >
       {/* فرم */}

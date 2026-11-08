@@ -1,21 +1,21 @@
-import * as React from "react";
+import { useCallback, useState, type FC } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
-  AlertTriangle,
   CheckCircle2,
+  // Eye,
   FileCheck2,
   Hash,
   KeyRound,
   Layers,
   RefreshCw,
   Send,
+  ShieldCheck,
   Wallet,
 } from "lucide-react";
 
 import { Button } from "@/shared/components/ui/button";
-import Checkbox from "@/shared/components/ui/checkbox";
 import { PasswordInput } from "@/shared/components/ui/password-input";
 import { Select } from "@/shared/components/ui/select";
 import { FileUploader } from "@/shared/components/ui/file-uploader";
@@ -42,7 +42,7 @@ const defaultFormValues: SendFileFormSchemaType = {
   securityCode: "",
 };
 
-export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) => {
+export const SvjSendFileForm: FC<SvjSendFileFormProps> = ({ onSuccess }) => {
   const {
     payTypeOptions,
     babatOptions,
@@ -51,11 +51,11 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
     isLoadingBabat,
   } = useSendFileFormData();
 
-  const [isCheckingStructure, setIsCheckingStructure] = React.useState(false);
-  const [isStructureVerified, setIsStructureVerified] = React.useState(false);
-  const [structureResult, setStructureResult] =
-    React.useState<CheckStructureResult | null>(null);
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isCheckingStructure, setIsCheckingStructure] = useState<boolean>(false);
+  const [isStructureVerified, setIsStructureVerified] = useState<boolean>(false);
+  const [structureResult, setStructureResult] = useState<CheckStructureResult | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  // const [isDetailLoading, setIsDetailLoading] = useState<boolean>(false);
 
   const {
     control,
@@ -84,7 +84,7 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
   const matchedOption = fileFormatOptions.find((opt) => opt.value === currentFormat);
   const currentAccept = matchedOption?.accept ?? ".xlsx,.xls,.csv,.txt";
 
-  const resetVerificationState = React.useCallback(() => {
+  const resetVerificationState = useCallback(() => {
     setIsStructureVerified(false);
     setStructureResult(null);
     setValue("securityCode", "", { shouldValidate: false, shouldDirty: false });
@@ -118,12 +118,19 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
 
       setStructureResult(res);
       setIsStructureVerified(true);
+      toast.success("ساختار فایل با موفقیت بررسی و تأیید شد.");
     } catch {
       resetVerificationState();
     } finally {
       setIsCheckingStructure(false);
     }
   };
+
+  // const handleViewFileDetail = () => {
+  //   setIsDetailLoading(true);
+  //   console.log("detail click")
+  //   setIsDetailLoading(false);
+  // }
 
   const onSubmit = async (values: SendFileFormSchemaType) => {
     if (!isStructureVerified || !structureResult) {
@@ -138,11 +145,6 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
 
     const file = values.files?.[0];
     if (!(file instanceof File)) return;
-
-    console.log("=== SEND FILE SUBMIT PAYLOAD ===", {
-      formValues: values,
-      fileCheckResult: structureResult,
-    });
 
     setIsSubmitting(true);
     try {
@@ -162,12 +164,13 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
     }
   };
 
+  const hasSelectedFile = Boolean(selectedFiles && selectedFiles.length > 0);
+
   const areRequiredFieldsFilled = Boolean(
     currentPayType &&
     currentBabat &&
     currentFormat &&
-    selectedFiles &&
-    selectedFiles.length > 0 &&
+    hasSelectedFile &&
     currentSecurityCode?.trim()
   );
 
@@ -180,222 +183,237 @@ export const SvjSendFileForm: React.FC<SvjSendFileFormProps> = ({ onSuccess }) =
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-        <Controller
-          name="fileFormat"
-          control={control}
-          render={({ field }) => (
-            <Select
-              label="لطفا نوع فایل را مشخص نمائید"
-              placeholder="انتخاب فرمت فایل..."
-              options={fileFormatOptions}
-              value={field.value}
-              onValueChange={(val) => {
-                field.onChange(val);
-                resetVerificationState();
-                if (selectedFiles?.length) {
-                  setValue("files", [], { shouldValidate: true });
-                }
-              }}
-              error={errors.fileFormat?.message}
-              required
-            />
-          )}
-        />
-
-        <Controller
-          name="payTypes"
-          control={control}
-          render={({ field }) => (
-            <Select
-              label="لطفا نوع واریز را مشخص نمائید"
-              placeholder="انتخاب نوع واریز..."
-              options={payTypeOptions}
-              value={field.value}
-              onValueChange={(val) => {
-                field.onChange(val);
-                resetVerificationState();
-              }}
-              error={errors.payTypes?.message}
-              isLoading={isLoadingPayTypes}
-              searchable
-              searchPlaceholder="جست‌وجوی نوع واریز..."
-              required
-            />
-          )}
-        />
-
-        <Controller
-          name="babatType"
-          control={control}
-          render={({ field }) => (
-            <Select
-              label="لطفا بابت را مشخص نمائید"
-              placeholder="انتخاب بابت..."
-              options={babatOptions}
-              value={field.value}
-              onValueChange={(val) => {
-                field.onChange(val);
-                resetVerificationState();
-              }}
-              error={errors.babatType?.message}
-              isLoading={isLoadingBabat}
-              searchable
-              searchPlaceholder="جست‌وجوی بابت..."
-              required
-            />
-          )}
-        />
-
-        <Controller
-          name="files"
-          control={control}
-          render={({ field }) => (
-            <FileUploader
-              key={currentFormat}
-              id="file-uploader-input"
-              label="لطفا فایل خود را انتخاب نمائید"
-              value={field.value}
-              onValueChange={(files) => {
-                field.onChange(files);
-                resetVerificationState();
-              }}
-              maxFiles={1}
-              maxSize={10 * 1024 * 1024}
-              accept={currentAccept}
-              error={errors.files?.message}
-              required
-            />
-          )}
-        />
-      </div>
-
-      <Card variant="warning" size="sm">
-        <div className="space-y-2">
+      {/* فاز ۱: انتخاب پارامترها و آپلود فایل */}
+      <div className="space-y-5 rounded-2xl border border-border/80 bg-card p-5">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           <Controller
-            name="acceptTerms"
+            name="fileFormat"
             control={control}
             render={({ field }) => (
-              <Checkbox
-                id="accept-terms-checkbox"
-                checked={field.value}
-                onCheckedChange={(checked) => {
-                  field.onChange(checked);
+              <Select
+                label="لطفا نوع فایل را مشخص نمائید"
+                placeholder="انتخاب فرمت فایل..."
+                options={fileFormatOptions}
+                value={field.value}
+                onValueChange={(val) => {
+                  field.onChange(val);
                   resetVerificationState();
+                  if (selectedFiles?.length) {
+                    setValue("files", [], { shouldValidate: true });
+                  }
                 }}
-                label="بررسی کد ملی و شماره حساب"
+                error={errors.fileFormat?.message}
+                required
               />
             )}
           />
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="size-5 shrink-0 text-warning-500" />
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              در صورت انتخاب گزینه فوق تطابق کد ملی با شماره حساب صورت پذیرفته و نتیجه اعلام می شود
-            </p>
-          </div>
+
+          <Controller
+            name="payTypes"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label="لطفا نوع واریز را مشخص نمائید"
+                placeholder="انتخاب نوع واریز..."
+                options={payTypeOptions}
+                value={field.value}
+                onValueChange={(val) => {
+                  field.onChange(val);
+                  resetVerificationState();
+                }}
+                error={errors.payTypes?.message}
+                isLoading={isLoadingPayTypes}
+                searchable
+                searchPlaceholder="جست‌وجوی نوع واریز..."
+                required
+              />
+            )}
+          />
+
+          <Controller
+            name="babatType"
+            control={control}
+            render={({ field }) => (
+              <Select
+                label="لطفا بابت را مشخص نمائید"
+                placeholder="انتخاب بابت..."
+                options={babatOptions}
+                value={field.value}
+                onValueChange={(val) => {
+                  field.onChange(val);
+                  resetVerificationState();
+                }}
+                error={errors.babatType?.message}
+                isLoading={isLoadingBabat}
+                searchable
+                searchPlaceholder="جست‌وجوی بابت..."
+                required
+              />
+            )}
+          />
+          <Controller
+            name="files"
+            control={control}
+            render={({ field }) => (
+              <FileUploader
+                key={currentFormat}
+                id="file-uploader-input"
+                label="لطفا فایل خود را انتخاب نمائید"
+                value={field.value}
+                onValueChange={(files) => {
+                  field.onChange(files);
+                  resetVerificationState();
+                }}
+                maxFiles={1}
+                maxSize={10 * 1024 * 1024}
+                accept={currentAccept}
+                error={errors.files?.message}
+                required
+              />
+            )}
+          />
         </div>
-      </Card>
 
-      {isStructureVerified && structureResult && !isCheckingStructure && (
-        <Card
-          variant="default"
-          size="default"
-          icon={<CheckCircle2 className="size-4 text-emerald-600" />}
-          title="خلاصه اطلاعات ساختار فایل تایید شده"
-          className="animate-in fade-in-50 slide-in-from-top-2 duration-300"
-          headerBorder={false}
-        >
-          {/* ردیف ۳تایی کارت‌های آماری */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <Card
-              size="xs"
-              variant="muted"
-              iconVariant="primary"
-              icon={<Wallet className="size-4" />}
-              description={structureResult.Account}
-              title="شماره حساب"
-            />
+        {/* بخش آپلود فایل */}
 
-            <Card
-              size="xs"
-              variant="muted"
-              iconVariant="success"
-              icon={<Hash className="size-4" />}
-              title="مجموع پرداختی"
-              description={formatPrice(structureResult.SumPrice, { unit: "ریال" })}
-            />
-
-            <Card
-              size="xs"
-              variant="muted"
-              iconVariant="lightPrimary"
-              icon={<Layers className="size-4" />}
-              title="مجموع تعداد رکوردها"
-              description={structureResult.TotalCount + " عدد"}
-            />
-            <Controller
-              name="securityCode"
-              control={control}
-              render={({ field }) => (
-                <PasswordInput
-                  id="securityCode"
-                  label="رمز امنیتی تایید ارسال"
-                  required
-                  iconStart={<KeyRound className="size-4" />}
-                  placeholder="رمز امنیتی..."
-                  autoComplete="one-time-code"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
-                  value={field.value ?? ""}
-                  onChange={field.onChange}
-                  onBlur={field.onBlur}
-                  error={errors.securityCode?.message}
-                />
-              )}
-            />
+        {/* اکشن بررسی ساختار فایل (دقیقاً زیر آپلودر و متصل به فاز اول) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <div className="flex gap-3">
+            <Button
+              type="button"
+              variant={isStructureVerified ? "secondary" : "primary"}
+              onClick={handleCheckStructure}
+              loading={isCheckingStructure}
+              disabled={!hasSelectedFile || isCheckingStructure || isSubmitting}
+              iconStart={
+                isStructureVerified ? (
+                  <RefreshCw className="size-4 text-muted-foreground" />
+                ) : (
+                  <FileCheck2 className="size-4" />
+                )
+              }
+            >
+              {isStructureVerified ? "بررسی مجدد ساختار فایل" : "بررسی ساختار فایل"}
+            </Button>
+            {/* {isStructureVerified && !isCheckingStructure && (
+              <Button
+                type="button"
+                variant="primary"
+                outline
+                onClick={handleViewFileDetail}
+                loading={isDetailLoading}
+                disabled={isDetailLoading || isSubmitting || isCheckingStructure}
+                iconStart={<Eye className="size-4" />}
+              >
+                مشاهده جزئیات فایل
+              </Button>
+            )} */}
           </div>
-        </Card>
-      )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border/80 pt-5">
-        <div className="flex items-center gap-3">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={handleCheckStructure}
-            loading={isCheckingStructure}
-            disabled={isCheckingStructure || isSubmitting}
-            iconStart={
-              isStructureVerified ? (
-                <RefreshCw className="size-4 text-muted-foreground" />
-              ) : (
-                <FileCheck2 className="size-4" />
-              )
-            }
-          >
-            {isStructureVerified ? "بررسی مجدد ساختار فایل" : "بررسی ساختار فایل"}
-          </Button>
 
           {isStructureVerified && !isCheckingStructure && (
             <div className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-600 animate-in fade-in-50 duration-200">
               <CheckCircle2 className="size-3.5 shrink-0 text-emerald-600" />
-              <span>ساختار فایل تایید شد؛ مشخصات و رمز را بررسی کنید</span>
+              <span>ساختار فایل با موفقیت تأیید شد</span>
             </div>
           )}
         </div>
+      </div>
 
-        {isStructureVerified && !isCheckingStructure && (
-          <Button
-            type="submit"
-            variant="primary"
-            loading={isSubmitting}
-            disabled={isSubmitDisabled}
-            iconStart={<Send className="size-4" />}
-            className="animate-in fade-in zoom-in-95 duration-200"
+      {/* فاز ۲: نتایج ساختار فایل و گام امنیتی ارسال */}
+      {isStructureVerified && structureResult && !isCheckingStructure && (
+        <div className="space-y-4 animate-in fade-in-50 slide-in-from-top-2 duration-300">
+          {/* کارت خلاصه اطلاعات مالی و آماری */}
+          <Card
+            variant="default"
+            size="default"
+            icon={<CheckCircle2 className="size-4 text-emerald-600" />}
+            title="خلاصه اطلاعات فایل تأییدشده"
+            description="ساختار فایل معتبر است. مشخصات زیر را با دستور پرداخت خود مطابقت دهید:"
+            headerBorder={false}
           >
-            ثبت و ارسال فایل
-          </Button>
-        )}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <Card
+                size="sm"
+                variant="muted"
+                iconVariant="primary"
+                icon={<Wallet className="size-5" />}
+                title="شماره حساب"
+                descriptionClassName="text-sm pt-0.5"
+                description={structureResult.Account}
+              />
+
+              <Card
+                size="sm"
+                variant="muted"
+                iconVariant="success"
+                icon={<Hash className="size-5" />}
+                title="مجموع پرداختی"
+                descriptionClassName="text-sm pt-0.5"
+                description={formatPrice(structureResult.SumPrice, { unit: "ریال" })}
+              />
+
+              <Card
+                size="sm"
+                variant="muted"
+                iconVariant="lightPrimary"
+                icon={<Layers className="size-5" />}
+                title="مجموع تعداد رکوردها"
+                descriptionClassName="text-sm pt-0.5"
+                description={`${structureResult.TotalCount} ردیف`}
+              />
+            </div>
+          </Card>
+
+          {/* کادر اختصاصی رمز امنیتی */}
+          <Card
+            variant="primary"
+            size="default"
+            icon={<ShieldCheck className="size-4" />}
+            title={
+              <div>
+                تأییدیه امنیتی جهت ارسال نهایی <span className="text-destructive">*</span>
+              </div>
+            }
+            headerBorder={false}
+          >
+            <div className="max-w-md pt-1">
+              <Controller
+                name="securityCode"
+                control={control}
+                render={({ field }) => (
+                  <PasswordInput
+                    id="securityCode"
+                    required
+                    iconStart={<KeyRound className="size-4 text-muted-foreground" />}
+                    placeholder="رمز امنیتی را وارد نمایید..."
+                    autoComplete="one-time-code"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    error={errors.securityCode?.message}
+                    className="bg-card"
+                  />
+                )}
+              />
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* فوتر نهایی فرم: دکمه ارسال قطعی */}
+      <div className="flex items-center justify-end border-t border-border/80 pt-5">
+        <Button
+          type="submit"
+          variant="primary"
+          loading={isSubmitting}
+          disabled={isSubmitDisabled}
+          iconStart={<Send className="size-4" />}
+        >
+          ثبت و ارسال فایل
+        </Button>
       </div>
     </form>
   );
