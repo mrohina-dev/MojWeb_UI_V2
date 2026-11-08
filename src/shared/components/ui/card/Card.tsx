@@ -97,14 +97,14 @@ export function BaseCardDescription({
   ...props
 }: BaseCardDescriptionProps & { ref?: React.Ref<HTMLParagraphElement> }) {
   return (
-    <p
+    <div
       ref={ref}
       dir={dir}
       className={cn(cardDescriptionVariants({ size }), className)}
       {...props}
     >
       {children}
-    </p>
+    </div>
   );
 }
 

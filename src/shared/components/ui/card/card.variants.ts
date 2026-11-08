@@ -24,11 +24,11 @@ export const cardVariants = cva(
       },
       size: {
         xs: "p-2.5 space-y-2.5 text-xs",
-        sm: "p-4 space-y-3.5 text-xs sm:text-sm",
-        default: "p-5 space-y-4 text-sm",
-        lg: "p-6 space-y-5 text-base",
-        xl: "p-8 space-y-6 text-base",
-        full: "p-6 md:p-8 space-y-6 w-full min-h-full",
+        sm: "p-3 space-y-3.5 text-xs sm:text-sm",
+        default: "p-4 space-y-4 text-sm",
+        lg: "p-5 space-y-5 text-base",
+        xl: "p-6 space-y-6 text-base",
+        full: "p-6 md:p-7 space-y-6 w-full min-h-full",
       },
     },
     defaultVariants: {
