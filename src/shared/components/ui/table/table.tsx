@@ -353,7 +353,7 @@ export function Table<T extends object>({
     const isPrimaryVariant = variant === "primary";
 
     return (
-        <div className={cn("w-full flex flex-col gap-2", className)} {...props}>
+        <div className={cn("flex w-full min-w-0 flex-col gap-2", className)} {...props}>
             <TableContainer variant={variant}>
                 <TableScrollWrapper style={{ maxHeight }}>
                     <table className={cn(tableVariants({ variant, density, bordered, striped }))}>
