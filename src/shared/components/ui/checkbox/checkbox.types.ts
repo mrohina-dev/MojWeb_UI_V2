@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import type { CheckboxVariantProps } from "./checkbox.variants";
 
@@ -7,15 +7,15 @@ export type CheckboxVariant = NonNullable<CheckboxVariantProps["variant"]>;
 
 export interface CheckboxProps
   extends Omit<
-      React.ComponentPropsWithRef<typeof BaseCheckbox.Root>,
+      ComponentPropsWithRef<typeof BaseCheckbox.Root>,
       "size"
     >,
     CheckboxVariantProps {
   /** متن یا المان لیبل کنار چک‌باکس */
-  label?: React.ReactNode;
+  label?: ReactNode;
 
   /** متن توضیحات کمکی زیر لیبل */
-  description?: React.ReactNode;
+  description?: ReactNode;
 
   /** وضعیت خطا؛ بر رنگ variant اولویت دارد */
   hasError?: boolean;

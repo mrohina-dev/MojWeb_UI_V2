@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { forwardRef } from "react";
 import { cn } from "@/shared/lib/utils";
 import { useCarousel } from "./carousel.context";
 import { carouselDotVariants } from "./carousel.variants";
@@ -9,7 +9,7 @@ import type { CarouselDotsProps, CarouselCounterProps } from "./carousel.types";
 /**
  * نشانگرهای نقطه‌ای اسلایدها با امکان کلیک و انتخاب مستقیم اسلاید
  */
-export const CarouselDots = React.forwardRef<HTMLDivElement, CarouselDotsProps>(
+export const CarouselDots = forwardRef<HTMLDivElement, CarouselDotsProps>(
   ({ className, dotClassName, activeDotClassName, variant = "primary", ...props }, ref) => {
     const { totalSlides, selectedIndex, scrollToIndex, orientation, isRtl } = useCarousel();
     const isVertical = orientation === "vertical";
@@ -64,7 +64,7 @@ CarouselDots.displayName = "CarouselDots";
 /**
  * شمارنده عددی اسلایدها (مثلاً 1 / 4)
  */
-export const CarouselCounter = React.forwardRef<HTMLDivElement, CarouselCounterProps>(
+export const CarouselCounter = forwardRef<HTMLDivElement, CarouselCounterProps>(
   ({ className, formatText, ...props }, ref) => {
     const { totalSlides, selectedIndex } = useCarousel();
 

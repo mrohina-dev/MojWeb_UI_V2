@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useState, type ComponentProps, type FC } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { MultiSelect } from "./multiselect";
 import type { MultiSelectOptions } from "./multiselect.types";
@@ -87,10 +87,10 @@ const groupedOptions: MultiSelectOptions = [
   },
 ];
 
-type MultiSelectProps = React.ComponentProps<typeof MultiSelect>;
+type MultiSelectProps = ComponentProps<typeof MultiSelect>;
 
-const ControlledMultiSelect: React.FC<MultiSelectProps> = (props) => {
-  const [value, setValue] = React.useState<string[]>(
+const ControlledMultiSelect: FC<MultiSelectProps> = (props) => {
+  const [value, setValue] = useState<string[]>(
     props.defaultValue ?? props.value ?? []
   );
 

@@ -1,10 +1,10 @@
-import * as React from 'react';
+import { forwardRef, isValidElement } from 'react';
 import { cn } from '@/shared/lib/utils';
 import { PageHeader } from './pageHeader';
 import { PageCard } from './pageCard';
 import type { PageContainerProps } from './PageContainer.type';
 
-export const PageContainer = React.forwardRef<HTMLDivElement, PageContainerProps>(
+export const PageContainer = forwardRef<HTMLDivElement, PageContainerProps>(
   (
     {
       size = 'default',
@@ -39,7 +39,7 @@ export const PageContainer = React.forwardRef<HTMLDivElement, PageContainerProps
 
     // آماده‌سازی هدر استاندارد با ارث‌بری خودکار پراپ‌ها
     const renderedHeader = hasHeaderContent ? (
-      React.isValidElement(header) ? (
+      isValidElement(header) ? (
         header
       ) : (
         <PageHeader

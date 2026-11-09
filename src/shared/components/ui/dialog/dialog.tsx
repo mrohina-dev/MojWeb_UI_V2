@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { forwardRef, useCallback, useRef, useState, type MutableRefObject, type PointerEvent, type ReactElement } from 'react';
 import { Dialog as BaseUIDialog } from '@base-ui/react/dialog';
 import { Maximize2, Minimize2, X } from 'lucide-react';
 
@@ -45,7 +45,7 @@ export const DialogClose = ({ ...props }: DialogCloseProps) => (
 );
 DialogClose.displayName = 'DialogClose';
 
-export const DialogBackdrop = React.forwardRef<
+export const DialogBackdrop = forwardRef<
   HTMLDivElement,
   DialogBackdropProps
 >(({ className, ...props }, ref) => (
@@ -57,7 +57,7 @@ export const DialogBackdrop = React.forwardRef<
 ));
 DialogBackdrop.displayName = 'DialogBackdrop';
 
-export const DialogContent = React.forwardRef<
+export const DialogContent = forwardRef<
   HTMLDivElement,
   DialogContentProps
 >(
@@ -78,23 +78,23 @@ export const DialogContent = React.forwardRef<
     },
     forwardedRef
   ) => {
-    const internalRef = React.useRef<HTMLDivElement | null>(null);
+    const internalRef = useRef<HTMLDivElement | null>(null);
 
     // ادغام ref بیرونی و داخلی
-    const setRefs = React.useCallback(
+    const setRefs = useCallback(
       (node: HTMLDivElement | null) => {
         internalRef.current = node;
         if (typeof forwardedRef === 'function') {
           forwardedRef(node);
         } else if (forwardedRef) {
-          (forwardedRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
+          (forwardedRef as MutableRefObject<HTMLDivElement | null>).current = node;
         }
       },
       [forwardedRef]
     );
 
     const [uncontrolledMaximized, setUncontrolledMaximized] =
-      React.useState(defaultMaximized);
+      useState(defaultMaximized);
 
     const isMax =
       controlledMaximized !== undefined
@@ -102,10 +102,10 @@ export const DialogContent = React.forwardRef<
         : uncontrolledMaximized;
 
     // متغیرهای نگهدارنده مختصات بدون نیاز به Re-render اضافه
-    const [isDragging, setIsDragging] = React.useState(false);
-    const offsetRef = React.useRef({ x: 0, y: 0 });
-    const dragStartRef = React.useRef({ startX: 0, startY: 0, initOffsetX: 0, initOffsetY: 0 });
-    const rafIdRef = React.useRef<number | null>(null);
+    const [isDragging, setIsDragging] = useState(false);
+    const offsetRef = useRef({ x: 0, y: 0 });
+    const dragStartRef = useRef({ startX: 0, startY: 0, initOffsetX: 0, initOffsetY: 0 });
+    const rafIdRef = useRef<number | null>(null);
 
     const updateTransform = (x: number, y: number) => {
       if (internalRef.current) {
@@ -133,7 +133,7 @@ export const DialogContent = React.forwardRef<
       onMaximizedChange?.(nextState);
     };
 
-    const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
       if (!draggable || isMax || e.button !== 0) return;
 
       const target = e.target as HTMLElement;
@@ -158,7 +158,7 @@ export const DialogContent = React.forwardRef<
       };
     };
 
-    const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
       if (!isDragging) return;
 
       const dx = e.clientX - dragStartRef.current.startX;
@@ -175,7 +175,7 @@ export const DialogContent = React.forwardRef<
       });
     };
 
-    const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const handlePointerUp = (e: PointerEvent<HTMLDivElement>) => {
       if (!isDragging) return;
       setIsDragging(false);
       if (rafIdRef.current) cancelAnimationFrame(rafIdRef.current);
@@ -279,7 +279,7 @@ export const DialogFooter = ({
 );
 DialogFooter.displayName = 'DialogFooter';
 
-export const DialogTitle = React.forwardRef<
+export const DialogTitle = forwardRef<
   HTMLHeadingElement,
   DialogTitleProps
 >(({ className, ...props }, ref) => (
@@ -294,7 +294,7 @@ export const DialogTitle = React.forwardRef<
 ));
 DialogTitle.displayName = 'DialogTitle';
 
-export const DialogDescription = React.forwardRef<
+export const DialogDescription = forwardRef<
   HTMLParagraphElement,
   DialogDescriptionProps
 >(({ className, ...props }, ref) => (
@@ -329,7 +329,7 @@ export const Dialog = ({
   return (
     <BaseDialog {...dialogProps}>
       {trigger && (
-        <DialogTrigger render={trigger as React.ReactElement} />
+        <DialogTrigger render={trigger as ReactElement} />
       )}
       <DialogContent
         size={size}

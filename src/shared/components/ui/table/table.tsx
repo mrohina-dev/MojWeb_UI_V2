@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { ArrowUpDown, ArrowUp, ArrowDown, Inbox } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import Checkbox from "../checkbox/checkbox";
@@ -81,12 +81,12 @@ export function Table<T extends object>({
     ...props
 }: TableRootProps<T>) {
     // 0. Safe Data Normalization
-    const safeData = React.useMemo<readonly T[]>(() => {
+    const safeData = useMemo<readonly T[]>(() => {
         return Array.isArray(data) ? data : [];
     }, [data]);
 
     // 1. Internal Sort State
-    const [internalSortState, setInternalSortState] = React.useState<SortState | null>(
+    const [internalSortState, setInternalSortState] = useState<SortState | null>(
         defaultSortState
     );
     const isSortControlled = controlledSortState !== undefined;
@@ -94,12 +94,12 @@ export function Table<T extends object>({
 
     // 2. Internal Filter State
     const [internalFilterState, setInternalFilterState] =
-        React.useState<FilterState[]>(defaultFilterState);
+        useState<FilterState[]>(defaultFilterState);
     const isFilterControlled = controlledFilterState !== undefined;
     const currentFilters = isFilterControlled ? controlledFilterState : internalFilterState;
 
     // 3. Internal Selection State
-    const [internalSelectedKeys, setInternalSelectedKeys] = React.useState<
+    const [internalSelectedKeys, setInternalSelectedKeys] = useState<
         (string | number)[]
     >(defaultSelectedRowKeys);
     const isSelectionControlled = controlledSelectedRowKeys !== undefined;
@@ -111,11 +111,11 @@ export function Table<T extends object>({
     const isPageIndexControlled = controlledPageIndex !== undefined;
     const isPageSizeControlled = controlledPageSize !== undefined;
 
-    const [internalPageIndex, setInternalPageIndex] = React.useState<number>(
+    const [internalPageIndex, setInternalPageIndex] = useState<number>(
         defaultPageIndex
     );
 
-    const [internalPageSize, setInternalPageSize] = React.useState<number>(
+    const [internalPageSize, setInternalPageSize] = useState<number>(
         defaultPageSize
     );
 
@@ -148,7 +148,7 @@ export function Table<T extends object>({
     };
 
     // Helper to extract key
-    const getRowKey = React.useCallback(
+    const getRowKey = useCallback(
         (item: T, index: number): string | number => {
             if (typeof rowKey === "function") {
                 return rowKey(item);
@@ -203,7 +203,7 @@ export function Table<T extends object>({
     };
 
     // Client-side Filter Logic
-    const filteredData = React.useMemo(() => {
+    const filteredData = useMemo(() => {
         if (manualFiltering || currentFilters.length === 0) {
             return safeData;
         }
@@ -233,7 +233,7 @@ export function Table<T extends object>({
     }, [safeData, currentFilters, manualFiltering]);
 
     // Client-side Sort Logic
-    const sortedData = React.useMemo(() => {
+    const sortedData = useMemo(() => {
         if (manualSorting || !currentSort || !currentSort.direction) {
             return filteredData;
         }
@@ -258,7 +258,7 @@ export function Table<T extends object>({
     }, [filteredData, currentSort, manualSorting]);
 
     // Client-side Pagination Logic
-    const paginatedData = React.useMemo(() => {
+    const paginatedData = useMemo(() => {
         if (!pagination || manualPagination) {
             return sortedData;
         }
@@ -269,7 +269,7 @@ export function Table<T extends object>({
     const effectiveTotalRows = totalRows !== undefined ? totalRows : filteredData.length;
 
     // Selection Logic
-    const allRowKeysOnCurrentView = React.useMemo(() => {
+    const allRowKeysOnCurrentView = useMemo(() => {
         const selectableData = selectAllAcrossPages ? sortedData : paginatedData;
 
         return selectableData.map((item, idx) => getRowKey(item, idx));
@@ -334,10 +334,10 @@ export function Table<T extends object>({
         col: (typeof columns)[number],
         record: T,
         index: number
-    ): React.ReactNode => {
+    ): ReactNode => {
         const rawContent = col.cell
             ? col.cell(record, index)
-            : ((record as Record<string, unknown>)[col.key] as React.ReactNode);
+            : ((record as Record<string, unknown>)[col.key] as ReactNode);
 
         if (
             rawContent === null ||

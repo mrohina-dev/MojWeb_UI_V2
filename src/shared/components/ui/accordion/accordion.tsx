@@ -1,4 +1,4 @@
-import * as React from "react";
+import { forwardRef, useMemo } from "react";
 import { Accordion as BaseUIAccordion } from "@base-ui/react/accordion";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
@@ -27,7 +27,7 @@ import type {
    Base / Compound Components
    ========================================================================= */
 
-export const BaseAccordion = React.forwardRef<HTMLDivElement, BaseAccordionProps>(
+export const BaseAccordion = forwardRef<HTMLDivElement, BaseAccordionProps>(
   (
     {
       size = "default",
@@ -40,7 +40,7 @@ export const BaseAccordion = React.forwardRef<HTMLDivElement, BaseAccordionProps
     },
     ref
   ) => {
-    const contextValue = React.useMemo<AccordionContextValue>(
+    const contextValue = useMemo<AccordionContextValue>(
       () => ({
         size,
         variant,
@@ -65,7 +65,7 @@ export const BaseAccordion = React.forwardRef<HTMLDivElement, BaseAccordionProps
 );
 BaseAccordion.displayName = "BaseAccordion";
 
-export const BaseAccordionItem = React.forwardRef<
+export const BaseAccordionItem = forwardRef<
   HTMLDivElement,
   BaseAccordionItemProps
 >(({ className, children, ...props }, ref) => {
@@ -83,7 +83,7 @@ export const BaseAccordionItem = React.forwardRef<
 });
 BaseAccordionItem.displayName = "BaseAccordionItem";
 
-export const BaseAccordionTrigger = React.forwardRef<
+export const BaseAccordionTrigger = forwardRef<
   HTMLButtonElement,
   BaseAccordionTriggerProps
 >(({ showChevron = true, className, children, ...props }, ref) => {
@@ -112,7 +112,7 @@ export const BaseAccordionTrigger = React.forwardRef<
 });
 BaseAccordionTrigger.displayName = "BaseAccordionTrigger";
 
-export const BaseAccordionContent = React.forwardRef<
+export const BaseAccordionContent = forwardRef<
   HTMLDivElement,
   BaseAccordionContentProps
 >(({ inset: itemInset, className, children, ...props }, ref) => {
@@ -144,7 +144,7 @@ BaseAccordionContent.displayName = "BaseAccordionContent";
    Shorthand Component (نسخه آماده و سریع با آرایه items)
    ========================================================================= */
 
-export const Accordion = React.forwardRef<HTMLDivElement, AccordionProps>(
+export const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
   ({ items, ...props }, ref) => {
     return (
       <BaseAccordion ref={ref} {...props}>

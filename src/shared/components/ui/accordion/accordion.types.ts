@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { Accordion as BaseUIAccordion } from "@base-ui/react/accordion";
 
 // TODO: add from global type
@@ -19,7 +19,7 @@ export interface AccordionContextValue {
 }
 
 export interface BaseAccordionProps
-  extends React.ComponentPropsWithoutRef<typeof BaseUIAccordion.Root> {
+  extends ComponentPropsWithoutRef<typeof BaseUIAccordion.Root> {
   size?: ComponentSize;
   variant?: AccordionVariant;
   /**
@@ -34,12 +34,12 @@ export interface BaseAccordionProps
   inset?: boolean;
 }
 
-export type BaseAccordionItemProps = React.ComponentPropsWithoutRef<
+export type BaseAccordionItemProps = ComponentPropsWithoutRef<
   typeof BaseUIAccordion.Item
 >;
 
 export interface BaseAccordionTriggerProps
-  extends React.ComponentPropsWithoutRef<typeof BaseUIAccordion.Trigger> {
+  extends ComponentPropsWithoutRef<typeof BaseUIAccordion.Trigger> {
   /**
    * نمایش یا عدم نمایش آیکون پیش‌فرض وضعیت (Chevron)
    * @default true
@@ -48,7 +48,7 @@ export interface BaseAccordionTriggerProps
 }
 
 export interface BaseAccordionContentProps
-  extends React.ComponentPropsWithoutRef<typeof BaseUIAccordion.Panel> {
+  extends ComponentPropsWithoutRef<typeof BaseUIAccordion.Panel> {
   /**
    * امکان فعال/غیرفعال‌سازی حالت فرورفتگی اختصاصی برای این پنل
    */
@@ -66,15 +66,15 @@ export interface AccordionItemData {
   /**
    * عنوان یا المان نمایشی تیتر
    */
-  title: React.ReactNode;
+  title: ReactNode;
   /**
    * آیکون یا نشان اختیاری در کنار عنوان
    */
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   /**
    * محتوای داخل پنل آکاردئون
    */
-  content: React.ReactNode;
+  content: ReactNode;
   /**
    * غیرفعال‌سازی این آیتم خاص
    */

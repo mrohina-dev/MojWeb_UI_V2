@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import Input from "./input";
 import { Mail, User, Info, Check, Search, X } from "lucide-react";
@@ -321,8 +321,8 @@ export const DirectionComparison: Story = {
 /* -------------------------------------------------------------------------- */
 export const ControlledExample: Story = {
   render: () => {
-    const [value, setValue] = React.useState("");
-    const [touched, setTouched] = React.useState(false);
+    const [value, setValue] = useState("");
+    const [touched, setTouched] = useState(false);
 
     const isInvalid = touched && value.trim().length < 3;
 

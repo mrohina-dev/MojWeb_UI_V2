@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { Ref } from "react";
 import { cn } from "@/shared/lib/utils";
 import type {
   BaseCardProps,
@@ -30,7 +30,7 @@ export function BaseCard({
   dir = "rtl",
   children,
   ...props
-}: BaseCardProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -52,7 +52,7 @@ export function BaseCardHeader({
   dir = "rtl",
   children,
   ...props
-}: BaseCardHeaderProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardHeaderProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -75,7 +75,7 @@ export function BaseCardTitle({
   dir = "rtl",
   children,
   ...props
-}: BaseCardTitleProps & { ref?: React.Ref<HTMLHeadingElement> }) {
+}: BaseCardTitleProps & { ref?: Ref<HTMLHeadingElement> }) {
   return (
     <h4
       ref={ref}
@@ -95,7 +95,7 @@ export function BaseCardDescription({
   dir = "rtl",
   children,
   ...props
-}: BaseCardDescriptionProps & { ref?: React.Ref<HTMLParagraphElement> }) {
+}: BaseCardDescriptionProps & { ref?: Ref<HTMLParagraphElement> }) {
   return (
     <div
       ref={ref}
@@ -114,7 +114,7 @@ export function BaseCardContent({
   dir = "rtl",
   children,
   ...props
-}: BaseCardContentProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardContentProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -133,7 +133,7 @@ export function BaseCardFooter({
   dir = "rtl",
   children,
   ...props
-}: BaseCardFooterProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardFooterProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -156,7 +156,7 @@ export function CardIconContainer({
   size = "default",
   children,
   ...props
-}: CardIconContainerProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: CardIconContainerProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -193,7 +193,7 @@ export function Card({
   contentClassName,
   children,
   ...props
-}: CardProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: CardProps & { ref?: Ref<HTMLDivElement> }) {
   const hasHeader = Boolean(icon || title || description || extra);
   const hasContentOrFooter = Boolean(children || footer);
 

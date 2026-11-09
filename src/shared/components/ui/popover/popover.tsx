@@ -1,4 +1,4 @@
-import * as React from "react";
+import { forwardRef, useState } from "react";
 import { Popover as BasePopover } from "@base-ui/react";
 import { X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
@@ -20,7 +20,7 @@ export function PopoverRoot({ children, ...props }: PopoverRootProps) {
   return <BasePopover.Root {...props}>{children}</BasePopover.Root>;
 }
 
-export const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTriggerProps>(
+export const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(
   ({ className, children, ...props }, ref) => {
     return (
       <BasePopover.Trigger
@@ -38,7 +38,7 @@ export const PopoverTrigger = React.forwardRef<HTMLButtonElement, PopoverTrigger
 );
 PopoverTrigger.displayName = "PopoverTrigger";
 
-export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentProps>(
+export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
   (
     {
       className,
@@ -68,7 +68,7 @@ export const PopoverContent = React.forwardRef<HTMLDivElement, PopoverContentPro
 );
 PopoverContent.displayName = "PopoverContent";
 
-export const PopoverTitle = React.forwardRef<HTMLHeadingElement, PopoverTitleProps>(
+export const PopoverTitle = forwardRef<HTMLHeadingElement, PopoverTitleProps>(
   ({ className, ...props }, ref) => (
     <BasePopover.Title
       ref={ref}
@@ -79,7 +79,7 @@ export const PopoverTitle = React.forwardRef<HTMLHeadingElement, PopoverTitlePro
 );
 PopoverTitle.displayName = "PopoverTitle";
 
-export const PopoverDescription = React.forwardRef<HTMLParagraphElement, PopoverDescriptionProps>(
+export const PopoverDescription = forwardRef<HTMLParagraphElement, PopoverDescriptionProps>(
   ({ className, ...props }, ref) => (
     <BasePopover.Description
       ref={ref}
@@ -90,7 +90,7 @@ export const PopoverDescription = React.forwardRef<HTMLParagraphElement, Popover
 );
 PopoverDescription.displayName = "PopoverDescription";
 
-export const PopoverClose = React.forwardRef<HTMLButtonElement, PopoverCloseProps>(
+export const PopoverClose = forwardRef<HTMLButtonElement, PopoverCloseProps>(
   ({ className, ...props }, ref) => (
     <BasePopover.Close
       ref={ref}
@@ -123,7 +123,7 @@ export function Popover({
   defaultOpen,
   ...rootProps
 }: PopoverProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false);
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(defaultOpen ?? false);
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : uncontrolledOpen;
 

@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useCallback, useMemo, useRef, useSyncExternalStore, type FC } from "react";
 import { Dialog } from "@/shared/components/ui/dialog";
 import { formatFileSize, isPreviewableFile } from "./file-uploader.utils";
 import { FileText, Image as ImageIcon, Files } from "lucide-react";
@@ -6,9 +6,9 @@ import Carousel from "@/shared/components/ui/carousel";
 import type { FileUploaderPreviewDialogProps } from "./file-uploader.types";
 
 function useFilesObjectUrls(files: File[], enabled: boolean): Map<File, string> {
-  const urlsMapRef = React.useRef<Map<File, string>>(new Map());
+  const urlsMapRef = useRef<Map<File, string>>(new Map());
 
-  const subscribe = React.useCallback(
+  const subscribe = useCallback(
     (onStoreChange: () => void) => {
       if (enabled && files.length > 0) {
         const nextMap = new Map<File, string>();
@@ -31,9 +31,9 @@ function useFilesObjectUrls(files: File[], enabled: boolean): Map<File, string> 
     [files, enabled]
   );
 
-  const getSnapshot = React.useCallback(() => urlsMapRef.current, []);
+  const getSnapshot = useCallback(() => urlsMapRef.current, []);
 
-  return React.useSyncExternalStore(subscribe, getSnapshot, () => new Map());
+  return useSyncExternalStore(subscribe, getSnapshot, () => new Map());
 }
 
 interface PreviewItemProps {
@@ -41,7 +41,7 @@ interface PreviewItemProps {
   url?: string;
 }
 
-const SingleFilePreviewView: React.FC<PreviewItemProps> = ({ file, url }) => {
+const SingleFilePreviewView: FC<PreviewItemProps> = ({ file, url }) => {
   const isPdf =
     file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   const isImage = file.type.startsWith("image/");
@@ -87,7 +87,7 @@ const SingleFilePreviewView: React.FC<PreviewItemProps> = ({ file, url }) => {
   );
 };
 
-export const FileUploaderPreviewDialog: React.FC<FileUploaderPreviewDialogProps> = ({
+export const FileUploaderPreviewDialog: FC<FileUploaderPreviewDialogProps> = ({
   files: rawFiles,
   file: singleFile,
   initialIndex = 0,
@@ -97,7 +97,7 @@ export const FileUploaderPreviewDialog: React.FC<FileUploaderPreviewDialogProps>
 }) => {
   const isSingleFileMode = Boolean(singleFile);
 
-  const previewableFiles = React.useMemo(() => {
+  const previewableFiles = useMemo(() => {
     if (isSingleFileMode && singleFile) {
       return isPreviewableFile(singleFile) ? [singleFile] : [];
     }
@@ -114,7 +114,7 @@ export const FileUploaderPreviewDialog: React.FC<FileUploaderPreviewDialogProps>
     ? singleFile
     : previewableFiles[safeInitialIndex] || previewableFiles[0];
 
-  const filesForUrls = React.useMemo(() => {
+  const filesForUrls = useMemo(() => {
     if (isSingleFileMode && singleFile) return [singleFile];
     return previewableFiles;
   }, [previewableFiles, singleFile, isSingleFileMode]);

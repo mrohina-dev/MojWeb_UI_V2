@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import * as React from 'react';
+import { useState } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import {
   BaseDialog,
@@ -294,7 +294,7 @@ export const CompoundUsage: Story = {
 
 export const Controlled: Story = {
   render: () => {
-    const [open, setOpen] = React.useState(false);
+    const [open, setOpen] = useState(false);
 
     return (
       <div className="flex flex-col items-center gap-3">

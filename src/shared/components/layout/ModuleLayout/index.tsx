@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Home, LayoutGrid } from 'lucide-react';
 import AppShell from '../AppShell';
@@ -25,9 +25,9 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
   const location = useLocation();
   const { breadcrumbs } = useRouteMetadata(moduleKey);
 
-  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const handleLogout = React.useCallback(async () => {
+  const handleLogout = useCallback(async () => {
     try {
       setIsLoggingOut(true);
       await userService.logout();
@@ -39,20 +39,20 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
     }
   }, [navigate]);
 
-  const dynamicBadges: DynamicBadgesMap = React.useMemo(() => ({}), []);
+  const dynamicBadges: DynamicBadgesMap = useMemo(() => ({}), []);
 
-  const moduleConfig = React.useMemo(() => {
+  const moduleConfig = useMemo(() => {
     return getModuleNavigationConfig(moduleKey, dynamicBadges);
   }, [moduleKey, dynamicBadges]);
 
-  const handleSidebarNavigate = React.useCallback(
+  const handleSidebarNavigate = useCallback(
     (item: SidebarNavItem) => {
       if (item.path) navigate(item.path);
     },
     [navigate]
   );
 
-  const gridAppItems: SidebarGridAppItem[] = React.useMemo(() => {
+  const gridAppItems: SidebarGridAppItem[] = useMemo(() => {
     return HOME_MODULES.map((mod) => ({
       id: mod.id,
       title: mod.shortTitle ?? mod.title,

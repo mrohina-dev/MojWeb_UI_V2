@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { forwardRef, type ReactElement } from 'react';
 import { Dialog as BaseUIDialog } from '@base-ui/react/dialog';
 import { X } from 'lucide-react';
 
@@ -49,7 +49,7 @@ export const SheetClose = ({ ...props }: SheetCloseProps) => (
 );
 SheetClose.displayName = 'SheetClose';
 
-export const SheetBackdrop = React.forwardRef<
+export const SheetBackdrop = forwardRef<
   HTMLDivElement,
   SheetBackdropProps
 >(({ className, ...props }, ref) => (
@@ -61,7 +61,7 @@ export const SheetBackdrop = React.forwardRef<
 ));
 SheetBackdrop.displayName = 'SheetBackdrop';
 
-export const SheetContent = React.forwardRef<
+export const SheetContent = forwardRef<
   HTMLDivElement,
   SheetContentProps
 >(
@@ -133,7 +133,7 @@ export const SheetFooter = ({
 );
 SheetFooter.displayName = 'SheetFooter';
 
-export const SheetTitle = React.forwardRef<
+export const SheetTitle = forwardRef<
   HTMLHeadingElement,
   SheetTitleProps
 >(({ className, variant = 'default', ...props }, ref) => (
@@ -145,7 +145,7 @@ export const SheetTitle = React.forwardRef<
 ));
 SheetTitle.displayName = 'SheetTitle';
 
-export const SheetDescription = React.forwardRef<
+export const SheetDescription = forwardRef<
   HTMLParagraphElement,
   SheetDescriptionProps
 >(({ className, variant = 'default', ...props }, ref) => (
@@ -177,7 +177,7 @@ export const Sheet = ({
   return (
     <BaseSheet {...sheetProps}>
       {trigger && (
-        <SheetTrigger render={trigger as React.ReactElement} />
+        <SheetTrigger render={trigger as ReactElement} />
       )}
       <SheetContent
         side={side}

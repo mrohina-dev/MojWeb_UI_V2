@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { SidebarContext } from './SidebarContext';
 import type {
   SidebarContextValue,
@@ -14,7 +14,7 @@ export function SidebarProvider({
   storageKey = 'sidebar_collapsed_state',
   children,
 }: SidebarProviderProps) {
-  const [internalCollapsed, setInternalCollapsed] = React.useState<boolean>(() => {
+  const [internalCollapsed, setInternalCollapsed] = useState<boolean>(() => {
     if (typeof window === 'undefined') return defaultCollapsed;
     const saved = localStorage.getItem(storageKey);
     return saved !== null ? saved === 'true' : defaultCollapsed;
@@ -23,11 +23,11 @@ export function SidebarProvider({
   const isControlled = controlledIsCollapsed !== undefined;
   const isCollapsed = isControlled ? controlledIsCollapsed : internalCollapsed;
 
-  const [isMobileOpen, setIsMobileOpen] = React.useState<boolean>(false);
-  const [isMobile, setIsMobile] = React.useState<boolean>(false);
+  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState<boolean>(false);
 
   // بررسی وضعیت موبایل (زیر 768px)
-  React.useEffect(() => {
+  useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
     };
@@ -36,7 +36,7 @@ export function SidebarProvider({
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
-  const setIsCollapsed = React.useCallback(
+  const setIsCollapsed = useCallback(
     (value: boolean | ((prev: boolean) => boolean)) => {
       const nextValue = typeof value === 'function' ? value(isCollapsed) : value;
       if (!isControlled) {
@@ -48,7 +48,7 @@ export function SidebarProvider({
     [isControlled, isCollapsed, onCollapsedChange, storageKey]
   );
 
-  const toggleSidebar = React.useCallback(() => {
+  const toggleSidebar = useCallback(() => {
     if (isMobile) {
       setIsMobileOpen((prev) => !prev);
     } else {
@@ -57,7 +57,7 @@ export function SidebarProvider({
   }, [isMobile, setIsCollapsed]);
 
   // کلید میانبر کیبورد Ctrl+B
-  React.useEffect(() => {
+  useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'b') {
         const target = event.target as HTMLElement | null;
@@ -80,7 +80,7 @@ export function SidebarProvider({
 
   const state: SidebarState = isCollapsed ? 'collapsed' : 'expanded';
 
-  const value = React.useMemo<SidebarContextValue>(
+  const value = useMemo<SidebarContextValue>(
     () => ({
       state,
       isCollapsed,

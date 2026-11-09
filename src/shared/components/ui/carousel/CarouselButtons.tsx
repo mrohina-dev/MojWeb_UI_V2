@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { forwardRef } from "react";
 import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
@@ -10,7 +10,7 @@ import type { CarouselButtonProps } from "./carousel.types";
 /**
  * دکمه اسکرول به اسلاید قبلی با پشتیبانی خودکار از جهت عمودی/افقی و RTL
  */
-export const CarouselPrevious = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
+export const CarouselPrevious = forwardRef<HTMLButtonElement, CarouselButtonProps>(
   (
     {
       className,
@@ -50,7 +50,7 @@ CarouselPrevious.displayName = "CarouselPrevious";
 /**
  * دکمه اسکرول به اسلاید بعدی با پشتیبانی خودکار از جهت عمودی/افقی و RTL
  */
-export const CarouselNext = React.forwardRef<HTMLButtonElement, CarouselButtonProps>(
+export const CarouselNext = forwardRef<HTMLButtonElement, CarouselButtonProps>(
   (
     {
       className,

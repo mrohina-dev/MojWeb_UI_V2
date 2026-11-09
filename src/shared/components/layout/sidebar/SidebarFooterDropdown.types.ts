@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import type {
   DropdownMenuItemConfig,
   DropdownMenuGroupConfig,
@@ -10,7 +10,7 @@ import type { SidebarFooterDropdownVariantsProps } from './SidebarFooterDropdown
 export interface SidebarGridAppItem {
   id: string;
   title: string;
-  icon: React.ReactNode;
+  icon: ReactNode;
   iconClassName?: string;
   badge?: string;
   onClick?: () => void;
@@ -18,7 +18,7 @@ export interface SidebarGridAppItem {
 }
 
 export interface SidebarFooterDropdownProps
-  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'>,
+  extends Omit<HTMLAttributes<HTMLDivElement>, 'children'>,
     SidebarFooterDropdownVariantsProps {
   /**
    * نوع چیدمان محتوای منو
@@ -27,16 +27,16 @@ export interface SidebarFooterDropdownProps
   layout?: 'list' | 'grid';
 
   /** آیکون یا آواتار دکمه‌ی تریگر */
-  icon?: React.ReactNode;
+  icon?: ReactNode;
 
   /** عنوان اصلی تریگر */
-  label?: React.ReactNode;
+  label?: ReactNode;
 
   /** توضیح تکمیلی تریگر */
-  sublabel?: React.ReactNode;
+  sublabel?: ReactNode;
 
   /** آیکون انتهای تریگر؛ پیش‌فرض ChevronsUpDown */
-  endIcon?: React.ReactNode;
+  endIcon?: ReactNode;
 
   /** آیتم‌های حالت لیستی */
   items?: (DropdownMenuItemConfig | DropdownMenuGroupConfig)[];
@@ -50,12 +50,12 @@ export interface SidebarFooterDropdownProps
   /** اکشن پایین پنل گرید */
   gridFooterAction?: {
     label: string;
-    icon?: React.ReactNode;
+    icon?: ReactNode;
     onClick: () => void;
   };
 
   /** محتوای سفارشی در صورت استفاده از layout="list" */
-  children?: React.ReactNode;
+  children?: ReactNode;
 
   /** سایز منوی لیستی */
   menuSize?: ComponentSize;

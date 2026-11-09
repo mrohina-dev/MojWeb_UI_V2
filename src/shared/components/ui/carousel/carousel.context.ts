@@ -1,10 +1,10 @@
-import * as React from "react";
+import { createContext, useContext } from "react";
 import type { CarouselContextValue } from "./carousel.types";
 
-export const CarouselContext = React.createContext<CarouselContextValue | null>(null);
+export const CarouselContext = createContext<CarouselContextValue | null>(null);
 
 export function useCarousel(): CarouselContextValue {
-  const context = React.useContext(CarouselContext);
+  const context = useContext(CarouselContext);
   if (!context) {
     throw new Error("useCarousel must be used within a <Carousel /> component");
   }

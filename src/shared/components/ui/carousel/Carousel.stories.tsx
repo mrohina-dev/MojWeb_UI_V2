@@ -1,5 +1,5 @@
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import * as React from "react";
 import Carousel, {
   CarouselContent,
   CarouselItem,
@@ -228,7 +228,7 @@ export const Playground: Story = {
  */
 export const ScaleSlider: Story = {
   render: (args) => {
-    const [direction, setDirection] = React.useState<"rtl" | "ltr">("rtl");
+    const [direction, setDirection] = useState<"rtl" | "ltr">("rtl");
 
     return (
       <div className="mx-auto flex w-170 max-w-full flex-col gap-4 overflow-x-hidden font-sans">
@@ -315,8 +315,8 @@ export const Default: Story = {
  */
 export const InteractiveThumbnailGallery: Story = {
   render: (args) => {
-    const [direction, setDirection] = React.useState<"rtl" | "ltr">("rtl");
-    const [position, setPosition] = React.useState<"top" | "bottom">("bottom");
+    const [direction, setDirection] = useState<"rtl" | "ltr">("rtl");
+    const [position, setPosition] = useState<"top" | "bottom">("bottom");
 
     return (
       <div className="mx-auto flex w-130 max-w-full flex-col gap-4 font-sans">
@@ -665,7 +665,7 @@ export const ButtonVariants: Story = {
   render: () => {
     const buttonVariantsList: Array<{
       name: string;
-      value: NonNullable<React.ComponentProps<typeof Carousel>["buttonsVariant"]>;
+      value: NonNullable<ComponentProps<typeof Carousel>["buttonsVariant"]>;
       description: string;
     }> = [
       { name: "Default", value: "default", description: "پیش‌فرض اصلی سیستم" },
@@ -713,7 +713,7 @@ export const DotsVariantsGallery: Story = {
   render: () => {
     const variants: Array<{
       name: string;
-      value: NonNullable<React.ComponentProps<typeof Carousel>["dotsVariant"]>;
+      value: NonNullable<ComponentProps<typeof Carousel>["dotsVariant"]>;
       description: string;
     }> = [
       { name: "Primary", value: "primary", description: "رنگ اصلی تم برند" },

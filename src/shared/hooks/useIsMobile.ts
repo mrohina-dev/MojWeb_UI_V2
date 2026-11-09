@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useSyncExternalStore } from 'react';
 
 const MOBILE_BREAKPOINT = 768;
 
@@ -26,5 +26,5 @@ function getServerSnapshot(): boolean {
  * هوک بهینه برای تشخیص سایز موبایل بر اساس React 19 و useSyncExternalStore
  */
 export function useIsMobile(): boolean {
-  return React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

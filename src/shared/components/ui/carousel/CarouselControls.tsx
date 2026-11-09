@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { useCallback, useMemo } from "react";
 import { cn } from "@/shared/lib/utils";
 import { CarouselPrevious, CarouselNext } from "./CarouselButtons";
 import { CarouselDots, CarouselCounter } from "./CarouselIndicators";
@@ -19,7 +19,7 @@ export function useCarouselControls({ props, isVertical, isRtl = false }: UseCar
     counterPosition = "top-end",
   } = props;
 
-  const buttonProps = React.useMemo(
+  const buttonProps = useMemo(
     () => ({ variant: buttonsVariant, size: buttonsSize }),
     [buttonsVariant, buttonsSize]
   );
@@ -35,7 +35,7 @@ export function useCarouselControls({ props, isVertical, isRtl = false }: UseCar
   );
 
   // در LTR دکمه Previous سمت چپ و Next سمت راست است. در RTL دکمه Previous راست و Next چپ است.
-  const prevPositionClass = React.useMemo(() => {
+  const prevPositionClass = useMemo(() => {
     if (isVertical) {
       return buttonsPosition === "inside"
         ? "inset-x-0 top-3 justify-center"
@@ -51,7 +51,7 @@ export function useCarouselControls({ props, isVertical, isRtl = false }: UseCar
       : "left-1 inset-y-0 items-center";
   }, [buttonsPosition, isRtl, isVertical]);
 
-  const nextPositionClass = React.useMemo(() => {
+  const nextPositionClass = useMemo(() => {
     if (isVertical) {
       return buttonsPosition === "inside"
         ? "inset-x-0 bottom-3 justify-center"
@@ -67,7 +67,7 @@ export function useCarouselControls({ props, isVertical, isRtl = false }: UseCar
       : "right-1 inset-y-0 items-center";
   }, [buttonsPosition, isRtl, isVertical]);
 
-  const renderTopSection = React.useCallback(() => {
+  const renderTopSection = useCallback(() => {
     if (isBothTop) {
       return (
         <div className="mb-3 flex items-center justify-center gap-3" dir={isRtl ? "rtl" : "ltr"}>
@@ -100,7 +100,7 @@ export function useCarouselControls({ props, isVertical, isRtl = false }: UseCar
     );
   }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothTop, isRtl, showButtons, showDots]);
 
-  const renderBottomSection = React.useCallback(() => {
+  const renderBottomSection = useCallback(() => {
     if (isBothBottom) {
       return (
         <div className="mt-3 flex items-center justify-center gap-3" dir={isRtl ? "rtl" : "ltr"}>
@@ -127,7 +127,7 @@ export function useCarouselControls({ props, isVertical, isRtl = false }: UseCar
     );
   }, [buttonProps, buttonsPosition, dotsPosition, dotsVariant, isBothBottom, isRtl, isVertical, showButtons, showDots]);
 
-  const renderFloatingElements = React.useCallback(() => {
+  const renderFloatingElements = useCallback(() => {
     return (
       <>
         {/* دکمه‌های ناوبری شناور */}

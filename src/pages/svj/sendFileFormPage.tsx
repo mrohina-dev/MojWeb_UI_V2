@@ -1,9 +1,9 @@
-import * as React from "react";
+import type { FC } from "react";
 import { UploadCloud } from "lucide-react";
 import { SvjSendFileForm } from "@/features/svj/send-file-form/components/SvjSendFileForm";
 import PageContainer from "@/shared/components/layout/page-container";
 
-export const SvjSendFileFormPage: React.FC = () => {
+export const SvjSendFileFormPage: FC = () => {
   const handleSuccess = () => {
     // ریدایرکت یا تغییر وضعیت پس از ارسال موفق
     console.log("File sent successfully");

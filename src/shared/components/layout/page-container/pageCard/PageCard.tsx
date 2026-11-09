@@ -1,9 +1,9 @@
-import * as React from 'react';
+import { forwardRef } from 'react';
 import { cn } from '@/shared/lib/utils';
 import type { PageCardProps } from './PageCard.type';
 import { pageCardVariants } from './PageCard.variants';
 
-export const PageCard = React.forwardRef<HTMLDivElement, PageCardProps>(
+export const PageCard = forwardRef<HTMLDivElement, PageCardProps>(
   (
     {
       as: Component = 'div',

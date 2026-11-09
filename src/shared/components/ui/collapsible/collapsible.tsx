@@ -1,4 +1,4 @@
-import * as React from "react";
+import { forwardRef, useMemo } from "react";
 import { Collapsible as BaseUICollapsible } from "@base-ui/react/collapsible";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
@@ -24,7 +24,7 @@ import type {
    Base / Compound Components
    ========================================================================= */
 
-export const BaseCollapsible = React.forwardRef<
+export const BaseCollapsible = forwardRef<
   HTMLDivElement,
   BaseCollapsibleProps
 >(
@@ -39,7 +39,7 @@ export const BaseCollapsible = React.forwardRef<
     },
     ref
   ) => {
-    const contextValue = React.useMemo<CollapsibleContextValue>(
+    const contextValue = useMemo<CollapsibleContextValue>(
       () => ({
         size,
         variant,
@@ -63,7 +63,7 @@ export const BaseCollapsible = React.forwardRef<
 );
 BaseCollapsible.displayName = "BaseCollapsible";
 
-export const BaseCollapsibleTrigger = React.forwardRef<
+export const BaseCollapsibleTrigger = forwardRef<
   HTMLButtonElement,
   BaseCollapsibleTriggerProps
 >(({ showChevron = true, className, children, ...props }, ref) => {
@@ -90,7 +90,7 @@ export const BaseCollapsibleTrigger = React.forwardRef<
 });
 BaseCollapsibleTrigger.displayName = "BaseCollapsibleTrigger";
 
-export const BaseCollapsibleContent = React.forwardRef<
+export const BaseCollapsibleContent = forwardRef<
   HTMLDivElement,
   BaseCollapsibleContentProps
 >(({ className, children, ...props }, ref) => {
@@ -115,7 +115,7 @@ BaseCollapsibleContent.displayName = "BaseCollapsibleContent";
    Shorthand Component (نسخه یکپارچه و آماده استفاده)
    ========================================================================= */
 
-export const Collapsible = React.forwardRef<HTMLDivElement, CollapsibleProps>(
+export const Collapsible = forwardRef<HTMLDivElement, CollapsibleProps>(
   (
     {
       title,

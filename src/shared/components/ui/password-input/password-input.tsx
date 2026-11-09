@@ -1,9 +1,9 @@
-import * as React from "react";
+import { forwardRef, useCallback, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "../input/input";
 import { type PasswordInputProps } from "./password-input.type";
 
-export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
+export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
   (
     {
       showToggleIcon = true,
@@ -15,9 +15,9 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputPro
     },
     ref
   ) => {
-    const [isVisible, setIsVisible] = React.useState(false);
+    const [isVisible, setIsVisible] = useState(false);
 
-    const toggleVisibility = React.useCallback(() => {
+    const toggleVisibility = useCallback(() => {
       setIsVisible((prev) => !prev);
     }, []);
 

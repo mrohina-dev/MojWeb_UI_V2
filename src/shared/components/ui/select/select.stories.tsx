@@ -1,6 +1,6 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Building2, Shield, User } from "lucide-react";
-import * as React from "react";
 
 import {
     Select,
@@ -257,7 +257,7 @@ export const LongListWithScroll: Story = {
 // ---------------- ۵. کنترل‌شده با State (Controlled) ----------------
 export const Controlled: Story = {
     render: function ControlledExample() {
-        const [value, setValue] = React.useState<string | null>("in_progress");
+        const [value, setValue] = useState<string | null>("in_progress");
 
         return (
             <div className="flex min-h-72 items-start justify-center p-6">

@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useState, type FC, type FormEvent, type ReactNode } from "react";
 import { Filter, X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "../button/button";
@@ -9,7 +9,7 @@ import type { FilterOperator, FilterState } from "./table.types";
 
 interface TableColumnFilterProps {
     columnKey: string;
-    columnTitle?: React.ReactNode;
+    columnTitle?: ReactNode;
     placeholder?: string;
     currentFilter?: FilterState;
     isHeaderPrimary?: boolean;
@@ -47,10 +47,10 @@ function FilterFormContent({
     onReset,
     onClose,
 }: FilterFormContentProps) {
-    const [operator, setOperator] = React.useState<FilterOperator>(initialOperator);
-    const [value, setValue] = React.useState<string>(initialValue);
+    const [operator, setOperator] = useState<FilterOperator>(initialOperator);
+    const [value, setValue] = useState<string>(initialValue);
 
-    const handleSubmit = (e?: React.FormEvent) => {
+    const handleSubmit = (e?: FormEvent) => {
         e?.preventDefault();
         onApply(operator, value);
         onClose();
@@ -119,7 +119,7 @@ function FilterFormContent({
     );
 }
 
-export const TableColumnFilter: React.FC<TableColumnFilterProps> = ({
+export const TableColumnFilter: FC<TableColumnFilterProps> = ({
     columnKey,
     placeholder = "جست‌وجو...",
     currentFilter,

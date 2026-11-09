@@ -1,11 +1,11 @@
 "use client";
 
-import * as React from "react";
+import type { FC } from "react";
 import { cn } from "@/shared/lib/utils";
 import { CarouselImage } from "./CarouselImage";
 import type { CarouselDefaultSlideProps } from "./carousel.types";
 
-export const CarouselDefaultSlide: React.FC<CarouselDefaultSlideProps> = ({
+export const CarouselDefaultSlide: FC<CarouselDefaultSlideProps> = ({
     item,
     index,
     isVertical,

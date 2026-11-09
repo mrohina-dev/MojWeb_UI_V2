@@ -1,9 +1,9 @@
-import * as React from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { type VariantProps } from "class-variance-authority";
 import { inputVariants } from "./input.variants";
 
 export interface InputProps
-  extends Omit<React.ComponentProps<"input">, "size">,
+  extends Omit<ComponentProps<"input">, "size">,
     VariantProps<typeof inputVariants> {
   /**
    * جهت چیدمان (پیش‌فرض rtl با پشتیبانی کامل از ltr)
@@ -25,11 +25,11 @@ export interface InputProps
   /**
    * آیکون در سمت شروع (در RTL سمت راست، در LTR سمت چپ)
    */
-  iconStart?: React.ReactNode;
+  iconStart?: ReactNode;
   /**
    * آیکون در سمت پایان (در RTL سمت چپ، در LTR سمت راست)
    */
-  iconEnd?: React.ReactNode;
+  iconEnd?: ReactNode;
   /**
    * حذف Wrapper، Label و پیام‌های زیرین برای سلول‌های جدول و فیلترها
    */

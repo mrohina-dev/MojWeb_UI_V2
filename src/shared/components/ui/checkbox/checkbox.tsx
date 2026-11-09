@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useId, type ComponentPropsWithoutRef } from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { Check, Minus } from "lucide-react";
 
@@ -15,7 +15,7 @@ import Label from "../label/label";
 
 type BaseCheckboxClickEvent = Parameters<
   NonNullable<
-    React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>["onClick"]
+    ComponentPropsWithoutRef<typeof BaseCheckbox.Root>["onClick"]
   >
 >[0];
 
@@ -40,7 +40,7 @@ const Checkbox = ({
   id,
   ...props
 }: CheckboxProps) => {
-  const generatedId = React.useId();
+  const generatedId = useId();
   const checkboxId = id || generatedId;
   const finalLabel = children ?? label;
 

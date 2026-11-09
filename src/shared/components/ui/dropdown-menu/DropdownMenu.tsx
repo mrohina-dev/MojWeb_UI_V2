@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { forwardRef, Fragment } from 'react';
 import { Menu as BaseMenu } from '@base-ui/react';
 import { cn } from '@/shared/lib/utils';
 import {
@@ -26,7 +26,7 @@ export function DropdownMenuRoot(props: DropdownMenuRootProps) {
   return <BaseMenu.Root {...props} />;
 }
 
-export const DropdownMenuTrigger = React.forwardRef<HTMLButtonElement, DropdownMenuTriggerProps>(
+export const DropdownMenuTrigger = forwardRef<HTMLButtonElement, DropdownMenuTriggerProps>(
   ({ className, children, ...props }, ref) => {
     return (
       <BaseMenu.Trigger
@@ -44,7 +44,7 @@ export const DropdownMenuTrigger = React.forwardRef<HTMLButtonElement, DropdownM
 );
 DropdownMenuTrigger.displayName = 'DropdownMenuTrigger';
 
-export const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenuContentProps>(
+export const DropdownMenuContent = forwardRef<HTMLDivElement, DropdownMenuContentProps>(
   (
     {
       className,
@@ -81,7 +81,7 @@ export const DropdownMenuContent = React.forwardRef<HTMLDivElement, DropdownMenu
 );
 DropdownMenuContent.displayName = 'DropdownMenuContent';
 
-export const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuItemProps>(
+export const DropdownMenuItem = forwardRef<HTMLDivElement, DropdownMenuItemProps>(
   ({ className, destructive, inset, children, ...props }, ref) => {
     return (
       <BaseMenu.Item
@@ -96,7 +96,7 @@ export const DropdownMenuItem = React.forwardRef<HTMLDivElement, DropdownMenuIte
 );
 DropdownMenuItem.displayName = 'DropdownMenuItem';
 
-export const DropdownMenuGroupLabel = React.forwardRef<HTMLDivElement, DropdownMenuGroupLabelProps>(
+export const DropdownMenuGroupLabel = forwardRef<HTMLDivElement, DropdownMenuGroupLabelProps>(
   ({ className, inset, ...props }, ref) => {
     return (
       <div
@@ -113,7 +113,7 @@ export const DropdownMenuGroupLabel = React.forwardRef<HTMLDivElement, DropdownM
 );
 DropdownMenuGroupLabel.displayName = 'DropdownMenuGroupLabel';
 
-export const DropdownMenuSeparator = React.forwardRef<HTMLDivElement, DropdownMenuSeparatorProps>(
+export const DropdownMenuSeparator = forwardRef<HTMLDivElement, DropdownMenuSeparatorProps>(
   ({ className, ...props }, ref) => {
     return (
       <BaseMenu.Separator
@@ -133,7 +133,7 @@ export function DropdownMenuSub(props: DropdownMenuSubProps) {
   return <BaseMenu.SubmenuRoot {...props} />;
 }
 
-export const DropdownMenuSubTrigger = React.forwardRef<HTMLDivElement, DropdownMenuSubTriggerProps>(
+export const DropdownMenuSubTrigger = forwardRef<HTMLDivElement, DropdownMenuSubTriggerProps>(
   ({ className, inset, children, ...props }, ref) => {
     return (
       <BaseMenu.SubmenuTrigger
@@ -152,7 +152,7 @@ export const DropdownMenuSubTrigger = React.forwardRef<HTMLDivElement, DropdownM
 );
 DropdownMenuSubTrigger.displayName = 'DropdownMenuSubTrigger';
 
-export const DropdownMenuSubContent = React.forwardRef<HTMLDivElement, DropdownMenuSubContentProps>(
+export const DropdownMenuSubContent = forwardRef<HTMLDivElement, DropdownMenuSubContentProps>(
   (
     {
       className,
@@ -225,7 +225,7 @@ export function DropdownMenu({
           ? items.map((entry, idx) => {
               if (isGroupConfig(entry)) {
                 return (
-                  <React.Fragment key={entry.label ?? `group-${idx}`}>
+                  <Fragment key={entry.label ?? `group-${idx}`}>
                     {idx > 0 && <DropdownMenuSeparator />}
                     {entry.label && (
                       <DropdownMenuGroupLabel>{entry.label}</DropdownMenuGroupLabel>
@@ -246,7 +246,7 @@ export function DropdownMenu({
                         )}
                       </DropdownMenuItem>
                     ))}
-                  </React.Fragment>
+                  </Fragment>
                 );
               }
 

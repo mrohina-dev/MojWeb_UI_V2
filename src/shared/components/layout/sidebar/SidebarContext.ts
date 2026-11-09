@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { createContext } from 'react';
 import type { SidebarContextValue } from './Sidebar.types';
 
-export const SidebarContext = React.createContext<SidebarContextValue | null>(null);
+export const SidebarContext = createContext<SidebarContextValue | null>(null);

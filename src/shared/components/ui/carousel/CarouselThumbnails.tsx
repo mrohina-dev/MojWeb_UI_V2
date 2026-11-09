@@ -1,13 +1,13 @@
 "use client";
 
-import * as React from "react";
+import { useEffect, useRef, type FC, type HTMLAttributes } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import Button from "@/shared/components/ui/button";
 import { useCarousel } from "./carousel.context";
 import type { CarouselSlideItem, CarouselThumbnailOptions } from "./carousel.types";
 
-interface CarouselThumbnailsProps extends React.HTMLAttributes<HTMLDivElement> {
+interface CarouselThumbnailsProps extends HTMLAttributes<HTMLDivElement> {
   items: CarouselSlideItem[];
   options?: CarouselThumbnailOptions;
 }
@@ -27,7 +27,7 @@ const DEFAULT_THUMBNAIL_OPTIONS: Required<
   showButtons: false,
 };
 
-export const CarouselThumbnails: React.FC<CarouselThumbnailsProps> = ({
+export const CarouselThumbnails: FC<CarouselThumbnailsProps> = ({
   items,
   options,
   className,
@@ -49,12 +49,12 @@ export const CarouselThumbnails: React.FC<CarouselThumbnailsProps> = ({
     showButtons,
   } = mergedOptions;
 
-  const listRef = React.useRef<HTMLDivElement | null>(null);
-  const itemRefs = React.useRef<(HTMLButtonElement | null)[]>([]);
-  const isFirstRender = React.useRef(true);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const isFirstRender = useRef(true);
 
   // اسکرول هوشمند برای در مرکز قرار دادن تامبنیل اکتیو
-  React.useEffect(() => {
+  useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;

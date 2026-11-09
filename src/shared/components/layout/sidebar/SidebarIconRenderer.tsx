@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { isValidElement, type ComponentType, type ReactNode } from 'react';
 import { Circle } from 'lucide-react';
 import { DEFAULT_SIDEBAR_ICON_MAP } from './sidebar-icons.constants';
 import type { SidebarIconType } from './Sidebar.types';
@@ -6,7 +6,7 @@ import type { SidebarIconType } from './Sidebar.types';
 export interface SidebarIconRendererProps {
   icon?: SidebarIconType;
   className?: string;
-  customIconMap?: Record<string, React.ComponentType<{ className?: string }>>;
+  customIconMap?: Record<string, ComponentType<{ className?: string }>>;
 }
 
 /**
@@ -23,7 +23,7 @@ export function SidebarIconRenderer({
   if (!icon) return null;
 
   // ۱. اگر یک المنت React یا SVG معتبر از قبل رندر شده باشد (ReactNode / JSX)
-  if (React.isValidElement(icon)) {
+  if (isValidElement(icon)) {
     return <span className={className}>{icon}</span>;
   }
 
@@ -50,11 +50,11 @@ export function SidebarIconRenderer({
 
   // ۳. اگر یک کامپوننت ری‌اکت باشد (مثل Hash یا Landmark پاس داده شده در کد)
   if (typeof icon === 'function') {
-    const Component = icon as React.ComponentType<{ className?: string }>;
+    const Component = icon as ComponentType<{ className?: string }>;
     return <Component className={className} />;
   }
 
-  return <span className={className}>{icon as React.ReactNode}</span>;
+  return <span className={className}>{icon as ReactNode}</span>;
 }
 
 export default SidebarIconRenderer;

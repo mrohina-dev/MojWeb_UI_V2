@@ -1,10 +1,10 @@
-import * as React from "react";
+import { forwardRef, useId } from "react";
 import { cn } from "@/shared/lib/utils";
 import { inputVariants } from "./input.variants";
 import { type InputProps } from "./input.type";
 import { Label } from "../label";
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
       className,
@@ -26,7 +26,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
-    const generatedId = React.useId();
+    const generatedId = useId();
     const inputId = id || generatedId;
     const errorId = `${inputId}-error`;
     const helperId = `${inputId}-helper`;

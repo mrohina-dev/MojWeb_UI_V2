@@ -1,9 +1,9 @@
-import * as React from 'react';
+import { forwardRef } from 'react';
 import { cn } from '@/shared/lib/utils';
 import type { BadgeProps, BadgeSize } from './Badge.types';
 import { badgeVariants } from './Badge.variants';
 
-export const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
   (
     {
       children,

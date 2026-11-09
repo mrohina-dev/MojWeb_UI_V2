@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import Button from "./button";
 import {
@@ -343,7 +343,7 @@ export const TableRowActions: Story = {
   },
   render: () => {
     const TableDemo = () => {
-      const [lastAction, setLastAction] = React.useState<string>(
+      const [lastAction, setLastAction] = useState<string>(
         "هنوز کلیکی نشده است"
       );
 
@@ -456,7 +456,7 @@ export const TableRowActions: Story = {
 export const InteractiveLoading: Story = {
   render: () => {
     const InteractiveDemo = () => {
-      const [isLoading, setIsLoading] = React.useState(false);
+      const [isLoading, setIsLoading] = useState(false);
 
       const handleClick = () => {
         setIsLoading(true);

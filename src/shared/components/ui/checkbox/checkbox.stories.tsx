@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import Checkbox from "./checkbox";
 import type { CheckboxSize, CheckboxVariant } from "./checkbox.types";
@@ -157,7 +157,7 @@ export const TableInline: Story = {
 export const EventHandling: Story = {
   parameters: { layout: "padded" },
   render: () => {
-    const [log, setLog] = React.useState<string>("روی یکی از بخش‌ها کلیک کنید...");
+    const [log, setLog] = useState<string>("روی یکی از بخش‌ها کلیک کنید...");
 
     return (
       <div className="space-y-4 w-96 font-sans" dir="rtl">
