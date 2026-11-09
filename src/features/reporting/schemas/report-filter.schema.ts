@@ -1,5 +1,3 @@
-// src/features/reporting/schemas/report-filter.schema.ts
-
 import { z } from "zod";
 
 export type ReportType = "svj" | "paya" | "satna";
@@ -12,9 +10,11 @@ export const createReportFilterSchema = (
   options: CreateReportFilterSchemaOptions = {}
 ) => {
   const { reportType = "svj" } = options;
-  
-  const maxAccountLength = reportType === "paya" ? 24 : 13;
-  const accountLabelName = reportType === "paya" ? "شماره شبا" : "شماره حساب";
+
+  const isPaya = reportType === "paya";
+  const accountLabelName = isPaya ? "شماره شبا" : "شماره حساب";
+  const minLength = isPaya ? 22 : 10;
+  const maxLength = isPaya ? 24 : 15;
 
   return z.object({
     serialNumber: z
@@ -24,9 +24,11 @@ export const createReportFilterSchema = (
     accountNumber: z
       .string()
       .trim()
-      .max(
-        maxAccountLength,
-        `${accountLabelName} نمی‌تواند بیشتر از ${maxAccountLength} کاراکتر باشد`
+      .refine(
+        (val) => !val || (val.length >= minLength && val.length <= maxLength),
+        {
+          message: `${accountLabelName} باید بین ${minLength} تا ${maxLength} رقم باشد`,
+        }
       )
       .optional()
       .or(z.literal("")),
@@ -36,5 +38,5 @@ export const createReportFilterSchema = (
   });
 };
 
-// برای استفاده پیش‌فرض
 export const reportFilterSchema = createReportFilterSchema();
+export type ReportFilterSchema = z.infer<ReturnType<typeof createReportFilterSchema>>;

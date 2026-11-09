@@ -1,6 +1,5 @@
-// src/features/reporting/components/ReportFilterBar.tsx
-
 import type { FC } from "react";
+import { useMemo } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
@@ -38,8 +37,14 @@ export const ReportFilterBar: FC<ReportFilterBarProps> = ({
   accountLabel = reportType === "paya" ? "شماره شبا" : "شماره حساب",
   accountPlaceholder = reportType === "paya" ? "شماره شبا..." : "شماره حساب...",
 }) => {
-  // ساخت پویای اسکیما بر اساس نوع ماژول برای اعمال قواعد اعتبارسنجی طول
-  const schema = createReportFilterSchema({ reportType });
+  const isPaya = reportType === "paya";
+  // تعیین سقف کاراکتر برای اینپوت (شبا ۲۴ و حساب ۱۵)
+  const accountMaxLength = isPaya ? 24 : 15;
+
+  const schema = useMemo(
+    () => createReportFilterSchema({ reportType }),
+    [reportType]
+  );
 
   const {
     register,
@@ -49,6 +54,7 @@ export const ReportFilterBar: FC<ReportFilterBarProps> = ({
     formState: { errors },
   } = useForm<ReportFilterValues>({
     resolver: zodResolver(schema),
+    mode: "onTouched", // ولیدیشن بعد از فوکوس/بلور فعال شده و خطای زنده می‌دهد
     defaultValues: {
       ...EMPTY_FILTERS,
       ...initialValues,
@@ -78,10 +84,11 @@ export const ReportFilterBar: FC<ReportFilterBarProps> = ({
           {...register("serialNumber")}
         />
 
-        {/* فیلد دوم که بین شماره حساب و شماره شبا سوئیچ می‌شود */}
+        {/* محدودسازی ورودی با maxLength */}
         <Input
           label={accountLabel}
           placeholder={accountPlaceholder}
+          maxLength={accountMaxLength}
           error={errors.accountNumber?.message}
           {...register("accountNumber")}
         />
