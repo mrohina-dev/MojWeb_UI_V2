@@ -6,6 +6,7 @@
       {
         "id": "svj-main",
         "items": [
+          { "id": "home", "title": "صفحه اصلی", "icon": "Home", "path": "/SelectOptions" },
           { "id": "svj-message", "title": "پیام", "icon": "MessageSquare", "path": "/svj/Message" },
           { "id": "svj-notification", "title": "اطلاعیه", "icon": "Bell", "path": "/svj/Notification", "badgeVariant": "primary-subtle" },
           { "id": "svj-sendFileList", "title": "لیست فایل های ارسالی", "icon": "Files", "path": "/svj/SendFileList" },
@@ -22,6 +23,7 @@
       {
         "id": "paya-main",
         "items": [
+          { "id": "home", "title": "صفحه اصلی", "icon": "Home", "path": "/SelectOptions" },
           { "id": "paya-sendFileList", "title": "لیست فایل های ارسالی", "icon": "Files", "path": "/paya/List" },
           { "id": "paya-sendFile", "title": "ارسال فایل", "icon": "Upload", "path": "/Paya" },
           { "id": "paya-reports", "title": "گزارش", "icon": "FileBarChart2", "path": "/Paya/Report" }
@@ -36,6 +38,7 @@
       {
         "id": "satna-main",
         "items": [
+          { "id": "home", "title": "صفحه اصلی", "icon": "Home", "path": "/SelectOptions" },
           { "id": "satna-sendFileList", "title": "لیست فایل های ارسالی", "icon": "Files", "path": "/Satna/List" },
           { "id": "satna-sendFile", "title": "ارسال فایل", "icon": "Upload", "path": "/Satna" },
           { "id": "satna-reports", "title": "گزارش", "icon": "FileBarChart2", "path": "/Satna/Report" }
