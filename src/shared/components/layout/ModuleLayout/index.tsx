@@ -1,11 +1,25 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Home, LayoutGrid } from 'lucide-react';
+import {
+  Bell,
+  FileBarChart2,
+  Files,
+  Hash,
+  Home,
+  Landmark,
+  LayoutGrid,
+  MessageSquare,
+  Network,
+  Upload,
+} from 'lucide-react';
+
 import AppShell from '../AppShell';
 import { SidebarProvider } from '../sidebar/SidebarProvider';
 import { Sidebar } from '../sidebar/Sidebar';
 import { SidebarFooterDropdown } from '../sidebar/SidebarFooterDropdown';
 import type { SidebarGridAppItem } from '../sidebar/SidebarFooterDropdown.types';
+import type { SidebarIconMap } from '../sidebar/sidebar-icons.constants';
+
 import Breadcrumbs from '@/shared/components/ui/breadcrumbs/Breadcrumbs';
 import { useRouteMetadata } from '@/shared/hooks/useRouteMetadata';
 import { userService } from '@/features/auth/api/user.service';
@@ -20,7 +34,21 @@ import { colorVariants } from '../../common/module-card/module-card.variant';
 
 const LOGIN_ROUTE = '/login';
 
-export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayoutProps) {
+const MODULE_SIDEBAR_ICON_MAP = {
+  Landmark,
+  MessageSquare,
+  Bell,
+  Files,
+  Upload,
+  FileBarChart2,
+  Network,
+  Hash,
+} satisfies SidebarIconMap;
+
+export function ModuleLayout({
+  moduleKey,
+  showBreadcrumbs = true,
+}: ModuleLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { breadcrumbs } = useRouteMetadata(moduleKey);
@@ -41,9 +69,10 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
 
   const dynamicBadges: DynamicBadgesMap = useMemo(() => ({}), []);
 
-  const moduleConfig = useMemo(() => {
-    return getModuleNavigationConfig(moduleKey, dynamicBadges);
-  }, [moduleKey, dynamicBadges]);
+  const moduleConfig = useMemo(
+    () => getModuleNavigationConfig(moduleKey, dynamicBadges),
+    [moduleKey, dynamicBadges]
+  );
 
   const handleSidebarNavigate = useCallback(
     (item: SidebarNavItem) => {
@@ -52,33 +81,35 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
     [navigate]
   );
 
-  const gridAppItems: SidebarGridAppItem[] = useMemo(() => {
-    return HOME_MODULES.map((mod) => ({
-      id: mod.id,
-      title: mod.shortTitle ?? mod.title,
-      icon: mod.icon,
-      iconClassName: colorVariants[mod.iconBgColor].bg + ' ' + colorVariants[mod.iconBgColor].text,
-      onClick: () => navigate(mod.route),
-    }));
-  }, [navigate]);
+  const gridAppItems: SidebarGridAppItem[] = useMemo(
+    () =>
+      HOME_MODULES.map((mod) => ({
+        id: mod.id,
+        title: mod.shortTitle ?? mod.title,
+        icon: mod.icon,
+        iconClassName:
+          colorVariants[mod.iconBgColor].bg +
+          ' ' +
+          colorVariants[mod.iconBgColor].text,
+        onClick: () => navigate(mod.route),
+      })),
+    [navigate]
+  );
 
   const shouldRenderBreadcrumbs = showBreadcrumbs && breadcrumbs.length > 0;
 
   return (
     <SidebarProvider>
       <AppShell
-        showSidebarToggle={true}
+        showSidebarToggle
         isLoggingOut={isLoggingOut}
         onLogout={handleLogout}
         sidebar={
           <Sidebar
-            // کلیدی‌ترین تغییر:
             rawConfig={moduleConfig}
-            // اگر future: rawConfig چندماژوله شد:
-            // activeModuleKey={moduleKey}
-
             headerTitle={moduleConfig.title}
             headerIcon={moduleConfig.icon}
+            customIconMap={MODULE_SIDEBAR_ICON_MAP}
             currentPath={location.pathname}
             onNavigate={handleSidebarNavigate}
             showToggle={false}
