@@ -1,6 +1,6 @@
 "use client";
 
-import * as React from "react";
+import { Children, cloneElement, forwardRef, Fragment, isValidElement, useContext, useImperativeHandle, useMemo, type CSSProperties, type ReactElement } from "react";
 import { cn } from "@/shared/lib/utils";
 import { carouselVariants } from "./carousel.variants";
 import { CarouselContext } from "./carousel.context";
@@ -31,8 +31,8 @@ function getSlideStyle(
   gap: number,
   layout: CarouselLayout = "default",
   slideWidthPercent = DEFAULT_SCALE_SLIDE_WIDTH,
-  customStyle?: React.CSSProperties
-): React.CSSProperties {
+  customStyle?: CSSProperties
+): CSSProperties {
   const isVertical = orientation === "vertical";
 
   if (layout === "scale") {
@@ -59,7 +59,7 @@ function getSlideStyle(
   };
 }
 
-export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentProps>(
+export const CarouselContent = forwardRef<HTMLDivElement, CarouselContentProps>(
   ({ className, children, ...props }, ref) => {
     const {
       viewportRef,
@@ -71,10 +71,10 @@ export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentP
       layout,
       scaleOptions,
       selectedIndex,
-    } = React.useContext(CarouselContext)!;
+    } = useContext(CarouselContext)!;
     const isVertical = orientation === "vertical";
 
-    React.useImperativeHandle(ref, () => viewportRef.current as HTMLDivElement);
+    useImperativeHandle(ref, () => viewportRef.current as HTMLDivElement);
 
     const isScale = layout === "scale";
     const slideWidthPercent = scaleOptions?.slideWidthPercent ?? DEFAULT_SCALE_SLIDE_WIDTH;
@@ -110,8 +110,8 @@ export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentP
           }}
           {...props}
         >
-          {React.Children.map(children, (child, idx) => {
-            if (!React.isValidElement(child)) return null;
+          {Children.map(children, (child, idx) => {
+            if (!isValidElement(child)) return null;
 
             const isCustomItem =
               (child.type as { displayName?: string })?.displayName === "CarouselItem";
@@ -129,7 +129,7 @@ export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentP
               : undefined;
 
             if (isCustomItem) {
-              return React.cloneElement(child as React.ReactElement<CarouselItemProps>, {
+              return cloneElement(child as ReactElement<CarouselItemProps>, {
                 style: {
                   ...getSlideStyle(orientation, slidesPerView, gap, layout, slideWidthPercent),
                   transform: scaleTransform,
@@ -166,10 +166,10 @@ export const CarouselContent = React.forwardRef<HTMLDivElement, CarouselContentP
 );
 CarouselContent.displayName = "CarouselContent";
 
-export const CarouselItem = React.forwardRef<HTMLDivElement, CarouselItemProps>(
+export const CarouselItem = forwardRef<HTMLDivElement, CarouselItemProps>(
   ({ className, style, children, ...props }, ref) => {
     const { orientation, slidesPerView, gap, layout, scaleOptions } =
-      React.useContext(CarouselContext)!;
+      useContext(CarouselContext)!;
     const isVertical = orientation === "vertical";
     const slideWidthPercent = scaleOptions?.slideWidthPercent ?? DEFAULT_SCALE_SLIDE_WIDTH;
 
@@ -199,7 +199,7 @@ export const CarouselItem = React.forwardRef<HTMLDivElement, CarouselItemProps>(
 );
 CarouselItem.displayName = "CarouselItem";
 
-const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) => {
+const Carousel = forwardRef<HTMLDivElement, CarouselProps>((props, ref) => {
   const {
     children,
     items,
@@ -256,7 +256,7 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
     isRtl: engine.isRtl,
   });
 
-  const contextValue = React.useMemo<CarouselContextValue>(
+  const contextValue = useMemo<CarouselContextValue>(
     () => ({
       scrollPrev: engine.scrollPrev,
       scrollNext: engine.scrollNext,
@@ -290,22 +290,22 @@ const Carousel = React.forwardRef<HTMLDivElement, CarouselProps>((props, ref) =>
     ]
   );
 
-  const hasCustomContent = React.Children.toArray(children).some(
+  const hasCustomContent = Children.toArray(children).some(
     (child) =>
-      React.isValidElement(child) &&
+      isValidElement(child) &&
       (child.type as { displayName?: string })?.displayName === "CarouselContent"
   );
 
-  const contentNodes = React.useMemo(() => {
+  const contentNodes = useMemo(() => {
     if (items && items.length > 0) {
       return items.map((item, index) => (
-        <React.Fragment key={item.id ?? index}>
+        <Fragment key={item.id ?? index}>
           {renderItem ? (
             renderItem(item, index)
           ) : (
             <CarouselDefaultSlide item={item} index={index} isVertical={isVertical} />
           )}
-        </React.Fragment>
+        </Fragment>
       ));
     }
     return children;

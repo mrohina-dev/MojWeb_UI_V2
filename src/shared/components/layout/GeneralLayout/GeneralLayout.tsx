@@ -1,5 +1,5 @@
+import { useCallback, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
-import * as React from 'react';
 import AppShell from '../AppShell';
 import { userService } from '@/features/auth/api/user.service';
 
@@ -7,9 +7,9 @@ const LOGIN_ROUTE = '/login';
 
 export const GeneralLayout = () => {
   const navigate = useNavigate();
-  const [isLoggingOut, setIsLoggingOut] = React.useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
-  const handleLogout = React.useCallback(async () => {
+  const handleLogout = useCallback(async () => {
     try {
       setIsLoggingOut(true);
       await userService.logout();

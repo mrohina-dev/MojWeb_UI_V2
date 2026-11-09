@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useState, type ComponentProps } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Button } from '@/shared/components/ui/button';
@@ -30,8 +30,8 @@ export default meta;
 type Story = StoryObj<typeof ConfirmDialog>;
 
 // کامپوننت کمکی برای تست وضعیت‌های تعاملی
-const ConfirmDialogWrapper = (args: React.ComponentProps<typeof ConfirmDialog>) => {
-  const [open, setOpen] = React.useState(false);
+const ConfirmDialogWrapper = (args: ComponentProps<typeof ConfirmDialog>) => {
+  const [open, setOpen] = useState(false);
 
   return (
     <>

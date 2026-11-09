@@ -1,4 +1,4 @@
-import * as React from "react";
+import { forwardRef, useCallback, useId, useRef, useState, type ChangeEvent, type MutableRefObject, type DragEvent, type MouseEvent } from "react";
 import {
   Upload,
   Paperclip,
@@ -29,7 +29,7 @@ import type {
   FileValidationError,
 } from "./file-uploader.types";
 
-export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps>(
+export const FileUploader = forwardRef<HTMLInputElement, FileUploaderProps>(
   (
     {
       dir = "rtl",
@@ -66,38 +66,38 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
     },
     forwardedRef
   ) => {
-    const generatedId = React.useId();
+    const generatedId = useId();
     const inputId = id || generatedId;
     const errorId = `${inputId}-error`;
     const helperId = `${inputId}-helper`;
 
-    const internalInputRef = React.useRef<HTMLInputElement | null>(null);
+    const internalInputRef = useRef<HTMLInputElement | null>(null);
 
     // مدیریت وضعیت فایل‌ها (Controlled / Uncontrolled)
-    const [internalFiles, setInternalFiles] = React.useState<File[]>(
+    const [internalFiles, setInternalFiles] = useState<File[]>(
       defaultValue || []
     );
     const files = value !== undefined ? value : internalFiles;
 
-    const [isDragging, setIsDragging] = React.useState(false);
-    const [validationError, setValidationError] = React.useState<string | null>(
+    const [isDragging, setIsDragging] = useState(false);
+    const [validationError, setValidationError] = useState<string | null>(
       null
     );
 
     // وضعیت دیالوگ‌ها
-    const [previewFile, setPreviewFile] = React.useState<File | null>(null);
-    const [isPreviewOpen, setIsPreviewOpen] = React.useState(false);
-    const [isListDialogOpen, setIsListDialogOpen] = React.useState(false);
-    const [previewIndex, setPreviewIndex] = React.useState<number>(0);
+    const [previewFile, setPreviewFile] = useState<File | null>(null);
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+    const [isListDialogOpen, setIsListDialogOpen] = useState(false);
+    const [previewIndex, setPreviewIndex] = useState<number>(0);
 
-    const setRefs = React.useCallback(
+    const setRefs = useCallback(
       (element: HTMLInputElement | null) => {
         internalInputRef.current = element;
         if (typeof forwardedRef === "function") {
           forwardedRef(element);
         } else if (forwardedRef) {
           (
-            forwardedRef as React.MutableRefObject<HTMLInputElement | null>
+            forwardedRef as MutableRefObject<HTMLInputElement | null>
           ).current = element;
         }
       },
@@ -114,7 +114,7 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
     const displayErrorMessage = error || validationError;
 
     // متد اعتبارسنجی و افزودن فایل‌ها
-    const processFiles = React.useCallback(
+    const processFiles = useCallback(
       (newFilesList: File[]) => {
         if (disabled || newFilesList.length === 0) return;
 
@@ -193,14 +193,14 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
     );
 
     const handleNativeInputChange = (
-      e: React.ChangeEvent<HTMLInputElement>
+      e: ChangeEvent<HTMLInputElement>
     ) => {
       if (e.target.files && e.target.files.length > 0) {
         processFiles(Array.from(e.target.files));
       }
     };
 
-    const handleRemoveFile = React.useCallback(
+    const handleRemoveFile = useCallback(
       (indexToRemove: number) => {
         if (disabled) return;
 
@@ -219,7 +219,7 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
       [disabled, files, onValueChange, value]
     );
 
-    const handleClearAll = React.useCallback(() => {
+    const handleClearAll = useCallback(() => {
       if (disabled) return;
       if (value === undefined) {
         setInternalFiles([]);
@@ -236,14 +236,14 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
     };
 
     // اکشن‌های Drag & Drop
-    const handleDragEnter = (e: React.DragEvent) => {
+    const handleDragEnter = (e: DragEvent) => {
       if (!enableDragDrop || disabled) return;
       e.preventDefault();
       e.stopPropagation();
       setIsDragging(true);
     };
 
-    const handleDragLeave = (e: React.DragEvent) => {
+    const handleDragLeave = (e: DragEvent) => {
       if (!enableDragDrop || disabled) return;
       e.preventDefault();
       e.stopPropagation();
@@ -251,13 +251,13 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
       setIsDragging(false);
     };
 
-    const handleDragOver = (e: React.DragEvent) => {
+    const handleDragOver = (e: DragEvent) => {
       if (!enableDragDrop || disabled) return;
       e.preventDefault();
       e.stopPropagation();
     };
 
-    const handleDrop = (e: React.DragEvent) => {
+    const handleDrop = (e: DragEvent) => {
       if (!enableDragDrop || disabled) return;
       e.preventDefault();
       e.stopPropagation();
@@ -269,8 +269,8 @@ export const FileUploader = React.forwardRef<HTMLInputElement, FileUploaderProps
     };
 
     // باز کردن پیش‌نمایش تکی از لیست‌ها
-    const handleOpenPreview = React.useCallback(
-      (fileToPreview: File, e?: React.MouseEvent) => {
+    const handleOpenPreview = useCallback(
+      (fileToPreview: File, e?: MouseEvent) => {
         e?.stopPropagation();
         const idx = files.findIndex((f) => f === fileToPreview);
         setPreviewIndex(idx >= 0 ? idx : 0);

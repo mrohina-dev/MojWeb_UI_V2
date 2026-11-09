@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { Ref } from "react";
 import { cn } from "@/shared/lib/utils";
 import type {
   BaseCardProps,
@@ -14,6 +14,8 @@ import {
   cardVariants,
   cardHeaderVariants,
   cardIconContainerVariants,
+  cardTitleVariants,
+  cardDescriptionVariants,
 } from "./card.variants";
 
 /* =========================================================================
@@ -28,7 +30,7 @@ export function BaseCard({
   dir = "rtl",
   children,
   ...props
-}: BaseCardProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -50,7 +52,7 @@ export function BaseCardHeader({
   dir = "rtl",
   children,
   ...props
-}: BaseCardHeaderProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardHeaderProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -69,18 +71,16 @@ export function BaseCardHeader({
 export function BaseCardTitle({
   ref,
   className,
+  size = "default",
   dir = "rtl",
   children,
   ...props
-}: BaseCardTitleProps & { ref?: React.Ref<HTMLHeadingElement> }) {
+}: BaseCardTitleProps & { ref?: Ref<HTMLHeadingElement> }) {
   return (
     <h4
       ref={ref}
       dir={dir}
-      className={cn(
-        "text-sm font-semibold text-foreground truncate",
-        className
-      )}
+      className={cn(cardTitleVariants({ size }), className)}
       {...props}
     >
       {children}
@@ -91,19 +91,20 @@ export function BaseCardTitle({
 export function BaseCardDescription({
   ref,
   className,
+  size = "default",
   dir = "rtl",
   children,
   ...props
-}: BaseCardDescriptionProps & { ref?: React.Ref<HTMLParagraphElement> }) {
+}: BaseCardDescriptionProps & { ref?: Ref<HTMLParagraphElement> }) {
   return (
-    <p
+    <div
       ref={ref}
       dir={dir}
-      className={cn("text-xs text-muted-foreground truncate", className)}
+      className={cn(cardDescriptionVariants({ size }), className)}
       {...props}
     >
       {children}
-    </p>
+    </div>
   );
 }
 
@@ -113,7 +114,7 @@ export function BaseCardContent({
   dir = "rtl",
   children,
   ...props
-}: BaseCardContentProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardContentProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -132,7 +133,7 @@ export function BaseCardFooter({
   dir = "rtl",
   children,
   ...props
-}: BaseCardFooterProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: BaseCardFooterProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
@@ -152,13 +153,14 @@ export function CardIconContainer({
   ref,
   className,
   variant = "default",
+  size = "default",
   children,
   ...props
-}: CardIconContainerProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: CardIconContainerProps & { ref?: Ref<HTMLDivElement> }) {
   return (
     <div
       ref={ref}
-      className={cn(cardIconContainerVariants({ variant }), className)}
+      className={cn(cardIconContainerVariants({ variant, size }), className)}
       {...props}
     >
       {children}
@@ -180,7 +182,9 @@ export function Card({
   iconClassName,
   iconVariant,
   title,
+  titleClassName,
   description,
+  descriptionClassName,
   extra,
   headerBorder,
   headerClassName,
@@ -189,11 +193,10 @@ export function Card({
   contentClassName,
   children,
   ...props
-}: CardProps & { ref?: React.Ref<HTMLDivElement> }) {
+}: CardProps & { ref?: Ref<HTMLDivElement> }) {
   const hasHeader = Boolean(icon || title || description || extra);
   const hasContentOrFooter = Boolean(children || footer);
 
-  // اگر headerBorder به صورت صریح تعریف نشده بود، فقط در صورت داشتن محتوا یا فوتر خط زیر هدر می‌آید
   const isHeaderBordered = headerBorder ?? hasContentOrFooter;
 
   return (
@@ -217,6 +220,7 @@ export function Card({
             {icon && (
               <CardIconContainer
                 variant={iconVariant ?? variant}
+                size={size}
                 className={iconClassName}
               >
                 {icon}
@@ -224,9 +228,21 @@ export function Card({
             )}
             {(title || description) && (
               <div className="space-y-0.5 min-w-0">
-                {title && <BaseCardTitle dir={dir}>{title}</BaseCardTitle>}
+                {title && (
+                  <BaseCardTitle
+                    size={size}
+                    dir={dir}
+                    className={titleClassName}
+                  >
+                    {title}
+                  </BaseCardTitle>
+                )}
                 {description && (
-                  <BaseCardDescription dir={dir}>
+                  <BaseCardDescription
+                    size={size}
+                    dir={dir}
+                    className={descriptionClassName}
+                  >
                     {description}
                   </BaseCardDescription>
                 )}

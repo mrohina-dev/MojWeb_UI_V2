@@ -1,57 +1,37 @@
-import * as React from "react";
+import type { ComponentPropsWithRef, ReactNode } from "react";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
+import type { CheckboxVariantProps } from "./checkbox.variants";
 
-export type CheckboxSize = "xs" | "sm" | "default" | "lg";
+export type CheckboxSize = NonNullable<CheckboxVariantProps["size"]>;
+export type CheckboxVariant = NonNullable<CheckboxVariantProps["variant"]>;
 
 export interface CheckboxProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof BaseCheckbox.Root>, "size"> {
-  /**
-   * متن یا المان لیبل کنار چک‌باکس
-   */
-  label?: React.ReactNode;
+  extends Omit<
+      ComponentPropsWithRef<typeof BaseCheckbox.Root>,
+      "size"
+    >,
+    CheckboxVariantProps {
+  /** متن یا المان لیبل کنار چک‌باکس */
+  label?: ReactNode;
 
-  /**
-   * متن توضیحات کمکی زیر لیبل (مناسب فرم‌ها)
-   */
-  description?: React.ReactNode;
+  /** متن توضیحات کمکی زیر لیبل */
+  description?: ReactNode;
 
-  /**
-   * اندازه چک‌باکس
-   */
-  size?: CheckboxSize;
-
-  /**
-   * وضعیت خطا در ولیدیشن فرم
-   */
+  /** وضعیت خطا؛ بر رنگ variant اولویت دارد */
   hasError?: boolean;
 
-  /**
-   * استایل خطی/تخت اکسلی برای استفاده درون سلول جدول
-   */
-  isTableInline?: boolean;
-
-  /**
-   * جلوگیری از انتشار کلیک به کامپوننت‌های والد (مثلاً جلوگیری از کلیک سطر جدول)
-   */
+  /** جلوگیری از انتشار کلیک به والد، مانند سطر جدول */
   stopPropagation?: boolean;
 
-  /**
-   * کلاس اضافی برای المان نشانگر (تیک/منفی)
-   */
+  /** کلاس اضافی برای نشانگر تیک/منفی */
   indicatorClassName?: string;
 
-  /**
-   * کلاس اضافی برای کانتینر لیبل و توضیحات
-   */
+  /** کلاس اضافی برای کانتینر لیبل و توضیحات */
   labelWrapperClassName?: string;
 
-  /**
-   * کلاس اضافی برای خود تگ لیبل
-   */
+  /** کلاس اضافی برای خود لیبل */
   labelClassName?: string;
 
-  /**
-   * کلاس اضافی برای متن توضیحات
-   */
+  /** کلاس اضافی برای متن توضیحات */
   descriptionClassName?: string;
 }

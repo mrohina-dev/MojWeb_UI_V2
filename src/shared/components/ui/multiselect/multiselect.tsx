@@ -1,4 +1,4 @@
-import * as React from "react";
+import { forwardRef, useCallback, useEffect, useId, useMemo, useRef, useState, type FC } from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { ChevronDown, Loader2, Search, X } from "lucide-react";
 
@@ -76,7 +76,7 @@ interface MultiSelectItemRowInternalProps {
   size: MultiSelectSize;
 }
 
-const MultiSelectItemRow: React.FC<MultiSelectItemRowInternalProps> = ({
+const MultiSelectItemRow: FC<MultiSelectItemRowInternalProps> = ({
   value,
   label,
   disabled,
@@ -115,7 +115,7 @@ const MultiSelectItemRow: React.FC<MultiSelectItemRowInternalProps> = ({
   );
 };
 
-export const MultiSelect = React.forwardRef<
+export const MultiSelect = forwardRef<
   HTMLButtonElement,
   SimplifiedMultiSelectProps
 >(
@@ -158,28 +158,28 @@ export const MultiSelect = React.forwardRef<
     },
     ref
   ) => {
-    const generatedId = React.useId();
+    const generatedId = useId();
     const selectId = id || generatedId;
 
     const errorId = `${selectId}-error`;
     const helperId = `${selectId}-helper`;
 
-    const [isOpen, setIsOpen] = React.useState(false);
+    const [isOpen, setIsOpen] = useState(false);
 
-    const [rawQuery, setRawQuery] = React.useState("");
-    const [debouncedQuery, setDebouncedQuery] = React.useState("");
-    const searchInputRef = React.useRef<HTMLInputElement>(null);
+    const [rawQuery, setRawQuery] = useState("");
+    const [debouncedQuery, setDebouncedQuery] = useState("");
+    const searchInputRef = useRef<HTMLInputElement>(null);
 
     const isEffectivelyDisabled = Boolean(disabled || isLoading);
     const hasError = Boolean(error);
 
     const isControlled = value != null;
-    const [uncontrolled, setUncontrolled] = React.useState<string[]>(
+    const [uncontrolled, setUncontrolled] = useState<string[]>(
       uniq(defaultValue ?? [])
     );
     const selectedValues = uniq(isControlled ? value! : uncontrolled);
 
-    const setSelectedValues = React.useCallback(
+    const setSelectedValues = useCallback(
       (next: string[]) => {
         const cleaned = uniq(next);
         if (!isControlled) setUncontrolled(cleaned);
@@ -188,7 +188,7 @@ export const MultiSelect = React.forwardRef<
       [isControlled, onValueChange]
     );
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (searchDebounceMs <= 0) return;
       const t = setTimeout(() => setDebouncedQuery(rawQuery), searchDebounceMs);
       return () => clearTimeout(t);
@@ -196,12 +196,12 @@ export const MultiSelect = React.forwardRef<
 
     const effectiveQuery = searchDebounceMs > 0 ? debouncedQuery : rawQuery;
 
-    const filteredOptions = React.useMemo(() => {
+    const filteredOptions = useMemo(() => {
       if (!searchable || !effectiveQuery.trim()) return options;
       return filterOptions(options, effectiveQuery);
     }, [options, searchable, effectiveQuery]);
 
-    const labelMap = React.useMemo(() => {
+    const labelMap = useMemo(() => {
       const map = new Map<string, string>();
       for (const item of options) {
         if (isOptionGroup(item)) {
@@ -213,11 +213,11 @@ export const MultiSelect = React.forwardRef<
       return map;
     }, [options]);
 
-    const selectedLabels = React.useMemo(() => {
+    const selectedLabels = useMemo(() => {
       return selectedValues.map((v) => labelMap.get(v) ?? v);
     }, [selectedValues, labelMap]);
 
-    const { visibleLabels, remainingCount } = React.useMemo(() => {
+    const { visibleLabels, remainingCount } = useMemo(() => {
       if (selectedLabels.length === 0) {
         return { visibleLabels: [], remainingCount: 0 };
       }
@@ -234,7 +234,7 @@ export const MultiSelect = React.forwardRef<
       }
     };
 
-    React.useEffect(() => {
+    useEffect(() => {
       if (isOpen && searchable) {
         const t = setTimeout(() => searchInputRef.current?.focus(), 50);
         return () => clearTimeout(t);

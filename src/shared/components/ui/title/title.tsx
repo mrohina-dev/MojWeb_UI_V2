@@ -1,9 +1,9 @@
-import * as React from "react";
+import { forwardRef } from "react";
 import { cn } from "@/shared/lib/utils";
 import { pageTitleVariants } from "./title.variants";
 import { type PageTitleProps } from "./title.type";
 
-export const PageTitle = React.forwardRef<HTMLHeadingElement, PageTitleProps>(
+export const PageTitle = forwardRef<HTMLHeadingElement, PageTitleProps>(
   ({ title, description, size, align, variant, className, ...props }, ref) => {
     return (
       <div

@@ -1,9 +1,9 @@
-import * as React from "react";
+import { forwardRef } from "react";
 import { cn } from "@/shared/lib/utils";
 import { labelVariants } from "./label.variants";
 import { type LabelProps } from "./label.type";
 
-export const Label = React.forwardRef<HTMLLabelElement, LabelProps>(
+export const Label = forwardRef<HTMLLabelElement, LabelProps>(
   (
     { className, size = "default", disabled, hasError, required, children, ...props },
     ref

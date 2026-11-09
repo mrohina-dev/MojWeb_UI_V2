@@ -1,10 +1,10 @@
-import * as React from "react";
+import { forwardRef, useId } from "react";
 import { cn } from "@/shared/lib/utils";
 import { inputVariants } from "./input.variants";
 import { type InputProps } from "./input.type";
 import { Label } from "../label";
 
-export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
     {
       className,
@@ -21,28 +21,30 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
       plain = false,
       isTableInline = false,
       wrapperClassName,
+      dir = "rtl",
       ...props
     },
     ref
   ) => {
-    const generatedId = React.useId();
+    const generatedId = useId();
     const inputId = id || generatedId;
     const errorId = `${inputId}-error`;
     const helperId = `${inputId}-helper`;
 
     const hasError = Boolean(error);
 
-    // Padding داینامیک بر اساس سایز و وجود آیکون
+    // Padding منطقی (direction-aware) بر اساس سایز و وجود آیکون
+    // در RTL: start = راست، end = چپ — در LTR: start = چپ، end = راست
     const startPadding = iconStart
       ? size === "xs" || size === "sm"
-        ? "pr-7"
-        : "pr-9"
+        ? "ps-7"
+        : "ps-9"
       : "";
 
     const endPadding = iconEnd
       ? size === "xs" || size === "sm"
-        ? "pl-7"
-        : "pl-9"
+        ? "pe-7"
+        : "pe-9"
       : "";
 
     const inputCore = (
@@ -50,7 +52,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {iconStart && (
           <div
             className={cn(
-              "absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground pointer-events-none",
+              "absolute inset-s-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground pointer-events-none",
               size === "xs" ? "size-3.5" : "size-4"
             )}
           >
@@ -62,6 +64,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           type={type}
           ref={ref}
+          dir={dir}
           disabled={disabled}
           aria-invalid={hasError}
           aria-describedby={hasError ? errorId : helperText ? helperId : undefined}
@@ -77,7 +80,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         {iconEnd && (
           <div
             className={cn(
-              "absolute left-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground",
+              "absolute inset-e-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground",
               size === "xs" ? "size-3.5" : "size-4"
             )}
           >
@@ -94,7 +97,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
 
     // حالت فرم: به همراه label و helper/error
     return (
-      <div className={cn("flex w-full flex-col gap-1.5 text-right", wrapperClassName)}>
+      <div
+        dir={dir}
+        className={cn(
+          "flex w-full flex-col gap-1.5 text-start",
+          wrapperClassName
+        )}
+      >
         {label && (
           <Label
             htmlFor={inputId}
@@ -112,12 +121,12 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           <p
             id={errorId}
             role="alert"
-            className="text-xs font-medium text-destructive animate-in fade-in-50"
+            className="text-xs font-medium text-destructive animate-in fade-in-50 text-start"
           >
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-xs text-muted-foreground">
+          <p id={helperId} className="text-xs text-muted-foreground text-start">
             {helperText}
           </p>
         ) : null}

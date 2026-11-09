@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import * as React from "react";
+import { useEffect, useState } from "react";
 import { FileUploader } from "./FileUploader";
 import { Button } from "@/shared/components/ui/button";
 import { Send, UploadCloud } from "lucide-react";
@@ -111,7 +111,7 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
     return (
       <div className="mx-auto w-115 max-w-full">
         <FileUploader
@@ -137,7 +137,7 @@ export const LtrMode: Story = {
     dir: "ltr",
   },
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
     return (
       <div className="mx-auto w-120 max-w-full">
         <FileUploader
@@ -161,9 +161,9 @@ export const LtrMode: Story = {
  */
 export const MultipleFilesSingleLine: Story = {
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       let isMounted = true;
       urlToFile(accessibilityPng, "national_id_card.png", "image/png").then(
         (imageFile) => {
@@ -211,7 +211,7 @@ export const MultipleFilesSingleLine: Story = {
  */
 export const ButtonOnlyMode: Story = {
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>(() => [
+    const [files, setFiles] = useState<File[]>(() => [
       new File(["%PDF-1.4 sample-resume-content"], "resume_software_engineer.pdf", {
         type: "application/pdf",
       }),
@@ -289,7 +289,7 @@ export const AllVariantsWithAutoButtonColor: Story = {
  */
 export const WithCustomActionSlot: Story = {
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
 
     const handleSend = () => {
       toast.success(`${files.length} فایل با موفقیت ارسال شد.`);
@@ -331,7 +331,7 @@ export const WithCustomActionSlot: Story = {
  */
 export const ValidationErrorAndLimits: Story = {
   render: (args) => {
-    const [mockFiles] = React.useState<File[]>(() => [
+    const [mockFiles] = useState<File[]>(() => [
       new File(["error-file"], "corrupted_archive.zip"),
     ]);
 
@@ -380,9 +380,9 @@ export const DisabledState: Story = {
  */
 export const MultipleFilesWithListDialog: Story = {
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       let isMounted = true;
       urlToFile(accessibilityPng, "identity_card.png", "image/png").then(
         (imageFile) => {
@@ -428,9 +428,9 @@ export const MultipleFilesWithListDialog: Story = {
  */
 export const MultipleFilesBottomList: Story = {
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       let isMounted = true;
       urlToFile(addonLibraryPng, "receipt_bank.png", "image/png").then(
         (imageFile) => {
@@ -473,9 +473,9 @@ export const MultipleFilesBottomList: Story = {
  */
 export const MultipleFilesSideList: Story = {
   render: (args) => {
-    const [files, setFiles] = React.useState<File[]>([]);
+    const [files, setFiles] = useState<File[]>([]);
 
-    React.useEffect(() => {
+    useEffect(() => {
       let isMounted = true;
       urlToFile(accessibilityPng, "design_layout.png", "image/png").then(
         (imageFile) => {

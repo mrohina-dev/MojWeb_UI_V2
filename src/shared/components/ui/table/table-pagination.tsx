@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useMemo, type FC } from "react";
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
 import { Button } from "../button/button";
 import { Select } from "../select/select";
@@ -15,7 +15,7 @@ interface TablePaginationProps {
     onPageSizeChange: (pageSize: number) => void;
 }
 
-export const TablePagination: React.FC<TablePaginationProps> = ({
+export const TablePagination: FC<TablePaginationProps> = ({
     variant = "default",
     pageIndex,
     pageSize,
@@ -31,7 +31,7 @@ export const TablePagination: React.FC<TablePaginationProps> = ({
     const startRow = totalRows === 0 ? 0 : (pageIndex - 1) * pageSize + 1;
     const endRow = Math.min(pageIndex * pageSize, totalRows);
 
-    const selectOptions = React.useMemo(() => {
+    const selectOptions = useMemo(() => {
         return pageSizeOptions.map((size) => ({
             value: String(size),
             label: `${size} سطر`,

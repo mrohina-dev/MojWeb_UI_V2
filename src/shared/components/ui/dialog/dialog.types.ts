@@ -1,20 +1,20 @@
-import * as React from 'react';
+import type { ComponentPropsWithoutRef, HTMLAttributes, ReactNode, RefObject } from 'react';
 import type { Dialog as BaseUIDialog } from '@base-ui/react/dialog';
 import type { VariantProps } from 'class-variance-authority';
 import type { dialogContentVariants } from './dialog.variants';
 
-export type BaseDialogProps = React.ComponentPropsWithoutRef<typeof BaseUIDialog.Root>;
-export type DialogTriggerProps = React.ComponentPropsWithoutRef<typeof BaseUIDialog.Trigger>;
-export type DialogPortalProps = React.ComponentPropsWithoutRef<typeof BaseUIDialog.Portal>;
-export type DialogBackdropProps = React.ComponentPropsWithoutRef<typeof BaseUIDialog.Backdrop>;
-export type DialogHeaderProps = React.HTMLAttributes<HTMLDivElement>;
-export type DialogFooterProps = React.HTMLAttributes<HTMLDivElement>;
-export type DialogTitleProps = React.ComponentPropsWithoutRef<typeof BaseUIDialog.Title>;
-export type DialogDescriptionProps = React.ComponentPropsWithoutRef<typeof BaseUIDialog.Description>;
-export type DialogCloseProps = React.ComponentPropsWithoutRef<typeof BaseUIDialog.Close>;
+export type BaseDialogProps = ComponentPropsWithoutRef<typeof BaseUIDialog.Root>;
+export type DialogTriggerProps = ComponentPropsWithoutRef<typeof BaseUIDialog.Trigger>;
+export type DialogPortalProps = ComponentPropsWithoutRef<typeof BaseUIDialog.Portal>;
+export type DialogBackdropProps = ComponentPropsWithoutRef<typeof BaseUIDialog.Backdrop>;
+export type DialogHeaderProps = HTMLAttributes<HTMLDivElement>;
+export type DialogFooterProps = HTMLAttributes<HTMLDivElement>;
+export type DialogTitleProps = ComponentPropsWithoutRef<typeof BaseUIDialog.Title>;
+export type DialogDescriptionProps = ComponentPropsWithoutRef<typeof BaseUIDialog.Description>;
+export type DialogCloseProps = ComponentPropsWithoutRef<typeof BaseUIDialog.Close>;
 
 export interface DialogContentProps
-  extends React.ComponentPropsWithoutRef<typeof BaseUIDialog.Popup>,
+  extends ComponentPropsWithoutRef<typeof BaseUIDialog.Popup>,
     VariantProps<typeof dialogContentVariants> {
   /**
    * آیا دکمه ضربدر بستن نمایش داده شود؟
@@ -47,7 +47,7 @@ export interface DialogContentProps
   /**
    * کانتینر پورتال سفارشی
    */
-  container?: HTMLElement | React.RefObject<HTMLElement | null> | null;
+  container?: HTMLElement | RefObject<HTMLElement | null> | null;
 }
 
 // تایپ کامپوننت اصلی و سطح بالا (Dialog)
@@ -55,23 +55,23 @@ export interface DialogProps extends BaseDialogProps {
   /**
    * المنتی که با کلیک روی آن دیالوگ باز می‌شود (اختیاری)
    */
-  trigger?: React.ReactNode;
+  trigger?: ReactNode;
   /**
    * عنوان دیالوگ
    */
-  title?: React.ReactNode;
+  title?: ReactNode;
   /**
    * توضیحات دیالوگ
    */
-  description?: React.ReactNode;
+  description?: ReactNode;
   /**
    * بخش دکمه‌ها یا محتوای فوتر
    */
-  footer?: React.ReactNode;
+  footer?: ReactNode;
   /**
    * محتوای اصلی داخل دیالوگ
    */
-  children?: React.ReactNode;
+  children?: ReactNode;
   /**
    * سایز دیالوگ
    * @default 'default'

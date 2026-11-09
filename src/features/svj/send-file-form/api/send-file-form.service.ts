@@ -45,9 +45,6 @@ export const sendFileFormService = {
     }
 
     return http.post<CheckStructureResult>("/api/SalaryPay/fileCheck", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
       showSuccessToast: true,
       showErrorToast: true,
     });
@@ -68,9 +65,6 @@ export const sendFileFormService = {
     formData.append("file", payload.file);
 
     return http.post<void>("/api/Svj/SubmitSendFile", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
       showSuccessToast: true,
       showErrorToast: true,
     });
@@ -87,9 +81,6 @@ export const sendFileFormService = {
     formData.append("Otp", payload.Otp);
 
     return http.post<void>("/api/SalaryPay/Register", formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
       showSuccessToast: true,
       showErrorToast: true,
     });

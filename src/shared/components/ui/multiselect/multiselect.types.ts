@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ReactNode } from "react";
 import type { ComponentSize, ComponentVariant } from "@/shared/types/ui.types";
 
 export interface MultiSelectOption {
@@ -42,7 +42,7 @@ export interface SimplifiedMultiSelectProps {
 
   // Options & Visuals
   options?: MultiSelectOptions;
-  iconStart?: React.ReactNode;
+  iconStart?: ReactNode;
   emptyText?: string;
 
   // Search feature

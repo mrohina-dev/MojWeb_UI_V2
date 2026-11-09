@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 
 import { cn } from '@/shared/lib/utils';
@@ -7,26 +7,26 @@ import type { SimpleTooltipProps, TooltipContentProps } from './tooltip.types';
 import { tooltipVariants } from './tooltip.variants';
 
 export const TooltipProvider = (
-  props: React.ComponentPropsWithoutRef<typeof BaseTooltip.Provider>
+  props: ComponentPropsWithoutRef<typeof BaseTooltip.Provider>
 ) => <BaseTooltip.Provider {...props} />;
 TooltipProvider.displayName = 'TooltipProvider';
 
 export const Tooltip = (
-  props: React.ComponentPropsWithoutRef<typeof BaseTooltip.Root>
+  props: ComponentPropsWithoutRef<typeof BaseTooltip.Root>
 ) => <BaseTooltip.Root {...props} />;
 Tooltip.displayName = 'Tooltip';
 
 export const TooltipTrigger = (
-  props: React.ComponentPropsWithoutRef<typeof BaseTooltip.Trigger>
+  props: ComponentPropsWithoutRef<typeof BaseTooltip.Trigger>
 ) => <BaseTooltip.Trigger {...props} />;
 TooltipTrigger.displayName = 'TooltipTrigger';
 
 export const TooltipPortal = (
-  props: React.ComponentPropsWithoutRef<typeof BaseTooltip.Portal>
+  props: ComponentPropsWithoutRef<typeof BaseTooltip.Portal>
 ) => <BaseTooltip.Portal {...props} />;
 TooltipPortal.displayName = 'TooltipPortal';
 
-export const TooltipContent = React.forwardRef<
+export const TooltipContent = forwardRef<
   HTMLDivElement,
   TooltipContentProps
 >(

@@ -1,10 +1,10 @@
-import * as React from 'react';
+import { createContext, useContext } from 'react';
 import type { PageHeaderContextType } from './PageHeader.type';
 
-export const PageHeaderContext = React.createContext<PageHeaderContextType | null>(null);
+export const PageHeaderContext = createContext<PageHeaderContextType | null>(null);
 
 export function usePageHeader(): PageHeaderContextType {
-  const context = React.useContext(PageHeaderContext);
+  const context = useContext(PageHeaderContext);
   if (!context) {
     throw new Error('usePageHeader must be used within a PageHeaderProvider');
   }

@@ -23,12 +23,12 @@ export const cardVariants = cva(
           "bg-destructive-50 border-destructive-500/30 text-foreground hover:border-destructive-500/50 shadow-destructive-500/5",
       },
       size: {
-        xs: "p-3 space-y-3 text-xs",
-        sm: "p-4 space-y-3.5 text-xs sm:text-sm",
-        default: "p-5 space-y-4 text-sm",
-        lg: "p-6 space-y-5 text-base",
-        xl: "p-8 space-y-6 text-base",
-        full: "p-6 md:p-8 space-y-6 w-full min-h-full",
+        xs: "p-2.5 space-y-2.5 text-xs",
+        sm: "p-3 space-y-3.5 text-xs sm:text-sm",
+        default: "p-4 space-y-4 text-sm",
+        lg: "p-5 space-y-5 text-base",
+        xl: "p-6 space-y-6 text-base",
+        full: "p-6 md:p-7 space-y-6 w-full min-h-full",
       },
     },
     defaultVariants: {
@@ -75,7 +75,7 @@ export const cardHeaderVariants = cva(
 );
 
 export const cardIconContainerVariants = cva(
-  "flex size-9 shrink-0 items-center justify-center rounded-lg border transition-all duration-200",
+  "flex shrink-0 items-center justify-center border transition-all duration-200",
   {
     variants: {
       variant: {
@@ -92,9 +92,56 @@ export const cardIconContainerVariants = cva(
         destructive:
           "bg-destructive-200 border-destructive-500/30 text-destructive-700",
       },
+      size: {
+        xs: "size-7 rounded-md",
+        sm: "size-8 rounded-lg",
+        default: "size-9 rounded-lg",
+        lg: "size-10 rounded-xl",
+        xl: "size-12 rounded-xl",
+        full: "size-12 rounded-xl",
+      },
     },
     defaultVariants: {
       variant: "default",
+      size: "default",
+    },
+  }
+);
+
+export const cardTitleVariants = cva(
+  "font-semibold text-foreground truncate",
+  {
+    variants: {
+      size: {
+        xs: "text-xs font-medium",
+        sm: "text-xs sm:text-sm font-semibold",
+        default: "text-sm font-semibold",
+        lg: "text-base font-semibold",
+        xl: "text-lg font-bold",
+        full: "text-lg font-bold",
+      },
+    },
+    defaultVariants: {
+      size: "default",
+    },
+  }
+);
+
+export const cardDescriptionVariants = cva(
+  "text-muted-foreground leading-relaxed",
+  {
+    variants: {
+      size: {
+        xs: "text-[11px]",
+        sm: "text-xs",
+        default: "text-xs sm:text-sm",
+        lg: "text-sm",
+        xl: "text-sm sm:text-base",
+        full: "text-sm sm:text-base",
+      },
+    },
+    defaultVariants: {
+      size: "default",
     },
   }
 );

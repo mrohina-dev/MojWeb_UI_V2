@@ -1,11 +1,11 @@
 "use client";
 
-import * as React from "react";
+import { forwardRef } from "react";
 import { cn } from "@/shared/lib/utils";
 import { useCarousel } from "./carousel.context";
 import type { CarouselImageProps } from "./carousel.types";
 
-export const CarouselImage = React.forwardRef<HTMLImageElement, CarouselImageProps>(
+export const CarouselImage = forwardRef<HTMLImageElement, CarouselImageProps>(
     ({ className, containerClassName, alt = "", ...props }, ref) => {
         const { imageFit, imageBackground } = useCarousel();
         const isContain = imageFit === "contain";

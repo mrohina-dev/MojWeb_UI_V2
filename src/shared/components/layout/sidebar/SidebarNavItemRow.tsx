@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
 import { useSidebar } from './useSidebar';
@@ -37,7 +37,7 @@ export function SidebarNavItemRow({
 
   const isActive = Boolean(item.path && currentPath === item.path);
 
-  const isChildActive = React.useMemo(() => {
+  const isChildActive = useMemo(() => {
     if (!hasChildren || !currentPath) return false;
     const checkActive = (children: SidebarNavItem[]): boolean =>
       children.some(
@@ -47,8 +47,8 @@ export function SidebarNavItemRow({
     return checkActive(item.children!);
   }, [hasChildren, currentPath, item.children]);
 
-  const [openState, setOpenState] = React.useState<boolean>(isChildActive);
-  const [prevChildActive, setPrevChildActive] = React.useState<boolean>(isChildActive);
+  const [openState, setOpenState] = useState<boolean>(isChildActive);
+  const [prevChildActive, setPrevChildActive] = useState<boolean>(isChildActive);
 
   if (prevChildActive !== isChildActive) {
     setPrevChildActive(isChildActive);

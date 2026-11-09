@@ -96,9 +96,9 @@ export const clearSessionCookies = (): void => {
     .map((cookie) => cookie.split("=")[0]?.trim())
     .filter((name): name is string => Boolean(name))
     .forEach((name) => {
-      document.cookie = `${name}=; ${expired}; path=/`;
-      document.cookie = `${name}=; ${expired}; path=/; SameSite=Lax`;
-      document.cookie = `${name}=; ${expired}; path=/; domain=${window.location.hostname}`;
+      document.cookie = `${name}=; path=/; ${expired}`;
+      document.cookie = `${name}=; path=/; domain=${window.location.hostname}; ${expired}`;
+      document.cookie = `${name}=; path=/; domain=.${window.location.hostname}; ${expired}`;
     });
 };
 
@@ -208,6 +208,9 @@ const handleSessionExpired = async (
 
 axiosInstance.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
+    if (config.data instanceof FormData) {
+      config.headers.setContentType(false);
+    }
     // برای اندپوینت‌های عمومی لاگین و کپچا هدر Authorization ارسال نشود
     if (isPublicAuthEndpoint(config.url)) {
       if (config.headers) {
@@ -231,8 +234,31 @@ axiosInstance.interceptors.request.use(
 
 axiosInstance.interceptors.response.use(
   async (response: AxiosResponse) => {
+    // اگر پاسخ از نوع Blob یا responseType برابر blob باشد
     if (response.data instanceof Blob || response.config.responseType === "blob") {
-      return response;
+      const blob = response.data as Blob;
+      const isJsonBlob =
+        blob.type.includes("application/json") ||
+        blob.type.includes("text/json") ||
+        blob.type.includes("text/plain");
+
+      if (isJsonBlob) {
+        try {
+          const text = await blob.text();
+          const cleanText = text.trim();
+          if (cleanText.startsWith("{") && cleanText.endsWith("}")) {
+            // تبدیل داده به جیسون واقعی برای اجرای خط به خط منطق نرمال‌سازی در ادامه
+            response.data = JSON.parse(cleanText);
+          } else {
+            return response;
+          }
+        } catch {
+          return response;
+        }
+      } else {
+        // فایل باینری واقعی (مثل application/pdf) دریافت شده است
+        return response;
+      }
     }
 
     const normalized = normalizeResponse(response.data);
@@ -268,20 +294,41 @@ axiosInstance.interceptors.response.use(
   },
 
   /* =========================================================================
-     3. Error Interceptor — خطاهای شبکه و HTTP
+     3. Error Interceptor — خطاهای شبکه و HTTP (4xx / 5xx)
      ========================================================================= */
   async (error: AxiosError<BackendResponse>) => {
     const originalRequest = error.config as InternalAxiosRequestConfig | undefined;
 
-    if (error.response?.status === 401 && originalRequest) {
-      return handleUnauthorizedFlow(originalRequest);
+    let rawData: unknown = error.response?.data;
+
+    // اگر پاسخ خطا در قالب Blob بازگشته باشد (به دلیل responseType: "blob")
+    if (rawData instanceof Blob) {
+      try {
+        const text = await rawData.text();
+        const cleanText = text.trim();
+        if (cleanText.startsWith("{")) {
+          rawData = JSON.parse(cleanText);
+        } else if (cleanText) {
+          rawData = { message: cleanText };
+        }
+      } catch {
+        // نادیده گرفتن در صورت خطا در تبدیل
+      }
     }
 
-    const errorPayload = error.response?.data as Record<string, unknown> | undefined;
+    // نرمال‌سازی محتوای خطای سرور
+    const normalized = normalizeResponse(rawData);
+
+    // اگر وضعیت HTTP 401 باشد یا کد وضعیت بیزنسی سرور 1401 یا 1402 باشد
+    if (
+      (error.response?.status === 401 || isSessionExpiredCode(normalized.statusCode)) &&
+      originalRequest
+    ) {
+      return handleUnauthorizedFlow(originalRequest, normalized.message);
+    }
 
     const message =
-      (typeof errorPayload?.message === "string" && errorPayload.message) ||
-      (typeof errorPayload?.Message === "string" && errorPayload.Message) ||
+      normalized.message ||
       "ارتباط با سرور برقرار نشد. لطفاً وضعیت شبکه را بررسی کنید.";
 
     if (originalRequest?.showErrorToast !== false) {
@@ -291,8 +338,10 @@ axiosInstance.interceptors.response.use(
     return Promise.reject(
       createApiError(
         message,
-        error.response?.status ?? 0,
-        error.response?.data
+        normalized.statusCode !== 0
+          ? normalized.statusCode
+          : (error.response?.status ?? 0),
+        normalized.data ?? rawData
       )
     );
   }
@@ -389,10 +438,10 @@ async function handleUnauthorizedFlow(
     const apiErr = isApiError(refreshErr)
       ? refreshErr
       : createApiError(
-          "اعتبار نشست شما به پایان رسید.",
-          1401,
-          refreshErr
-        );
+        "اعتبار نشست شما به پایان رسید.",
+        1401,
+        refreshErr
+      );
 
     processQueue(apiErr, null);
     void handleSessionExpired(

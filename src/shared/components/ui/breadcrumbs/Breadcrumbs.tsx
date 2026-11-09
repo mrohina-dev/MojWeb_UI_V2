@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, MoreHorizontal } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
@@ -9,7 +9,7 @@ import {
   breadcrumbsSeparatorVariants,
 } from './Breadcrumbs.variants';
 
-const Breadcrumbs = React.forwardRef<HTMLElement, BreadcrumbsProps>(
+const Breadcrumbs = forwardRef<HTMLElement, BreadcrumbsProps>(
   (
     {
       items,

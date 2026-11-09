@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type { FC } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import { Dialog, DialogClose } from '@/shared/components/ui/dialog';
 import type { ConfirmDialogProps, ConfirmVariant } from './confirm-dialog.types';
@@ -10,7 +10,7 @@ const variantToButtonVariant: Record<ConfirmVariant, ButtonProps['variant']> = {
   warning: 'secondary',
 };
 
-export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
+export const ConfirmDialog: FC<ConfirmDialogProps> = ({
   title = 'آیا از انجام این عملیات اطمینان دارید؟',
   description,
   message,

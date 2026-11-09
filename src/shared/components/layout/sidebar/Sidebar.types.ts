@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type { ComponentType, HTMLAttributes, ReactNode } from "react";
 
 export type SidebarState = 'expanded' | 'collapsed';
 export type SidebarVariant = 'default' | 'primary';
@@ -13,8 +13,8 @@ export type SidebarSubGroupStyle = 'line' | 'card';
  */
 export type SidebarIconType =
   | string
-  | React.ComponentType<{ className?: string }>
-  | React.ReactNode;
+  | ComponentType<{ className?: string }>
+  | ReactNode;
 
 export interface SidebarContextValue {
   state: SidebarState;
@@ -35,7 +35,7 @@ export interface SidebarProviderProps {
   collapseMode?: SidebarCollapseMode;
   storageKey?: string;
   subGroupStyle?: SidebarSubGroupStyle;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 export interface SidebarNavItem {
@@ -43,7 +43,7 @@ export interface SidebarNavItem {
   title: string;
   icon?: SidebarIconType;
   path?: string;
-  badge?: string | number | React.ReactNode;
+  badge?: string | number | ReactNode;
   badgeVariant?:
     | 'primary'
     | 'secondary'
@@ -70,22 +70,22 @@ export interface SidebarRawModuleConfig {
   groups: SidebarNavGroup[];
 }
 
-export interface SidebarProps extends React.HTMLAttributes<HTMLElement> {
+export interface SidebarProps extends HTMLAttributes<HTMLElement> {
   variant?: SidebarVariant;
   collapseMode?: SidebarCollapseMode;
   subGroupStyle?: SidebarSubGroupStyle;
   showToggle?: boolean;
   headerTitle?: string;
   headerIcon?: SidebarIconType;
-  headerExtra?: React.ReactNode;
-  footer?: React.ReactNode;
+  headerExtra?: ReactNode;
+  footer?: ReactNode;
   footerClassName?: string;
   groups?: SidebarNavGroup[];
   /** پشتیبانی مستقیم از JSON خام بک‌اند */
   rawConfig?: SidebarRawModuleConfig | Record<string, SidebarRawModuleConfig>;
   activeModuleKey?: string;
   /** دیکشنری سفارشی آیکون‌ها برای مپ کردن رشته‌ها */
-  customIconMap?: Record<string, React.ComponentType<{ className?: string }>>;
+  customIconMap?: Record<string, ComponentType<{ className?: string }>>;
   currentPath?: string;
   onNavigate?: (item: SidebarNavItem) => void;
 }
@@ -103,5 +103,5 @@ export interface SidebarNavItemRowProps {
   currentPath?: string;
   onNavigate?: (item: SidebarNavItem) => void;
   level?: number;
-  customIconMap?: Record<string, React.ComponentType<{ className?: string }>>;
+  customIconMap?: Record<string, ComponentType<{ className?: string }>>;
 }

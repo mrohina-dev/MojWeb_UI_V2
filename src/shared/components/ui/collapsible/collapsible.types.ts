@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import type { Collapsible as BaseUICollapsible } from "@base-ui/react/collapsible";
 
 // TODO: add from global type
@@ -12,7 +12,7 @@ export type CollapsibleVariant =
   | "ghost";
 
 export interface BaseCollapsibleProps
-  extends React.ComponentPropsWithoutRef<typeof BaseUICollapsible.Root> {
+  extends ComponentPropsWithoutRef<typeof BaseUICollapsible.Root> {
   size?: ComponentSize;
   variant?: CollapsibleVariant;
   /**
@@ -23,7 +23,7 @@ export interface BaseCollapsibleProps
 }
 
 export interface BaseCollapsibleTriggerProps
-  extends React.ComponentPropsWithoutRef<typeof BaseUICollapsible.Trigger> {
+  extends ComponentPropsWithoutRef<typeof BaseUICollapsible.Trigger> {
   /**
    * نمایش یا عدم نمایش آیکون پیش‌فرض وضعیت (Chevron)
    * @default true
@@ -31,7 +31,7 @@ export interface BaseCollapsibleTriggerProps
   showChevron?: boolean;
 }
 
-export type BaseCollapsibleContentProps = React.ComponentPropsWithoutRef<
+export type BaseCollapsibleContentProps = ComponentPropsWithoutRef<
   typeof BaseUICollapsible.Panel
 >;
 
@@ -48,11 +48,11 @@ export interface CollapsibleProps extends Omit<BaseCollapsibleProps, "title"> {
   /**
    * عنوان یا المانی که داخل Trigger قرار می‌گیرد
    */
-  title: React.ReactNode;
+  title: ReactNode;
   /**
    * آیکون یا نشان اختیاری در کنار عنوان
    */
-  icon?: React.ReactNode;
+  icon?: ReactNode;
   /**
    * نمایش یا عدم نمایش آیکون Chevron در دکمه بازکننده
    * @default true

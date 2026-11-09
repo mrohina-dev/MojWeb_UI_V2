@@ -20,7 +20,7 @@ export const buttonVariants = cva(
         warning:
           "bg-warning-500 text-foreground shadow-sm hover:bg-warning-600 active:bg-warning-700",
         lightPrimary:
-          "bg-primary-50 text-primary-700 shadow-xs hover:bg-primary-100 active:bg-primary-200",
+          "bg-primary-200/70 text-primary-700 shadow-xs hover:bg-primary-200/90 active:bg-primary-200",
         muted:
           "bg-muted text-muted-foreground shadow-xs hover:bg-muted/80 active:bg-muted/70",
         link:

@@ -1,10 +1,10 @@
-import * as React from "react";
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import Input from "./input";
 import { Mail, User, Info, Check, Search, X } from "lucide-react";
 
 /**
- * کامپوننت Input با پشتیبانی از سیستم فرم، مدیریت لیبل و ارور، آیکون‌های RTL،
+ * کامپوننت Input با پشتیبانی از سیستم فرم، مدیریت لیبل و ارور، آیکون‌های RTL/LTR،
  * و قابلیت استفاده فشرده درون سلول‌ها و فیلترهای جدول (Plain & Inline).
  */
 const meta: Meta<typeof Input> = {
@@ -15,6 +15,14 @@ const meta: Meta<typeof Input> = {
     layout: "centered",
   },
   argTypes: {
+    dir: {
+      control: "select",
+      options: ["rtl", "ltr"],
+      description: "جهت چیدمان ورودی (پشتیبانی کامل از RTL و LTR)",
+      table: {
+        defaultValue: { summary: "rtl" },
+      },
+    },
     type: {
       control: "select",
       options: ["text", "email", "password", "number", "tel", "url"],
@@ -68,11 +76,11 @@ const meta: Meta<typeof Input> = {
     },
     iconStart: {
       control: false,
-      description: "آیکون یا المنت سمت راست (در حالت RTL)",
+      description: "آیکون یا المنت در سمت شروع (در RTL راست، در LTR چپ)",
     },
     iconEnd: {
       control: false,
-      description: "آیکون یا المنت سمت چپ (در حالت RTL)",
+      description: "آیکون یا المنت در سمت پایان (در RTL چپ، در LTR راست)",
     },
   },
 };
@@ -127,7 +135,7 @@ export const Disabled: Story = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*                  ۵. آیکون در سمت شروع (Right Icon in RTL)                   */
+/*                  ۵. آیکون در سمت شروع (Right in RTL, Left in LTR)          */
 /* -------------------------------------------------------------------------- */
 export const WithIconStart: Story = {
   args: {
@@ -139,7 +147,7 @@ export const WithIconStart: Story = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*                   ۶. آیکون در سمت پایان (Left Icon in RTL)                  */
+/*                   ۶. آیکون در سمت پایان (Left in RTL, Right in LTR)         */
 /* -------------------------------------------------------------------------- */
 export const WithIconEnd: Story = {
   args: {
@@ -168,7 +176,7 @@ export const WithBothIcons: Story = {
 /* -------------------------------------------------------------------------- */
 export const Sizes: Story = {
   render: (args) => (
-    <div className="flex flex-col gap-4 w-72">
+    <div className="flex flex-col gap-4 w-80">
       <Input
         {...args}
         size="xs"
@@ -276,12 +284,45 @@ export const TableInlineEditing: Story = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*                     ۱۱. شبیه‌سازی فرم و اعتبارسنجی (Controlled)             */
+/*                 ۱۱. مقایسه جهت‌ها (RTL vs LTR Direction Comparison)       */
+/* -------------------------------------------------------------------------- */
+export const DirectionComparison: Story = {
+  render: () => (
+    <div className="flex flex-col gap-8 w-80">
+      <div className="flex flex-col gap-3 p-4 border border-border rounded-lg bg-card">
+        <span className="text-xs font-bold text-muted-foreground">RTL Mode (فارسی - پیش‌فرض):</span>
+        <Input
+          dir="rtl"
+          label="نام و نام خانوادگی"
+          placeholder="مثلاً: علی رضایی"
+          helperText="لطفاً نام خود را وارد کنید."
+          iconStart={<User className="size-4" />}
+          iconEnd={<Mail className="size-4" />}
+        />
+      </div>
+
+      <div className="flex flex-col gap-3 p-4 border border-border rounded-lg bg-card">
+        <span className="text-xs font-bold text-muted-foreground">LTR Mode (English):</span>
+        <Input
+          dir="ltr"
+          label="Full Name"
+          placeholder="e.g. John Doe"
+          helperText="Please enter your name."
+          iconStart={<User className="size-4" />}
+          iconEnd={<Mail className="size-4" />}
+        />
+      </div>
+    </div>
+  ),
+};
+
+/* -------------------------------------------------------------------------- */
+/*                     ۱۲. شبیه‌سازی فرم و اعتبارسنجی (Controlled)             */
 /* -------------------------------------------------------------------------- */
 export const ControlledExample: Story = {
   render: () => {
-    const [value, setValue] = React.useState("");
-    const [touched, setTouched] = React.useState(false);
+    const [value, setValue] = useState("");
+    const [touched, setTouched] = useState(false);
 
     const isInvalid = touched && value.trim().length < 3;
 

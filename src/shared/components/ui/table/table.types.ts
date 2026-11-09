@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import type { VariantProps } from "class-variance-authority";
 import type { tableVariants } from "./table.variants";
 
@@ -21,8 +21,8 @@ export interface FilterState {
 
 export interface TableColumn<T> {
     key: string;
-    header: React.ReactNode;
-    cell?: (item: T, index: number) => React.ReactNode;
+    header: ReactNode;
+    cell?: (item: T, index: number) => ReactNode;
     sortable?: boolean;
     filterable?: boolean;
     filterPlaceholder?: string;
@@ -40,7 +40,7 @@ export interface PaginationState {
 }
 
 export interface TableRootProps<T>
-    extends Omit<React.HTMLAttributes<HTMLDivElement>, "children">,
+    extends Omit<HTMLAttributes<HTMLDivElement>, "children">,
     VariantProps<typeof tableVariants> {
     data?: readonly T[] | null;
     columns: TableColumn<T>[];
@@ -55,16 +55,17 @@ export interface TableRootProps<T>
     // Loading & Empty state
     isLoading?: boolean;
     loadingRows?: number;
-    emptyText?: React.ReactNode;
+    emptyText?: ReactNode;
 
     // Row Index
     showRowIndex?: boolean;
-    rowIndexHeader?: React.ReactNode;
+    rowIndexHeader?: ReactNode;
 
     // Row Selection
     selectable?: boolean;
     multiSelect?: boolean;
     selectedRowKeys?: (string | number)[];
+    selectAllAcrossPages?: boolean;
     defaultSelectedRowKeys?: (string | number)[];
     onSelectionChange?: (selectedKeys: (string | number)[], selectedRows: T[]) => void;
 
@@ -99,6 +100,6 @@ export interface TableRootProps<T>
     // Dimensions & Header
     maxHeight?: string | number;
     stickyHeader?: boolean;
-    children?: React.ReactNode;
-    emptyPlaceholder?: React.ReactNode;
+    children?: ReactNode;
+    emptyPlaceholder?: ReactNode;
 }

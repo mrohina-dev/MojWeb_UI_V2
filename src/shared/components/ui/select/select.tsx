@@ -1,4 +1,4 @@
-import * as React from "react";
+import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ComponentRef, type FC } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Check, ChevronDown, ChevronUp, Loader2, Search } from "lucide-react";
 
@@ -27,8 +27,8 @@ import type {
     SimplifiedSelectProps,
 } from "./select.types";
 
-const SelectSizeContext = React.createContext<SelectSize>("default");
-const useSelectSize = () => React.useContext(SelectSizeContext);
+const SelectSizeContext = createContext<SelectSize>("default");
+const useSelectSize = () => useContext(SelectSizeContext);
 
 function isSelectOptionGroup(
     item: SelectOption | SelectOptionGroup
@@ -74,7 +74,7 @@ const EMPTY_OPTIONS: SelectOptions = [];
 
 // ---------------- Compound Components ----------------
 
-export const SelectRoot: React.FC<SelectRootProps> = ({
+export const SelectRoot: FC<SelectRootProps> = ({
     children,
     size = "default",
     ...props
@@ -87,8 +87,8 @@ export const SelectRoot: React.FC<SelectRootProps> = ({
 };
 SelectRoot.displayName = "SelectRoot";
 
-export const SelectTrigger = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Trigger>,
+export const SelectTrigger = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Trigger>,
     SelectTriggerProps
 >(
     (
@@ -131,8 +131,8 @@ export const SelectTrigger = React.forwardRef<
 );
 SelectTrigger.displayName = "SelectTrigger";
 
-export const SelectValue = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Value>,
+export const SelectValue = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Value>,
     SelectValueProps
 >(({ className, ...props }, ref) => {
     return (
@@ -145,8 +145,8 @@ export const SelectValue = React.forwardRef<
 });
 SelectValue.displayName = "SelectValue";
 
-export const SelectIcon = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Icon>,
+export const SelectIcon = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Icon>,
     SelectIconProps
 >(({ className, ...props }, ref) => {
     return (
@@ -159,8 +159,8 @@ export const SelectIcon = React.forwardRef<
 });
 SelectIcon.displayName = "SelectIcon";
 
-export const SelectGroup = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Group>,
+export const SelectGroup = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Group>,
     SelectGroupProps
 >(({ className, ...props }, ref) => {
     return (
@@ -173,8 +173,8 @@ export const SelectGroup = React.forwardRef<
 });
 SelectGroup.displayName = "SelectGroup";
 
-export const SelectGroupLabel = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.GroupLabel>,
+export const SelectGroupLabel = forwardRef<
+    ComponentRef<typeof SelectPrimitive.GroupLabel>,
     SelectGroupLabelProps
 >(({ className, ...props }, ref) => {
     return (
@@ -190,8 +190,8 @@ export const SelectGroupLabel = React.forwardRef<
 });
 SelectGroupLabel.displayName = "SelectGroupLabel";
 
-export const SelectSeparator = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Separator>,
+export const SelectSeparator = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Separator>,
     SelectSeparatorProps
 >(({ className, ...props }, ref) => {
     return (
@@ -204,8 +204,8 @@ export const SelectSeparator = React.forwardRef<
 });
 SelectSeparator.displayName = "SelectSeparator";
 
-export const SelectContent = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Popup>,
+export const SelectContent = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Popup>,
     SelectContentProps
 >(
     (
@@ -256,8 +256,8 @@ export const SelectContent = React.forwardRef<
 );
 SelectContent.displayName = "SelectContent";
 
-export const SelectItem = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Item>,
+export const SelectItem = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Item>,
     SelectItemProps
 >(({ className, children, size, ...props }, ref) => {
     const inheritedSize = useSelectSize();
@@ -307,8 +307,8 @@ const renderOptions = (options: SelectOptions) => {
     });
 };
 
-export const Select = React.forwardRef<
-    React.ComponentRef<typeof SelectPrimitive.Trigger>,
+export const Select = forwardRef<
+    ComponentRef<typeof SelectPrimitive.Trigger>,
     SimplifiedSelectProps
 >(
     (
@@ -344,21 +344,21 @@ export const Select = React.forwardRef<
         },
         ref
     ) => {
-        const generatedId = React.useId();
+        const generatedId = useId();
         const selectId = id || generatedId;
         const errorId = `${selectId}-error`;
         const helperId = `${selectId}-helper`;
 
         // مدیریت وضعیت جست‌وجو
-        const [rawQuery, setRawQuery] = React.useState("");
-        const [debouncedQuery, setDebouncedQuery] = React.useState("");
-        const [isOpen, setIsOpen] = React.useState(false);
-        const searchInputRef = React.useRef<HTMLInputElement>(null);
+        const [rawQuery, setRawQuery] = useState("");
+        const [debouncedQuery, setDebouncedQuery] = useState("");
+        const [isOpen, setIsOpen] = useState(false);
+        const searchInputRef = useRef<HTMLInputElement>(null);
 
         const isEffectivelyDisabled = Boolean(disabled || isLoading);
 
         // اعمال دیبانس تنها در صورت مقداردهی تایمر مثبت
-        React.useEffect(() => {
+        useEffect(() => {
             if (searchDebounceMs <= 0) return;
 
             const timer = setTimeout(() => {
@@ -382,7 +382,7 @@ export const Select = React.forwardRef<
         };
 
         // فوکوس روی اینپوت بعد از باز شدن منو
-        React.useEffect(() => {
+        useEffect(() => {
             if (isOpen && searchable) {
                 const timer = setTimeout(() => {
                     searchInputRef.current?.focus();
@@ -392,7 +392,7 @@ export const Select = React.forwardRef<
         }, [isOpen, searchable]);
 
         // فیلتر کردن بهینه گزینه‌ها
-        const filteredOptions = React.useMemo(() => {
+        const filteredOptions = useMemo(() => {
             if (!searchable || !effectiveQuery.trim()) {
                 return options;
             }
@@ -402,7 +402,7 @@ export const Select = React.forwardRef<
         const hasError = Boolean(error);
 
         // نگاشت بهینه بدون تولید آرایه واسطه
-        const labelMap = React.useMemo(() => {
+        const labelMap = useMemo(() => {
             const map = new Map<string, string>();
             for (const item of options) {
                 if (isSelectOptionGroup(item)) {
@@ -419,7 +419,7 @@ export const Select = React.forwardRef<
         const searchInputSize = size === "lg" ? "default" : "sm";
 
         // مدیریت تغییر مقدار سازگار با تایپ‌های Base-UI
-        const handleRootValueChange = React.useCallback(
+        const handleRootValueChange = useCallback(
             (val: unknown) => {
                 if (!onValueChange) return;
                 if (typeof val === "string") {

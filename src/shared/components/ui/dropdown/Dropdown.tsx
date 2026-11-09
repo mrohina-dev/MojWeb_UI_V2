@@ -1,4 +1,4 @@
-import * as React from "react";
+import { forwardRef, type ReactElement } from "react";
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover";
 import { cn } from "@/shared/lib/utils";
 import Button from "@/shared/components/ui/button";
@@ -18,11 +18,11 @@ export function DropdownRoot({ children, ...props }: DropdownRootProps) {
   return <PopoverPrimitive.Root {...props}>{children}</PopoverPrimitive.Root>;
 }
 
-export const DropdownTrigger = React.forwardRef<HTMLButtonElement, DropdownTriggerProps>(
+export const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
   ({ children, asChild = false, variant = "ghost", size = "default", ...props }, ref) => {
     if (asChild) {
       return (
-        <PopoverPrimitive.Trigger render={children as React.ReactElement} ref={ref} />
+        <PopoverPrimitive.Trigger render={children as ReactElement} ref={ref} />
       );
     }
 
@@ -39,7 +39,7 @@ export const DropdownTrigger = React.forwardRef<HTMLButtonElement, DropdownTrigg
 );
 DropdownTrigger.displayName = "DropdownTrigger";
 
-export const DropdownContent = React.forwardRef<HTMLDivElement, DropdownContentProps>(
+export const DropdownContent = forwardRef<HTMLDivElement, DropdownContentProps>(
   (
     {
       children,

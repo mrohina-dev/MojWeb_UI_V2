@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import type { BadgeVariantProps } from './Badge.variants';
 import type { ComponentSize } from '@/shared/types/ui.types';
 
@@ -9,12 +9,12 @@ export type BadgeVariant = NonNullable<BadgeVariantProps['variant']>;
 export type BadgePlacement = NonNullable<BadgeVariantProps['placement']>;
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>,
+  extends HTMLAttributes<HTMLSpanElement>,
     Omit<BadgeVariantProps, 'size'> {
   /**
    * محتوای سفارشی برچسب
    */
-  children?: React.ReactNode;
+  children?: ReactNode;
   /**
    * عدد شمارنده؛ اگر پاس داده شود کامپوننت رفتار شمارنده خواهد داشت
    */

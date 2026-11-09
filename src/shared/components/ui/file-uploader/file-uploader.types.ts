@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { InputHTMLAttributes, ReactNode, MouseEvent } from "react";
 import type { ButtonVariantProps } from "@/shared/components/ui/button";
 
 export type ComponentVariant =
@@ -33,7 +33,7 @@ export interface FileValidationError {
 
 export interface FileUploaderProps
   extends Omit<
-    React.InputHTMLAttributes<HTMLInputElement>,
+    InputHTMLAttributes<HTMLInputElement>,
     "size" | "value" | "defaultValue" | "type"
   > {
   /**
@@ -71,11 +71,11 @@ export interface FileUploaderProps
   /**
    * برچسب بالای فیلد
    */
-  label?: React.ReactNode;
+  label?: ReactNode;
   /**
    * متن راهنما در زیر فیلد
    */
-  helperText?: React.ReactNode;
+  helperText?: ReactNode;
   /**
    * پیام خطا
    */
@@ -130,11 +130,11 @@ export interface FileUploaderProps
   /**
    * آیکون ابتدایی سفارشی
    */
-  iconStart?: React.ReactNode;
+  iconStart?: ReactNode;
   /**
    * اسلات اکشن برای تزریق دکمه‌های دلخواه (مانند دکمه ارسال به سرور)
    */
-  actionSlot?: React.ReactNode | ((files: File[], currentFile?: File) => React.ReactNode);
+  actionSlot?: ReactNode | ((files: File[], currentFile?: File) => ReactNode);
   /**
    * رندر خالص بدون برچسب و پیام خطای بیرونی
    * @default false
@@ -167,17 +167,17 @@ export interface FileUploaderFilesListDialogProps {
   onPreviewFile: (file: File) => void;
   showPreviewButton?: boolean;
   showClearButton?: boolean;
-  actionSlot?: React.ReactNode | ((files: File[], currentFile?: File) => React.ReactNode);
+  actionSlot?: ReactNode | ((files: File[], currentFile?: File) => ReactNode);
   disabled?: boolean;
 }
 
 export interface FileUploaderItemListProps {
   files: File[];
-  onRemoveFile: (index: number, e?: React.MouseEvent) => void;
-  onPreviewFile: (file: File, e?: React.MouseEvent) => void;
+  onRemoveFile: (index: number, e?: MouseEvent) => void;
+  onPreviewFile: (file: File, e?: MouseEvent) => void;
   showPreviewButton?: boolean;
   showClearButton?: boolean;
-  actionSlot?: React.ReactNode | ((files: File[], currentFile?: File) => React.ReactNode);
+  actionSlot?: ReactNode | ((files: File[], currentFile?: File) => ReactNode);
   disabled?: boolean;
   className?: string;
 }

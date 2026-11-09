@@ -1,13 +1,13 @@
-import * as React from "react";
+import { forwardRef, type HTMLAttributes, type TdHTMLAttributes, type ThHTMLAttributes } from "react";
 import { cn } from "@/shared/lib/utils";
 import { tableContainerVariants } from "./table.variants";
 import type { TableVariant } from "./table.types";
 
-export interface TableContainerProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface TableContainerProps extends HTMLAttributes<HTMLDivElement> {
     variant?: TableVariant;
 }
 
-export const TableContainer = React.forwardRef<HTMLDivElement, TableContainerProps>(
+export const TableContainer = forwardRef<HTMLDivElement, TableContainerProps>(
     ({ className, variant = "default", ...props }, ref) => (
         <div
             ref={ref}
@@ -18,9 +18,9 @@ export const TableContainer = React.forwardRef<HTMLDivElement, TableContainerPro
 );
 TableContainer.displayName = "TableContainer";
 
-export const TableScrollWrapper = React.forwardRef<
+export const TableScrollWrapper = forwardRef<
     HTMLDivElement,
-    React.HTMLAttributes<HTMLDivElement>
+    HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
     <div
         ref={ref}
@@ -33,9 +33,9 @@ export const TableScrollWrapper = React.forwardRef<
 ));
 TableScrollWrapper.displayName = "TableScrollWrapper";
 
-export const TableHeader = React.forwardRef<
+export const TableHeader = forwardRef<
     HTMLTableSectionElement,
-    React.HTMLAttributes<HTMLTableSectionElement> & { sticky?: boolean }
+    HTMLAttributes<HTMLTableSectionElement> & { sticky?: boolean }
 >(({ className, sticky, ...props }, ref) => (
     <thead
         ref={ref}
@@ -49,9 +49,9 @@ export const TableHeader = React.forwardRef<
 ));
 TableHeader.displayName = "TableHeader";
 
-export const TableBody = React.forwardRef<
+export const TableBody = forwardRef<
     HTMLTableSectionElement,
-    React.HTMLAttributes<HTMLTableSectionElement>
+    HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
     <tbody
         ref={ref}
@@ -61,9 +61,9 @@ export const TableBody = React.forwardRef<
 ));
 TableBody.displayName = "TableBody";
 
-export const TableFooter = React.forwardRef<
+export const TableFooter = forwardRef<
     HTMLTableSectionElement,
-    React.HTMLAttributes<HTMLTableSectionElement>
+    HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
     <tfoot
         ref={ref}
@@ -76,9 +76,9 @@ export const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = "TableFooter";
 
-export const TableRow = React.forwardRef<
+export const TableRow = forwardRef<
     HTMLTableRowElement,
-    React.HTMLAttributes<HTMLTableRowElement> & {
+    HTMLAttributes<HTMLTableRowElement> & {
         selected?: boolean;
         clickable?: boolean;
     }
@@ -96,9 +96,9 @@ export const TableRow = React.forwardRef<
 ));
 TableRow.displayName = "TableRow";
 
-export const TableHead = React.forwardRef<
+export const TableHead = forwardRef<
     HTMLTableCellElement,
-    React.ThHTMLAttributes<HTMLTableCellElement> & {
+    ThHTMLAttributes<HTMLTableCellElement> & {
         align?: "right" | "center" | "left";
     }
 >(({ className, align = "right", ...props }, ref) => (
@@ -117,9 +117,9 @@ export const TableHead = React.forwardRef<
 ));
 TableHead.displayName = "TableHead";
 
-export const TableCell = React.forwardRef<
+export const TableCell = forwardRef<
     HTMLTableCellElement,
-    React.TdHTMLAttributes<HTMLTableCellElement> & {
+    TdHTMLAttributes<HTMLTableCellElement> & {
         align?: "right" | "center" | "left";
     }
 >(({ className, align = "right", ...props }, ref) => (

@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import {
   ShieldAlert,
@@ -480,9 +480,9 @@ export const PaginationUncontrolled: Story = {
 // -----------------------------------------------------------------------------
 // 4. صفحه‌بندی تحت کنترل (Pagination - Controlled)
 // -----------------------------------------------------------------------------
-function ControlledPaginationComponent(args: React.ComponentProps<typeof Table<UserItem>>) {
-  const [currentPage, setCurrentPage] = React.useState<number>(1);
-  const [pageSize, setPageSize] = React.useState<number>(5);
+function ControlledPaginationComponent(args: ComponentProps<typeof Table<UserItem>>) {
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(5);
 
   return (
     <div className="w-full max-w-5xl mx-auto p-4 space-y-3 bg-background">
@@ -528,8 +528,8 @@ export const PaginationControlled: Story = {
 // -----------------------------------------------------------------------------
 // 5. انتخاب تکی سطر (Single Select)
 // -----------------------------------------------------------------------------
-function SingleSelectionComponent(args: React.ComponentProps<typeof Table<UserItem>>) {
-  const [selectedKeys, setSelectedKeys] = React.useState<(string | number)[]>(["usr-2"]);
+function SingleSelectionComponent(args: ComponentProps<typeof Table<UserItem>>) {
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>(["usr-2"]);
 
   return (
     <div className="w-full max-w-5xl mx-auto p-4 space-y-4 bg-background">
@@ -568,8 +568,8 @@ export const SingleSelection: Story = {
 // -----------------------------------------------------------------------------
 // 6. انتخاب گروهی سطرها (Multi Select)
 // -----------------------------------------------------------------------------
-function MultiSelectionComponent(args: React.ComponentProps<typeof Table<UserItem>>) {
-  const [selectedKeys, setSelectedKeys] = React.useState<(string | number)[]>(["usr-2", "usr-3"]);
+function MultiSelectionComponent(args: ComponentProps<typeof Table<UserItem>>) {
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>(["usr-2", "usr-3"]);
 
   return (
     <div className="w-full max-w-5xl mx-auto p-4 space-y-4 bg-background">
@@ -608,8 +608,8 @@ export const MultiSelection: Story = {
 // -----------------------------------------------------------------------------
 // 7. تعاملی کامل (Full Featured)
 // -----------------------------------------------------------------------------
-function FullFeaturedComponent(args: React.ComponentProps<typeof Table<UserItem>>) {
-  const [selectedKeys, setSelectedKeys] = React.useState<(string | number)[]>(["usr-1"]);
+function FullFeaturedComponent(args: ComponentProps<typeof Table<UserItem>>) {
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>(["usr-1"]);
 
   return (
     <div className="w-full max-w-5xl mx-auto p-4 space-y-3 bg-background">

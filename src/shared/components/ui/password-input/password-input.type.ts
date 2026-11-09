@@ -1,4 +1,4 @@
-import * as React from "react";
+import type { ReactNode } from "react";
 import type { InputProps } from "../input";
 
 export interface PasswordInputProps extends Omit<InputProps, "type"> {
@@ -11,10 +11,10 @@ export interface PasswordInputProps extends Omit<InputProps, "type"> {
   /**
    * آیکون دلخواه برای حالت نمایش پسورد (EyeOpen)
    */
-  visibleIcon?: React.ReactNode;
+  visibleIcon?: ReactNode;
 
   /**
    * آیکون دلخواه برای حالت مخفی بودن پسورد (EyeOff / ClosedEye)
    */
-  hiddenIcon?: React.ReactNode;
+  hiddenIcon?: ReactNode;
 }

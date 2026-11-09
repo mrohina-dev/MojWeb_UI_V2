@@ -1,4 +1,4 @@
-import * as React from 'react';
+import { useCallback, useState } from 'react';
 import { cn } from '@/shared/lib/utils';
 import Header from '../Header';
 import ConfirmDialog from '@/shared/components/common/confirm-dialog';
@@ -14,9 +14,9 @@ export function AppShell({
   unreadMessagesCount = 0,
   unreadNotificationsCount = 0,
 }: AppShellProps) {
-  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = React.useState(false);
+  const [isLogoutDialogOpen, setIsLogoutDialogOpen] = useState(false);
 
-  const handleConfirmLogout = React.useCallback(async () => {
+  const handleConfirmLogout = useCallback(async () => {
     if (onLogout) {
       await onLogout();
     }

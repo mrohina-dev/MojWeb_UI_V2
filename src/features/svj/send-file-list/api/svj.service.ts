@@ -27,10 +27,6 @@ export const salaryPayService = {
 
     return http.post<null>('/api/SalaryPay/Cancel', formData, {
       showSuccessToast: true,
-      headers: {
-        // حذف Content-Type پیش‌فرض JSON تا مرورگر خودش multipart/form-data به همراه boundary بسازد
-        'Content-Type': 'multipart/form-data',
-      },
     });
   },
 
@@ -44,9 +40,6 @@ export const salaryPayService = {
 
     return http.post<null>('/api/SalaryPay/Confirm', formData, {
       showSuccessToast: true,
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
     });
   },
 
@@ -57,9 +50,6 @@ export const salaryPayService = {
     formData.append('index', "0");
 
     return http.post<SvjGetDataWithAcc[]>('/api/SalaryPay/GetDataWithAcc', formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-      },
     });
   },
 };

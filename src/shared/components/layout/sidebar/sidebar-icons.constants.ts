@@ -1,10 +1,10 @@
-import type * as React from 'react';
-import * as LucideIcons from 'lucide-react';
+import type { ComponentType } from 'react';
 
-// دیکشنری پیش‌فرض برای دسترسی سریع (O(1))
-export const DEFAULT_SIDEBAR_ICON_MAP: Record<
-  string,
-  React.ComponentType<{ className?: string }>
-> = {
-  ...LucideIcons, // شامل تمام آیکون‌های lucide-react بدون محدودیت!
-} as unknown as Record<string, React.ComponentType<{ className?: string }>>;
+export type SidebarIconComponent = ComponentType<{ className?: string }>;
+export type SidebarIconMap = Record<string, SidebarIconComponent>;
+
+/**
+ * نقشه پیش‌فرض خالی است تا هیچ ایمپورت ناخواسته‌ای به باندل تحمیل نشود.
+ * هر پروژه یا ماژول فقط آیکون‌های مصرفی خود را پاس می‌دهد.
+ */
+export const DEFAULT_SIDEBAR_ICON_MAP: SidebarIconMap = {};

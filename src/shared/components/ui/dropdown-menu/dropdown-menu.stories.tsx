@@ -1,4 +1,4 @@
-import * as React from 'react';
+import type { ReactNode } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   Archive,
@@ -169,7 +169,7 @@ export const Default: Story = {
 
 export const PlacementsSide: Story = {
   render: () => {
-    const sides: Array<{ side: 'top' | 'bottom' | 'left' | 'right'; label: string; icon: React.ReactNode }> = [
+    const sides: Array<{ side: 'top' | 'bottom' | 'left' | 'right'; label: string; icon: ReactNode }> = [
       { side: 'top', label: 'باز شدن به بالا (Top)', icon: <ArrowUp className="size-4" /> },
       { side: 'bottom', label: 'باز شدن به پایین (Bottom)', icon: <ArrowDown className="size-4" /> },
       { side: 'right', label: 'باز شدن به راست (Right)', icon: <ArrowRight className="size-4" /> },

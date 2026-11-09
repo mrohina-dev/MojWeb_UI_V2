@@ -1,5 +1,5 @@
+import { useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
-import * as React from 'react';
 import {
   getModuleNavigationConfig,
   type AppModuleKey,
@@ -42,7 +42,7 @@ function findBreadcrumbsPath(
 export function useRouteMetadata(moduleKey?: AppModuleKey): RouteMetadata {
   const { pathname } = useLocation();
 
-  return React.useMemo<RouteMetadata>(() => {
+  return useMemo<RouteMetadata>(() => {
     if (!moduleKey) return { title: undefined, breadcrumbs: [] };
 
     const config = getModuleNavigationConfig(moduleKey, {});

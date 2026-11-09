@@ -1,11 +1,11 @@
-import * as React from "react";
+import type { FC } from "react";
 import { File as FileIcon, Eye, X } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { formatFileSize, isPreviewableFile } from "./file-uploader.utils";
 import type { FileUploaderItemListProps } from "./file-uploader.types";
 
-export const FileUploaderItemList: React.FC<FileUploaderItemListProps> = ({
+export const FileUploaderItemList: FC<FileUploaderItemListProps> = ({
   files,
   onRemoveFile,
   onPreviewFile,

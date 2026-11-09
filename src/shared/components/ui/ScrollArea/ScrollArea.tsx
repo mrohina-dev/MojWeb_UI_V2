@@ -1,9 +1,9 @@
-import * as React from 'react';
+import { forwardRef, type CSSProperties } from 'react';
 import { cn } from '@/shared/lib/utils';
 import type { ScrollAreaProps } from './ScrollArea.types';
 import { scrollAreaVariants } from './ScrollArea.variants';
 
-export const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
+export const ScrollArea = forwardRef<HTMLDivElement, ScrollAreaProps>(
   (
     {
       children,
@@ -20,7 +20,7 @@ export const ScrollArea = React.forwardRef<HTMLDivElement, ScrollAreaProps>(
     },
     ref
   ) => {
-    const inlineStyles: React.CSSProperties = {
+    const inlineStyles: CSSProperties = {
       ...(maxHeight ? { maxHeight } : {}),
       ...(maxWidth ? { maxWidth } : {}),
       ...style,

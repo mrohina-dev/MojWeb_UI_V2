@@ -1,10 +1,10 @@
-import * as React from "react";
+import type { FC } from "react";
 import { Dialog } from "@/shared/components/ui/dialog";
 import { Files } from "lucide-react";
 import { FileUploaderItemList } from "./FileUploaderItemList";
 import type { FileUploaderFilesListDialogProps } from "./file-uploader.types";
 
-export const FileUploaderFilesListDialog: React.FC<
+export const FileUploaderFilesListDialog: FC<
   FileUploaderFilesListDialogProps
 > = ({
   open,
