@@ -7,9 +7,9 @@ import {
   mockDefaultSalaryDetails,
   mockFiles,
   mockPayTypes,
+  mockReportData,
   mockSalaryDetails,
 } from './salary-pay.data';
-
 
 export const salaryPayHandlers = [
   http.get('/api/SalaryPay/GetSendFileList', async ({ request }) => {
@@ -306,8 +306,6 @@ export const salaryPayHandlers = [
     }
   }),
 
-
-
   http.post('/api/Svj/SubmitSendFile', async ({ request }) => {
     await delay();
     try {
@@ -381,4 +379,151 @@ export const salaryPayHandlers = [
     });
   }),
 
+  http.post('/api/SalaryPay/GetReportData', async ({ request }) => {
+    await delay();
+
+    let formData: FormData;
+
+    try {
+      formData = await request.formData();
+    } catch {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'فرمت اطلاعات جستجو نامعتبر است.',
+        },
+        { status: 400 }
+      );
+    }
+
+    const getText = (key: string): string => {
+      const value = formData.get(key);
+      return typeof value === 'string' ? value.trim() : '';
+    };
+
+    const serial = getText('Serial');
+    const desAccNumber = getText('DesAccNumber');
+    const firstName = getText('FirstName').toLowerCase();
+    const lastName = getText('LastName').toLowerCase();
+    const vaziat = getText('Vaziat').toUpperCase();
+
+    if (!serial) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message: 'شماره سریال الزامی است.',
+        },
+        { status: 422 }
+      );
+    }
+
+    const results = mockReportData.filter((item) => {
+      if (item.serial !== serial) return false;
+
+      if (desAccNumber && item.desAccNumber !== desAccNumber) {
+        return false;
+      }
+
+      if (firstName && !item.firstName.toLowerCase().includes(firstName)) {
+        return false;
+      }
+
+      if (lastName && !item.lastName.toLowerCase().includes(lastName)) {
+        return false;
+      }
+
+      if (vaziat && item.paymentStatus.toUpperCase() !== vaziat) {
+        return false;
+      }
+
+      return true;
+    });
+
+    return HttpResponse.json({
+      data: results,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'اطلاعات گزارش با موفقیت دریافت شد.',
+    });
+  }),
+
+  http.post('/api/SalaryPay/GetVJReceipt', async ({ request }) => {
+    let formData: FormData;
+
+    try {
+      formData = await request.formData();
+    } catch {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'فرمت اطلاعات ارسالی نامعتبر است.',
+        },
+        { status: 400 }
+      );
+    }
+
+    const id = String(formData.get('Id') ?? '').trim();
+
+    if (!id) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message: 'شناسه رسید (Id) الزامی است.',
+        },
+        { status: 422 }
+      );
+    }
+
+    // ساخت محتوای استاندارد PDF نمونه
+    const textContent = `Receipt ID: ${id}`;
+    const streamContent = `BT\n/F1 14 Tf\n50 700 Td\n(${textContent}) Tj\nET`;
+    const streamLength = streamContent.length;
+
+    const samplePdf = `%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length ${streamLength} >>
+stream
+${streamContent}
+endstream
+endobj
+xref
+0 5
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000267 00000 n 
+trailer
+<< /Size 5 /Root 1 0 R >>
+startxref
+${338 + streamLength}
+%%EOF`;
+
+    // ارسال پاسخ به شکل Blob باینری کامل و استاندارد
+    const blob = new Blob([samplePdf], { type: 'application/pdf' });
+    return new HttpResponse(blob, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/pdf',
+        'Content-Disposition': `attachment; filename="receipt-${id}.pdf"`,
+      },
+    });
+  }),
 ];
