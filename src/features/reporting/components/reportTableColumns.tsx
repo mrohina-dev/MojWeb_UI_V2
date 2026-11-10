@@ -1,3 +1,4 @@
+
 import { Download, Eye } from "lucide-react";
 
 import Button from "@/shared/components/ui/button/button";
@@ -10,7 +11,7 @@ import type {
 } from "../types/report-data.types";
 
 export const getReportTableColumns = ({
-  loadingRowId = null,
+  loadingAction = null,
   onGetVJReceipt,
   onPreviewVJReceipt,
 }: ReportColumnsProps = {}): TableColumn<ReportDataItem>[] => [
@@ -62,7 +63,10 @@ export const getReportTableColumns = ({
     header: "عملیات",
     align: "center",
     cell: (row) => {
-      const isRowLoading = loadingRowId === row.transactionId;
+      const isThisRowLoading = loadingAction?.rowId === row.transactionId;
+      const isPreviewLoading = isThisRowLoading && loadingAction?.action === "preview";
+      const isDownloadLoading = isThisRowLoading && loadingAction?.action === "download";
+      const isAnyActionLoading = loadingAction !== null;
 
       return (
         <div className="flex items-center justify-center gap-1.5">
@@ -70,31 +74,29 @@ export const getReportTableColumns = ({
             type="button"
             outline
             size="xs"
+            shape="square"
+            iconOnly
             title="مشاهده رسید"
             stopPropagation
-            loading={isRowLoading}
-            disabled={loadingRowId !== null}
-            iconOnly
-            shape="square"
+            loading={isPreviewLoading}
+            disabled={isAnyActionLoading}
+            iconStart={<Eye className="size-4" />}
             onClick={() => onPreviewVJReceipt?.(row)}
-          >
-            <Eye className="size-4" />
-          </Button>
+          />
 
           <Button
             type="button"
             outline
             size="xs"
+            shape="square"
+            iconOnly
             title="دریافت رسید"
             stopPropagation
-            loading={isRowLoading}
-            disabled={loadingRowId !== null}
-            iconOnly
-            shape="square"
+            loading={isDownloadLoading}
+            disabled={isAnyActionLoading}
+            iconStart={<Download className="size-4" />}
             onClick={() => onGetVJReceipt?.(row)}
-          >
-            <Download className="size-4" />
-          </Button>
+          />
         </div>
       );
     },

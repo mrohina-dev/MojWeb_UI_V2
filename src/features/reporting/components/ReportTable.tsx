@@ -6,6 +6,7 @@ import { toast } from "@/shared/components/ui/sonner";
 import { handleDownloadResponse } from "@/shared/lib/file-download.utils";
 
 import type {
+  LoadingActionState,
   ReportDataItem,
   ReportTableProps,
 } from "../types/report-data.types";
@@ -17,16 +18,14 @@ export function ReportTable({
   isLoading = false,
   emptyText,
 }: ReportTableProps) {
-  const [loadingRowId, setLoadingRowId] = useState<number | null>(null);
+  const [loadingAction, setLoadingAction] = useState<LoadingActionState | null>(null);
 
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewFile, setPreviewFile] = useState<Blob | null>(null);
   const [activeRow, setActiveRow] = useState<ReportDataItem | null>(null);
 
-  const handleGetVJReceipt = async (
-    row: ReportDataItem,
-  ): Promise<void> => {
-    setLoadingRowId(row.transactionId);
+  const handleGetVJReceipt = async (row: ReportDataItem): Promise<void> => {
+    setLoadingAction({ rowId: row.transactionId, action: "download" });
 
     try {
       const response = await service.getVJReceipt({
@@ -40,7 +39,7 @@ export function ReportTable({
 
       await handleDownloadResponse(
         response,
-        `receipt-${row.transactionId}.pdf`,
+        `receipt-${row.transactionId}.pdf`
       );
 
       toast.success("رسید با موفقیت دانلود شد.");
@@ -48,14 +47,12 @@ export function ReportTable({
       console.error("Failed to download receipt:", error);
       toast.error("دریافت رسید با خطا مواجه شد. دوباره تلاش کنید.");
     } finally {
-      setLoadingRowId(null);
+      setLoadingAction(null);
     }
   };
 
-  const handlePreviewVJReceipt = async (
-    row: ReportDataItem,
-  ): Promise<void> => {
-    setLoadingRowId(row.transactionId);
+  const handlePreviewVJReceipt = async (row: ReportDataItem): Promise<void> => {
+    setLoadingAction({ rowId: row.transactionId, action: "preview" });
 
     try {
       const response = await service.getVJReceipt({
@@ -74,12 +71,12 @@ export function ReportTable({
       console.error("Failed to preview receipt:", error);
       toast.error("نمایش رسید با خطا مواجه شد. دوباره تلاش کنید.");
     } finally {
-      setLoadingRowId(null);
+      setLoadingAction(null);
     }
   };
 
   const columns = getReportTableColumns({
-    loadingRowId,
+    loadingAction,
     onGetVJReceipt: handleGetVJReceipt,
     onPreviewVJReceipt: handlePreviewVJReceipt,
   });
