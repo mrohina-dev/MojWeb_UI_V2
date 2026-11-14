@@ -1,49 +1,66 @@
 /**
  * دانلود عمومی فایل‌ها در مرورگر
- * پشتیبانی از: Blob خام، رشته Base64 (همراه یا بدون پیشوند data:url)، و Response Wrapperها
- * نکته: این تابع به صورت async عمل می‌کند تا فرآیند تبدیل Base64 بهینه انجام شود.
+ * پشتیبانی از Blob، ArrayBuffer، رشته Base64 و پاسخ‌های wrapper مانند AxiosResponse
  */
 export const handleDownloadResponse = async (
   response: unknown,
   fileName: string,
-  defaultMimeType: string = "application/pdf"
+  defaultMimeType = 'application/pdf',
 ): Promise<void> => {
-  if (!response) return;
+  if (response == null) return;
 
-  // ۱. Unwrap کردن در صورت وجود پاسخ Wrapper (مانند AxiosResponse)
-  if (typeof response === "object" && response !== null && "data" in response) {
-    return handleDownloadResponse((response as { data: unknown }).data, fileName, defaultMimeType);
+  // باز کردن wrapperهایی مانند AxiosResponse
+  if (
+    typeof response === 'object' &&
+    response !== null &&
+    'data' in response
+  ) {
+    return handleDownloadResponse(
+      response.data,
+      fileName,
+      defaultMimeType,
+    );
   }
 
-  let targetBlob: Blob;
+  let blob: Blob;
 
-  // ۲. مدیریت Blob مستقیم
   if (response instanceof Blob) {
-    targetBlob = response;
-  }
-  // ۳. مدیریت رشته Base64 (با استفاده از fetch برای پرفرمنس بالاتر)
-  else if (typeof response === "string") {
-    const sanitizedString = response.trim();
-    const base64Content = sanitizedString.includes(",") 
-      ? sanitizedString.split(",")[1] 
-      : sanitizedString;
+    blob = response;
+  } else if (response instanceof ArrayBuffer) {
+    blob = new Blob([response], { type: defaultMimeType });
+  } else if (typeof response === 'string') {
+    const value = response.trim();
+    const base64Content = value.includes(',')
+      ? value.slice(value.indexOf(',') + 1)
+      : value;
 
-    // استفاده از fetch برای تبدیل بومی و سریع Base64 به Blob
-    const responseData = await fetch(`data:${defaultMimeType};base64,${base64Content}`);
-    targetBlob = await responseData.blob();
+    const base64Response = await fetch(
+      `data:${defaultMimeType};base64,${base64Content}`,
+    );
+
+    if (!base64Response.ok) {
+      throw new Error('تبدیل فایل Base64 به Blob انجام نشد.');
+    }
+
+    blob = await base64Response.blob();
   } else {
-    throw new Error("فرمت داده دریافتی برای تولید فایل قابل شناسایی نیست.");
+    throw new Error('فرمت دادهٔ دریافتی برای دانلود قابل شناسایی نیست.');
   }
 
-  // ۴. ایجاد تریگر دانلود
-  const downloadUrl = URL.createObjectURL(targetBlob);
-  const linkElement = document.createElement("a");
-  linkElement.href = downloadUrl;
-  linkElement.download = fileName;
-  document.body.appendChild(linkElement);
-  linkElement.click();
-  document.body.removeChild(linkElement);
+  const downloadUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
 
-  // حذف ObjectURL با تأخیر بسیار کوتاه برای اطمینان از انجام دانلود در مرورگرهای مختلف
-  setTimeout(() => URL.revokeObjectURL(downloadUrl), 100);
+  try {
+    link.href = downloadUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+  } finally {
+    link.remove();
+
+    // کمی تأخیر برای اطمینان از شروع دانلود در مرورگر
+    window.setTimeout(() => {
+      URL.revokeObjectURL(downloadUrl);
+    }, 100);
+  }
 };

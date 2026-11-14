@@ -72,7 +72,7 @@ export const getReportTableColumns = ({
         <div className="flex items-center justify-center gap-1.5">
           <Button
             type="button"
-            outline
+            variant="secondary"
             size="xs"
             shape="square"
             iconOnly
