@@ -13,7 +13,7 @@ export const commonHandlers = [
   }),
 
   // ماک دانلود گزارش PDF
-  http.post('/api/Common/GetPdf', async ({ request }) => {
+  http.post('/api/Common/Getpdf', async ({ request }) => {
     await delay();
 
     const formData = await request.formData();

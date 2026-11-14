@@ -7,7 +7,7 @@ export const commonService = {
     formData.append('acc', payload.account);
     formData.append('serial', payload.serial);
 
-    return http.post<Blob>('/api/Common/GetPdf', formData, {
+    return http.post<Blob>('/api/Common/Getpdf', formData, {
       responseType: 'blob',
       headers: {
         'Content-Type': 'multipart/form-data',

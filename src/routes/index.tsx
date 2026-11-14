@@ -8,12 +8,18 @@ import ModuleLayout from '@/shared/components/layout/ModuleLayout';
 const HomePage = lazy(() => import('@/pages/home/HomePage'));
 const LoginPage = lazy(() => import('@/pages/login'));
 
+// Svj
 const SvjSendFileListPage = lazy(() => import('@/pages/svj/sendFileList'));
 const SvjMessagePage = lazy(() => import('@/pages/svj/Message'));
 const SvjNotificationPage = lazy(() => import('@/pages/svj/Notification'));
 const SvjSendFileFormPage = lazy(() => import('@/pages/svj/sendFileFormPage'));
+const SvjReportPage = lazy(() => import('@/pages/svj/reportPage'));
+// Paya
 const PayaListPage = lazy(() => import('@/pages/paya/list'));
+const PayaReportPage = lazy(() => import('@/pages/paya/reportPage'));
+// satna
 const SatnaPage = lazy(() => import('@/pages/satna'));
+const SatnaReportPage = lazy(() => import('@/pages/satna/reportPage'));
 
 export const SELECT_OPTIONS_ROUTE = '/SelectOptions';
 
@@ -65,6 +71,10 @@ const router = createBrowserRouter([
             path: '/svj/SendFile',
             element: <SvjSendFileFormPage />,
           },
+          {
+            path: '/svj/Report',
+            element: <SvjReportPage />,
+          },
         
         ],
       },
@@ -77,6 +87,10 @@ const router = createBrowserRouter([
             path: '/paya/List',
             element: <PayaListPage />,
           },
+          {
+            path: '/paya/Report',
+            element: <PayaReportPage />,
+          },
         ],
       },
 
@@ -87,6 +101,10 @@ const router = createBrowserRouter([
           {
             path: '/Satna/List',
             element: <SatnaPage />,
+          },
+          {
+            path: '/Satna/Report',
+            element: <SatnaReportPage />,
           },
         ],
       },

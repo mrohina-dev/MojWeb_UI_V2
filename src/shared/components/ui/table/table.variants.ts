@@ -1,7 +1,7 @@
 import { cva } from "class-variance-authority";
 
 export const tableVariants = cva(
-  "w-full caption-bottom text-sm border-collapse table-fixed text-right transition-colors box-border",
+  "w-max min-w-full table-auto caption-bottom text-sm border-collapse text-right transition-colors box-border [&_th]:whitespace-nowrap [&_td]:whitespace-nowrap",
   {
     variants: {
       variant: {
@@ -104,7 +104,7 @@ export const tableVariants = cva(
 );
 
 export const tableContainerVariants = cva(
-  "relative w-full overflow-hidden rounded-xl transition-colors",
+  "relative w-full min-w-0 overflow-hidden rounded-xl transition-colors",
   {
     variants: {
       variant: {
