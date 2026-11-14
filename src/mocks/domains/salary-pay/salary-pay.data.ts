@@ -1,4 +1,5 @@
 import type { ReportDataItem } from '@/features/reporting/types/report-data.types';
+import type { SendFileListItem } from '@/features/send-file-list/types/send-file.types';
 import type {
   BabatTypeOptionItem,
   CheckStructureResult,
@@ -6,11 +7,10 @@ import type {
   registerSendFilePayload,
 } from '@/features/svj/send-file-form/types/send-file-form.types';
 import type {
-  SvjSendFileItem,
   SvjGetDataWithAcc,
 } from '@/features/svj/send-file-list/types/salary-pay.types';
 
-export const mockFiles: SvjSendFileItem[] = [
+export const mockFiles: SendFileListItem[] = [
   {
     id: 1001,
     accNumber: '0101234567890',
