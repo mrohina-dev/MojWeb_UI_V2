@@ -133,3 +133,15 @@ export const mockPayaFileDetails: MockPayaFileDetails[] = [
     ],
   },
 ];
+
+/**
+ * خروجی ساختگی بررسی ساختار فایل فرم ارسال پایا.
+ * محتوای فایل در محیط ماک پردازش نمی‌شود.
+ */
+export const mockCheckStructureOk = {
+  Id: '9002',
+  Account: '0101234567890',
+  Serial: 'PAY-UPLOAD-1405-001',
+  SumPrice: '57000000',
+  TotalCount: '2',
+};
