@@ -1,0 +1,17 @@
+import { z } from "zod";
+
+export const sendFileFormSchema = z.object({
+  babatType: z.string().min(1, "انتخاب بابت الزامی است"),
+  files: z
+    .array(
+      z.custom<File>((val) => val instanceof File, {
+        message: "فایل انتخاب‌شده نامعتبر است",
+      })
+    )
+    .min(1, "بارگذاری فایل الزامی است")
+    .max(1, "تنها یک فایل مجاز به بارگذاری است"),
+
+  securityCode: z.string().optional(),
+});
+
+export type SendFileFormSchemaType = z.infer<typeof sendFileFormSchema>;

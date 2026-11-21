@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import {
   CheckCircle2,
-  // Eye,
+  Eye,
   FileCheck2,
   Hash,
   KeyRound,
@@ -55,7 +55,7 @@ export const SvjSendFileForm: FC<SvjSendFileFormProps> = ({ onSuccess }) => {
   const [isStructureVerified, setIsStructureVerified] = useState<boolean>(false);
   const [structureResult, setStructureResult] = useState<CheckStructureResult | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
-  // const [isDetailLoading, setIsDetailLoading] = useState<boolean>(false);
+  const [isDetailLoading, setIsDetailLoading] = useState<boolean>(false);
 
   const {
     control,
@@ -126,11 +126,11 @@ export const SvjSendFileForm: FC<SvjSendFileFormProps> = ({ onSuccess }) => {
     }
   };
 
-  // const handleViewFileDetail = () => {
-  //   setIsDetailLoading(true);
-  //   console.log("detail click")
-  //   setIsDetailLoading(false);
-  // }
+  const handleViewFileDetail = () => {
+    setIsDetailLoading(true);
+    console.log("detail click")
+    setIsDetailLoading(false);
+  }
 
   const onSubmit = async (values: SendFileFormSchemaType) => {
     if (!isStructureVerified || !structureResult) {
@@ -295,7 +295,7 @@ export const SvjSendFileForm: FC<SvjSendFileFormProps> = ({ onSuccess }) => {
             >
               {isStructureVerified ? "بررسی مجدد ساختار فایل" : "بررسی ساختار فایل"}
             </Button>
-            {/* {isStructureVerified && !isCheckingStructure && (
+            {isStructureVerified && !isCheckingStructure && (
               <Button
                 type="button"
                 variant="primary"
@@ -307,7 +307,7 @@ export const SvjSendFileForm: FC<SvjSendFileFormProps> = ({ onSuccess }) => {
               >
                 مشاهده جزئیات فایل
               </Button>
-            )} */}
+            )}
           </div>
 
 
