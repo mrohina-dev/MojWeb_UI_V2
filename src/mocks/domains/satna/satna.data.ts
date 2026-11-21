@@ -112,3 +112,15 @@ export const mockSatnaFileDetails: MockSatnaFileDetail[] =
     personName: `${item.firstName} ${item.lastName}`,
     price: item.price,
   }));
+
+/**
+* نتیجهٔ ساختگی بررسی فایل فرم ارسال ساتنا.
+* این داده از گزارش‌ها و لیست فایل‌های فعلی مستقل است.
+*/
+export const mockCheckStructureOk = {
+  Id: '9001',
+  Account: '0101234567890',
+  Serial: 'SAT-UPLOAD-1405-001',
+  SumPrice: '205000000',
+  TotalCount: '2',
+};

@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 
 import { delay } from '../../utils/mock.utils';
 import { createReportHandlers } from '../report/report.mock.utils';
-import { mockSatnaFileDetails, mockSatnaFiles, mockSatnaReportData } from './satna.data';
+import { mockSatnaFileDetails, mockSatnaFiles, mockSatnaReportData, mockCheckStructureOk } from './satna.data';
 
 type SatnaAction = 'confirm' | 'cancel';
 
@@ -206,6 +206,151 @@ export const satnaHandlers = [
       isSuccess: true,
       statusCode: 0,
       message: 'جزئیات فایل ساتنا با موفقیت دریافت شد.',
+    });
+  }),
+
+  // بررسی ساختار فایل فرم ارسال ساتنا
+  http.post('/api/Satna/SatnaFileCheck', async ({ request }) => {
+    await delay();
+
+    let formData: FormData;
+
+    try {
+      formData = await request.formData();
+    } catch {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'فرمت اطلاعات ارسالی نامعتبر است.',
+        },
+        { status: 400 },
+      );
+    }
+
+    const payType = getFormValue(formData, 'PayType');
+    const babat = getFormValue(formData, 'Babat');
+    const file = formData.get('file');
+
+    // مقادیر صفر نیز معتبرند؛ چون getFormValue رشته برمی‌گرداند.
+    if (!payType || !babat) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message: 'نوع پرداخت و بابت الزامی هستند.',
+        },
+        { status: 422 },
+      );
+    }
+
+    if (!file || typeof file === 'string' || file.size === 0) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message: 'لطفاً یک فایل غیرخالی انتخاب کنید.',
+        },
+        { status: 422 },
+      );
+    }
+
+    return HttpResponse.json({
+      data: mockCheckStructureOk,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'ساختار فایل ساتنا با موفقیت بررسی شد.',
+    });
+  }),
+
+  // ثبت نهایی فرم ارسال فایل ساتنا
+  http.post('/api/Satna/Register', async ({ request }) => {
+    await delay();
+
+    let formData: FormData;
+
+    try {
+      formData = await request.formData();
+    } catch {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 400,
+          message: 'فرمت اطلاعات ارسالی نامعتبر است.',
+        },
+        { status: 400 },
+      );
+    }
+
+    const account = getFormValue(formData, 'Account');
+    const serial = getFormValue(formData, 'Serial');
+    const sumPrice = getFormValue(formData, 'SumPrice');
+    const totalCount = getFormValue(formData, 'TotalCount');
+    const otp = getFormValue(formData, 'Otp');
+
+    if (!account || !serial || !sumPrice || !totalCount || !otp) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message:
+            'شماره حساب، سریال، مبلغ کل، تعداد رکوردها و رمز یک‌بارمصرف الزامی هستند.',
+        },
+        { status: 422 },
+      );
+    }
+
+    const parsedSumPrice = Number(sumPrice);
+    const parsedTotalCount = Number(totalCount);
+
+    if (
+      !Number.isFinite(parsedSumPrice) ||
+      parsedSumPrice <= 0 ||
+      !Number.isSafeInteger(parsedTotalCount) ||
+      parsedTotalCount <= 0
+    ) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message:
+            'مبلغ کل باید عددی مثبت و تعداد رکوردها باید عدد صحیح مثبت باشد.',
+        },
+        { status: 422 },
+      );
+    }
+
+    // اطلاعات ثبت باید با خروجی بررسی ساختار فایل مطابقت داشته باشد.
+    if (
+      account !== mockCheckStructureOk.Account ||
+      serial !== mockCheckStructureOk.Serial ||
+      sumPrice !== mockCheckStructureOk.SumPrice ||
+      totalCount !== mockCheckStructureOk.TotalCount
+    ) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message:
+            'اطلاعات ثبت با نتیجهٔ بررسی ساختار فایل مطابقت ندارد.',
+        },
+        { status: 422 },
+      );
+    }
+
+    // در ماک فقط وجود رمز بررسی می‌شود؛ اعتبارسنجی واقعی OTP انجام نمی‌شود.
+    return HttpResponse.json({
+      data: null,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'فایل ساتنا با موفقیت ثبت شد.',
     });
   }),
 ];
