@@ -1,40 +1,36 @@
-import type { ApiPostAction, PaginationParams } from '@/shared/types/api.types';
 import type {
-  GetSendFileListResponse,
-  SvjGetDataWithAcc,
-} from '../types/salary-pay.types';
+  ApiPostAction,
+  PaginationParams,
+} from '@/shared/types/api.types';
 import { http } from '@/shared/services/http/http-service';
 
-export const salaryPayService = {
-  /**
-   * دریافت لیست فایل‌های ارسالی
-   * نمونه درخواست: /api/SalaryPay/GetSendFileList?size=10
-   */
-  getSendFileList: (params?: PaginationParams) => {
-    return http.get<GetSendFileListResponse>('/api/SalaryPay/GetSendFileList', {
-      params,
-    });
-  },
+import type {
+  SvjGetDataWithAcc,
+} from '../types/salary-pay.types';
+import type { SendFileListResponse } from '@/features/send-file-list/types/send-file.types';
 
-  /**
-   * لغو پرداخت (ارسال به‌صورت FormData طبق مستندات )
-   */
+export const salaryPayService = {
+  getSendFileList: (params: PaginationParams) =>
+    http.get<SendFileListResponse>(
+      '/api/SalaryPay/GetSendFileList',
+      { params },
+    ),
+
   postSalaryCancel: (payload: ApiPostAction) => {
     const formData = new FormData();
+
     formData.append('account', payload.account);
     formData.append('serial', payload.serial);
-    formData.append('type', "1");
+    formData.append('type', '1');
 
     return http.post<null>('/api/SalaryPay/Cancel', formData, {
       showSuccessToast: true,
     });
   },
 
-  /**
- * تایید پرداخت
- */
   postSalaryConfirm: (payload: ApiPostAction) => {
     const formData = new FormData();
+
     formData.append('account', payload.account);
     formData.append('serial', payload.serial);
 
@@ -45,12 +41,15 @@ export const salaryPayService = {
 
   postSalaryGetDataWithAcc: (payload: ApiPostAction) => {
     const formData = new FormData();
+
     formData.append('acc', payload.account);
     formData.append('serial', payload.serial);
-    formData.append('index', "0");
+    formData.append('index', '0');
 
-    return http.post<SvjGetDataWithAcc[]>('/api/SalaryPay/GetDataWithAcc', formData, {
-    });
+    return http.post<SvjGetDataWithAcc[]>(
+      '/api/SalaryPay/GetDataWithAcc',
+      formData,
+    );
   },
 };
 

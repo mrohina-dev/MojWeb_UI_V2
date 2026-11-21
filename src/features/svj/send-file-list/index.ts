@@ -5,5 +5,4 @@ export { default } from './components/svjSendFileListView';
 export * from './types/salary-pay.types';
 
 // سرویس‌ها و هوک‌ها در صورت نیاز به استفاده جداگانه
-export * from './api/useSvjSendFiles';
 export { default as salaryPayService } from './api/svj.service';
