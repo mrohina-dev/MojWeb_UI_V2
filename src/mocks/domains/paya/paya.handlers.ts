@@ -3,6 +3,7 @@ import { http, HttpResponse } from 'msw';
 import { delay } from '../../utils/mock.utils';
 import { createReportHandlers } from '../report/report.mock.utils';
 import {
+  mockCheckStructureOk,
   mockPayaFileDetails,
   mockPayaFiles,
   mockPayaReportData,
@@ -208,4 +209,127 @@ export const payaHandlers = [
   http.post('/api/Paya/Confirm', ({ request }) =>
     handlePayaAction(request, 'confirm'),
   ),
+
+    // بررسی ساختار فایل فرم ارسال پایا
+  http.post('/api/Paya/PayaFileCheck', async ({ request }) => {
+    await delay();
+
+    const formData = await readFormData(request);
+
+    if (!formData) {
+      return invalidFormResponse();
+    }
+
+    const babat = getFormValue(formData, 'Babat');
+    const file = formData.get('file');
+
+    if (!babat) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message: 'انتخاب بابت الزامی است.',
+        },
+        { status: 422 },
+      );
+    }
+
+    if (!file || typeof file === 'string' || file.size === 0) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message: 'لطفاً یک فایل غیرخالی انتخاب کنید.',
+        },
+        { status: 422 },
+      );
+    }
+
+    return HttpResponse.json({
+      data: mockCheckStructureOk,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'ساختار فایل پایا با موفقیت بررسی شد.',
+    });
+  }),
+
+  // ثبت نهایی فرم ارسال فایل پایا
+  http.post('/api/Paya/Register', async ({ request }) => {
+    await delay();
+
+    const formData = await readFormData(request);
+
+    if (!formData) {
+      return invalidFormResponse();
+    }
+
+    const account = getFormValue(formData, 'Account');
+    const serial = getFormValue(formData, 'Serial');
+    const sumPrice = getFormValue(formData, 'SumPrice');
+    const totalCount = getFormValue(formData, 'TotalCount');
+    const otp = getFormValue(formData, 'Otp');
+
+    if (!account || !serial || !sumPrice || !totalCount || !otp) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message:
+            'شماره حساب، سریال، مبلغ کل، تعداد رکوردها و رمز یک‌بارمصرف الزامی هستند.',
+        },
+        { status: 422 },
+      );
+    }
+
+    const parsedSumPrice = Number(sumPrice);
+    const parsedTotalCount = Number(totalCount);
+
+    if (
+      !Number.isFinite(parsedSumPrice) ||
+      parsedSumPrice <= 0 ||
+      !Number.isSafeInteger(parsedTotalCount) ||
+      parsedTotalCount <= 0
+    ) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message:
+            'مبلغ کل باید عددی مثبت و تعداد رکوردها باید عدد صحیح مثبت باشد.',
+        },
+        { status: 422 },
+      );
+    }
+
+    if (
+      account !== mockCheckStructureOk.Account ||
+      serial !== mockCheckStructureOk.Serial ||
+      sumPrice !== mockCheckStructureOk.SumPrice ||
+      totalCount !== mockCheckStructureOk.TotalCount
+    ) {
+      return HttpResponse.json(
+        {
+          data: null,
+          isSuccess: false,
+          statusCode: 422,
+          message:
+            'اطلاعات ثبت با نتیجهٔ بررسی ساختار فایل مطابقت ندارد.',
+        },
+        { status: 422 },
+      );
+    }
+
+    // در محیط ماک فقط وجود OTP بررسی می‌شود، نه اعتبار واقعی آن.
+    return HttpResponse.json({
+      data: null,
+      isSuccess: true,
+      statusCode: 0,
+      message: 'فایل پایا با موفقیت ثبت شد.',
+    });
+  }),
+
 ];
