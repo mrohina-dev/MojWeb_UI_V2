@@ -1,45 +1,26 @@
 import type { ComponentProps, ReactNode } from "react";
-import { type VariantProps } from "class-variance-authority";
-import { inputVariants } from "./input.variants";
+import type { VariantProps } from "class-variance-authority";
+import type { inputVariants } from "./input.variants";
 
 export interface InputProps
   extends Omit<ComponentProps<"input">, "size">,
     VariantProps<typeof inputVariants> {
-  /**
-   * جهت چیدمان (پیش‌فرض rtl با پشتیبانی کامل از ltr)
-   * @default "rtl"
-   */
+  /** جهت فیلد و جای‌گیری آیکون‌ها؛ پیش‌فرض rtl. */
   dir?: "rtl" | "ltr";
-  /**
-   * برچسب ورودی در فرم‌ها
-   */
+  /** برچسب ورودی در فرم. */
   label?: string;
-  /**
-   * متن راهنما در زیر فیلد
-   */
+  /** متن راهنما در زیر فیلد. */
   helperText?: string;
-  /**
-   * متن خطای اعتبارسنجی
-   */
+  /** پیام خطای اعتبارسنجی. */
   error?: string;
-  /**
-   * آیکون در سمت شروع (در RTL سمت راست، در LTR سمت چپ)
-   */
+  /** آیکون ابتدای فیلد؛ راست در RTL و چپ در LTR. */
   iconStart?: ReactNode;
-  /**
-   * آیکون در سمت پایان (در RTL سمت چپ، در LTR سمت راست)
-   */
+  /** آیکون انتهای فیلد؛ چپ در RTL و راست در LTR. */
   iconEnd?: ReactNode;
-  /**
-   * حذف Wrapper، Label و پیام‌های زیرین برای سلول‌های جدول و فیلترها
-   */
+  /** حذف برچسب و پیام‌های زیر فیلد، مثلاً برای جدول یا فیلتر. */
   plain?: boolean;
-  /**
-   * استایل شبیه اکسل برای ویرایش مستقیم درون سلول‌های جدول
-   */
+  /** استایل ویرایش مستقیم در سلول جدول. */
   isTableInline?: boolean;
-  /**
-   * کلاس سفارشی برای Wrapper بیرونی
-   */
+  /** کلاس سفارشی برای Wrapper بیرونی. */
   wrapperClassName?: string;
 }
