@@ -1,6 +1,7 @@
 import { createContext, forwardRef, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type ComponentRef, type FC } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Check, ChevronDown, ChevronUp, Loader2, Search } from "lucide-react";
+import { DirectionProvider } from "@base-ui/react/direction-provider";
 
 import { cn } from "@/shared/lib/utils";
 import { Label } from "../label";
@@ -12,6 +13,7 @@ import {
 } from "./select.variants";
 import type {
     SelectContentProps,
+    SelectDirection,
     SelectGroupLabelProps,
     SelectGroupProps,
     SelectIconProps,
@@ -24,11 +26,30 @@ import type {
     SelectSize,
     SelectTriggerProps,
     SelectValueProps,
+    SelectVariant,
     SimplifiedSelectProps,
 } from "./select.types";
 
-const SelectSizeContext = createContext<SelectSize>("default");
-const useSelectSize = () => useContext(SelectSizeContext);
+
+const SelectStyleContext = createContext<{
+    size: SelectSize;
+    variant: SelectVariant;
+    dir: SelectDirection;
+}>({
+    size: "default",
+    variant: "default",
+    dir: "rtl",
+});
+const useSelectSize = () => useContext(SelectStyleContext).size;
+
+const selectSearchSizes = {
+    xs: "xs",
+    sm: "sm",
+    default: "sm",
+    lg: "default",
+    xl: "default",
+    full: "sm",
+} as const satisfies Record<SelectSize, SelectSize>;
 
 function isSelectOptionGroup(
     item: SelectOption | SelectOptionGroup
@@ -77,15 +98,19 @@ const EMPTY_OPTIONS: SelectOptions = [];
 export const SelectRoot: FC<SelectRootProps> = ({
     children,
     size = "default",
+    variant = "default",
+    dir = "rtl",
     ...props
-}) => {
-    return (
-        <SelectSizeContext.Provider value={size}>
+}) => (
+    <DirectionProvider direction={dir}>
+        <SelectStyleContext.Provider value={{ size, variant, dir }}>
             <SelectPrimitive.Root {...props}>{children}</SelectPrimitive.Root>
-        </SelectSizeContext.Provider>
-    );
-};
+        </SelectStyleContext.Provider>
+    </DirectionProvider>
+);
+
 SelectRoot.displayName = "SelectRoot";
+
 
 export const SelectTrigger = forwardRef<
     ComponentRef<typeof SelectPrimitive.Trigger>,
@@ -95,6 +120,7 @@ export const SelectTrigger = forwardRef<
         {
             className,
             size,
+            variant,
             hasError,
             fullWidth,
             children,
@@ -103,25 +129,26 @@ export const SelectTrigger = forwardRef<
         },
         ref
     ) => {
-        const inheritedSize = useSelectSize();
-        const effectiveSize = size ?? inheritedSize;
+        const inherited = useContext(SelectStyleContext);
 
         return (
             <SelectPrimitive.Trigger
                 ref={ref}
                 className={cn(
                     selectTriggerVariants({
-                        size: effectiveSize,
+                        size: size ?? inherited.size,
+                        variant: variant ?? inherited.variant,
                         hasError,
                         fullWidth,
                     }),
                     className
                 )}
                 {...props}
+                dir={inherited.dir}
             >
                 {children}
                 {!hideDefaultIndicator && (
-                    <SelectPrimitive.Icon className="text-muted-foreground transition-transform duration-200 group-data-popup-open:rotate-180 shrink-0">
+                    <SelectPrimitive.Icon className="shrink-0 text-muted-foreground transition-transform duration-200 group-data-popup-open:rotate-180">
                         <ChevronDown className="size-4" />
                     </SelectPrimitive.Icon>
                 )}
@@ -129,7 +156,9 @@ export const SelectTrigger = forwardRef<
         );
     }
 );
+
 SelectTrigger.displayName = "SelectTrigger";
+
 
 export const SelectValue = forwardRef<
     ComponentRef<typeof SelectPrimitive.Value>,
@@ -219,15 +248,16 @@ export const SelectContent = forwardRef<
             alignOffset = 0,
             ...props
         },
-        ref
+        ref,
     ) => {
-        const inheritedSize = useSelectSize();
+        const { size: inheritedSize, dir } = useContext(SelectStyleContext);
         const effectiveSize = size ?? inheritedSize;
 
         return (
             <SelectPrimitive.Portal>
                 <SelectPrimitive.Positioner
                     side={side}
+                    dir={dir}
                     align={align}
                     sideOffset={sideOffset}
                     alignOffset={alignOffset}
@@ -240,6 +270,7 @@ export const SelectContent = forwardRef<
 
                     <SelectPrimitive.Popup
                         ref={ref}
+                        dir={dir}
                         className={cn(selectPopupVariants({ size: effectiveSize }), className)}
                         {...props}
                     >
@@ -341,6 +372,8 @@ export const Select = forwardRef<
             maxPopupHeightClass,
             isLoading,
             loadingText = "در حال بارگذاری...",
+            variant = "default",
+            dir = "rtl",
         },
         ref
     ) => {
@@ -416,7 +449,7 @@ export const Select = forwardRef<
             return map;
         }, [options]);
 
-        const searchInputSize = size === "lg" ? "default" : "sm";
+        const searchInputSize = selectSearchSizes[size];
 
         // مدیریت تغییر مقدار سازگار با تایپ‌های Base-UI
         const handleRootValueChange = useCallback(
@@ -433,8 +466,9 @@ export const Select = forwardRef<
 
         return (
             <div
+                dir={dir}
                 className={cn(
-                    "flex flex-col gap-1.5 text-right",
+                    "flex flex-col gap-1.5 text-start",
                     fullWidth ? "w-full" : "w-fit",
                     wrapperClassName
                 )}
@@ -452,6 +486,8 @@ export const Select = forwardRef<
 
                 <SelectRoot
                     name={name}
+                    dir={dir}
+                    variant={variant}
                     value={value}
                     defaultValue={defaultValue}
                     onValueChange={handleRootValueChange}
@@ -508,14 +544,18 @@ export const Select = forwardRef<
                             <div className="p-1.5 border-b border-border/80 sticky top-0 bg-popover z-10">
                                 <Input
                                     ref={searchInputRef}
+                                    dir={dir}
+                                    plain
+                                    variant="muted"
                                     value={rawQuery}
-                                    onChange={(e) => setRawQuery(e.target.value)}
+                                    onChange={(event) => setRawQuery(event.currentTarget.value)}
+                                    aria-label={searchPlaceholder}
                                     placeholder={searchPlaceholder}
                                     size={searchInputSize}
-                                    iconStart={<Search className="size-3.5" />}
-                                    className="h-8 text-xs bg-muted/30 focus-visible:bg-background"
-                                    onKeyDown={(e) => e.stopPropagation()}
+                                    iconStart={<Search />}
+                                    onKeyDown={(event) => event.stopPropagation()}
                                 />
+
                             </div>
                         )}
 

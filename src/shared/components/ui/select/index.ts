@@ -12,7 +12,7 @@ import {
 } from "./select";
 import type { SelectComponentType } from "./select.types";
 
-export const Select = Object.assign(SelectBase, {
+export const Select: SelectComponentType = Object.assign(SelectBase, {
   Root: SelectRoot,
   Trigger: SelectTrigger,
   Value: SelectValue,
@@ -22,7 +22,7 @@ export const Select = Object.assign(SelectBase, {
   Group: SelectGroup,
   GroupLabel: SelectGroupLabel,
   Separator: SelectSeparator,
-}) as SelectComponentType;
+});
 
 export {
   SelectRoot,
