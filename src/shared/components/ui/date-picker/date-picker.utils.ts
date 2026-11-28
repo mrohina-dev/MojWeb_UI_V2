@@ -504,6 +504,60 @@ export function parseApiDate(
   return toNativeDate(parsed);
 }
 
+function parseCalendarParts(
+  year: number,
+  month: number,
+  day: number,
+  calendar: CalendarSystem,
+): Date | null {
+  if (
+    !Number.isInteger(year) || year < 1 || year > 9999 ||
+    !Number.isInteger(month) || month < 1 || month > 12 ||
+    !Number.isInteger(day) || day < 1 || day > 31
+  ) {
+    return null;
+  }
+
+  const value = [
+    String(year).padStart(4, '0'),
+    String(month).padStart(2, '0'),
+    String(day).padStart(2, '0'),
+  ].join('-');
+
+  return parseApiDate(value, { calendar });
+}
+
+/** تعداد روزهای ماه؛ ماه از ۱ شروع می‌شود. */
+export function getDaysInCalendarMonth(
+  year: number,
+  month: number,
+  calendar: CalendarSystem = 'persian',
+): 28 | 29 | 30 | 31 {
+  const first = parseCalendarParts(year, month, 1, calendar);
+
+  if (!first) {
+    throw new RangeError('Invalid calendar year or month.');
+  }
+
+  const day = endOfCalendarMonth(toCalendarDate(first, calendar)).day;
+
+  if (day !== 28 && day !== 29 && day !== 30 && day !== 31) {
+    throw new RangeError('Invalid calendar month length.');
+  }
+
+  return day;
+}
+
+/** از اجزای تاریخ، Date محلی می‌سازد؛ مقدار ناقص یا نامعتبر null است. */
+export function createDateFromParts(
+  parts: { year: number; month: number; day: number | null },
+  calendar: CalendarSystem = 'persian',
+): Date | null {
+  const { year, month, day } = parts;
+
+  return day === null ? null : parseCalendarParts(year, month, day, calendar);
+}
+
 export function formatApiDate(
   value: Date | null | undefined,
   options: ApiDateOptions = {},

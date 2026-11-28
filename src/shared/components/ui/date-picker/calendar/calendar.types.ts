@@ -39,6 +39,18 @@ export interface CalendarMonthSelectProps {
   className?: string;
 }
 
+export type CalendarDaySelectProps = Omit<
+  CalendarMonthSelectProps,
+  'value' | 'options' | 'onValueChange'
+> & {
+  value: number | null;
+  onValueChange: (day: number) => void;
+  /** تعداد روزهای ماه؛ پیش‌فرض ۳۱. */
+  maxDay?: 28 | 29 | 30 | 31;
+  formatDay?: (day: number) => string;
+  placeholder?: string;
+};
+
 export interface CalendarYearSelectProps {
   value: number;
   onValueChange: (year: number) => void;

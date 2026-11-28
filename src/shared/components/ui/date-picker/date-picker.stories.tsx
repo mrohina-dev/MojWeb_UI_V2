@@ -14,6 +14,7 @@ import {
   CalendarHeader,
   CalendarGrid,
   CalendarFooter,
+  CalendarDaySelect,
   CalendarMonthSelect,
   CalendarYearSelect,
 } from './calendar';
@@ -21,9 +22,11 @@ import {
 import {
   addDays,
   analyzeDateRange,
+  createDateFromParts,
   createToday,
   formatApiDate,
   formatDisplayDate,
+  getDaysInCalendarMonth,
   parseApiDate,
 } from './date-picker.utils';
 
@@ -63,7 +66,7 @@ const meta = {
         component: [
           'تمام تاریخ‌های API عمومی از نوع Date استاندارد جاوااسکریپت هستند.',
           'انتخاب ماه و سال با Select پروژه انجام می‌شود.',
-          'انتخاب‌گرهای ماه و سال مستقل از Context قابل استفاده هستند.',
+          'انتخاب‌گرهای روز، ماه و سال مستقل از Context قابل استفاده هستند.',
           'نوع تقویم و جهت چیدمان مستقل هستند.',
           'تاریخ پایان باید بعد از تاریخ شروع باشد.',
           'روز غیرفعال می‌تواند داخل بازه قرار بگیرد.',
@@ -846,14 +849,14 @@ export const CalculatedLunarHolidays: Story = {
 };
 
 export const IndependentSelectors: Story = {
-  name: 'انتخاب‌گرهای مستقل ماه و سال',
+  name: 'انتخاب‌گرهای مستقل روز، ماه و سال',
 
   parameters: {
     controls: { disable: true },
     docs: {
       description: {
         story:
-          'این انتخاب‌گرها بیرون از CalendarRoot و بدون DateObject قابل استفاده هستند.',
+          'والد تعداد روزهای ماه را تعیین می‌کند و روز نامعتبر را بدون انتخاب خودکار پاک می‌کند.',
       },
     },
   },
@@ -861,6 +864,21 @@ export const IndependentSelectors: Story = {
   render: function Render() {
     const [month, setMonth] = useState(1);
     const [year, setYear] = useState(1405);
+    const [day, setDay] = useState<number | null>(null);
+
+    const maxDay = getDaysInCalendarMonth(year, month);
+    const value = createDateFromParts({ year, month, day });
+
+    const changeMonthYear = (nextYear: number, nextMonth: number) => {
+      const nextMaxDay = getDaysInCalendarMonth(nextYear, nextMonth);
+      setYear(nextYear);
+      setMonth(nextMonth);
+      setDay((current) =>
+        current !== null && current > nextMaxDay ? null : current,
+      );
+    };
+
+    const formatNumber = new Intl.NumberFormat('fa-IR', { useGrouping: false });
 
     const monthNames = [
       'فروردین',
@@ -882,10 +900,18 @@ export const IndependentSelectors: Story = {
         dir="rtl"
         className="flex flex-col gap-4"
       >
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-3 gap-2">
+          <CalendarDaySelect
+            value={day}
+            onValueChange={setDay}
+            maxDay={maxDay}
+            ariaLabel="روز"
+            formatDay={(value) => formatNumber.format(value)}
+          />
+
           <CalendarMonthSelect
             value={month}
-            onValueChange={setMonth}
+            onValueChange={(nextMonth) => changeMonthYear(year, nextMonth)}
             ariaLabel="ماه"
             options={monthNames.map((label, index) => ({
               value: index + 1,
@@ -895,17 +921,13 @@ export const IndependentSelectors: Story = {
 
           <CalendarYearSelect
             value={year}
-            onValueChange={setYear}
+            onValueChange={(nextYear) => changeMonthYear(nextYear, month)}
             minYear={1300}
             maxYear={1500}
             ariaLabel="سال"
             previousYearsLabel="سال‌های قبل"
             nextYearsLabel="سال‌های بعد"
-            formatYear={(value) =>
-              new Intl.NumberFormat('fa-IR', {
-                useGrouping: false,
-              }).format(value)
-            }
+            formatYear={(value) => formatNumber.format(value)}
           />
         </div>
 
@@ -913,7 +935,7 @@ export const IndependentSelectors: Story = {
           dir="ltr"
           className="rounded-lg bg-muted p-3 text-xs"
         >
-          {JSON.stringify({ year, month }, null, 2)}
+          {JSON.stringify({ year, month, day, date: formatApiDate(value) }, null, 2)}
         </pre>
       </div>
     );

@@ -1,7 +1,4 @@
-export {
-  DatePicker,
-  default,
-} from './date-picker';
+export { DatePicker, default } from './date-picker';
 
 export {
   Calendar,
@@ -9,11 +6,13 @@ export {
   CalendarHeader,
   CalendarGrid,
   CalendarFooter,
+  CalendarDaySelect,
   CalendarMonthSelect,
   CalendarYearSelect,
 } from './calendar';
 
 export type {
+  CalendarDaySelectProps,
   CalendarMonthOption,
   CalendarMonthSelectProps,
   CalendarYearSelectProps,
@@ -36,9 +35,7 @@ export {
   createLunarDate,
 } from './date-picker.lunar-holidays';
 
-export type {
-  LunarFixedHoliday,
-} from './date-picker.lunar-holidays';
+export type { LunarFixedHoliday } from './date-picker.lunar-holidays';
 
 export {
   addDays,
@@ -50,10 +47,12 @@ export {
   cloneRange,
   compareDates,
   copyDate,
+  createDateFromParts,
   createToday,
   dayNumber,
   formatApiDate,
   formatDisplayDate,
+  getDaysInCalendarMonth,
   getDefaultLabels,
   isDateUnavailable,
   isValidDate,
@@ -82,6 +81,7 @@ export type {
   DatePickerDirection,
   DatePickerProps,
   DatePickerSize,
+  DatePickerVariant,
   DateRange,
   DateRangeAnalysis,
   DateSelectionProps,

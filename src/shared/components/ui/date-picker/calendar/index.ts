@@ -17,11 +17,13 @@ export {
 } from './calendar-footer';
 
 export {
+  CalendarDaySelect,
   CalendarMonthSelect,
   CalendarYearSelect,
 } from './calendar-selectors';
 
 export type {
+  CalendarDaySelectProps,
   CalendarMonthOption,
   CalendarMonthSelectProps,
   CalendarYearSelectProps,

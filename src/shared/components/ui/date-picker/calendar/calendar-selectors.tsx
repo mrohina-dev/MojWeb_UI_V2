@@ -32,13 +32,20 @@ import {
 } from './calendar.utils';
 
 import type {
+  CalendarDaySelectProps,
   CalendarMonthSelectProps,
   CalendarYearSelectProps,
 } from './calendar.types';
 
-export function CalendarMonthSelect({
+type CalendarNumberSelectProps = Omit<CalendarMonthSelectProps, 'value'> & {
+  value: number | null;
+  placeholder?: string;
+};
+
+function CalendarNumberSelect({
   value,
   options,
+  placeholder,
   onValueChange,
   ariaLabel,
   dir = 'rtl',
@@ -46,7 +53,7 @@ export function CalendarMonthSelect({
   variant = 'default',
   disabled = false,
   className,
-}: CalendarMonthSelectProps) {
+}: CalendarNumberSelectProps) {
   const controls = calendarControlSizes[size];
 
   const selectedOption = options.find(
@@ -55,7 +62,7 @@ export function CalendarMonthSelect({
 
   return (
     <SelectRoot
-      value={String(value)}
+      value={value === null ? null : String(value)}
       disabled={disabled}
       size={controls.selectSize}
       variant={variant}
@@ -90,7 +97,7 @@ export function CalendarMonthSelect({
         )}
       >
         <SelectValue>
-          {selectedOption?.label ?? String(value)}
+          {selectedOption?.label ?? (value === null ? placeholder : String(value))}
         </SelectValue>
       </SelectTrigger>
 
@@ -108,6 +115,35 @@ export function CalendarMonthSelect({
         </div>
       </SelectContent>
     </SelectRoot>
+  );
+}
+
+export function CalendarMonthSelect(props: CalendarMonthSelectProps) {
+  return <CalendarNumberSelect {...props} />;
+}
+
+export function CalendarDaySelect({
+  value,
+  maxDay = 31,
+  formatDay = String,
+  placeholder,
+  ...props
+}: CalendarDaySelectProps) {
+  const options = Array.from({ length: maxDay }, (_, index) => {
+    const day = index + 1;
+    return { value: day, label: formatDay(day) };
+  });
+
+  const selectedDay = value !== null && Number.isInteger(value) &&
+    value >= 1 && value <= maxDay ? value : null;
+
+  return (
+    <CalendarNumberSelect
+      {...props}
+      value={selectedDay}
+      options={options}
+      placeholder={placeholder ?? props.ariaLabel}
+    />
   );
 }
 
