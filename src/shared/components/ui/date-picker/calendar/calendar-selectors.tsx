@@ -23,6 +23,7 @@ import {
 
 import {
   calendarControlSizes,
+  calendarYearNavigationVariants,
 } from '../date-picker.variants';
 
 import {
@@ -42,6 +43,7 @@ export function CalendarMonthSelect({
   ariaLabel,
   dir = 'rtl',
   size = 'default',
+  variant = 'default',
   disabled = false,
   className,
 }: CalendarMonthSelectProps) {
@@ -56,6 +58,7 @@ export function CalendarMonthSelect({
       value={String(value)}
       disabled={disabled}
       size={controls.selectSize}
+      variant={variant}
       onValueChange={(nextValue) => {
         if (typeof nextValue !== 'string') {
           return;
@@ -119,6 +122,7 @@ export function CalendarYearSelect({
   nextYearsLabel,
   dir = 'rtl',
   size = 'default',
+  variant = 'default',
   disabled = false,
   className,
 }: CalendarYearSelectProps) {
@@ -198,6 +202,7 @@ export function CalendarYearSelect({
       value={String(value)}
       disabled={disabled}
       size={controls.selectSize}
+      variant={variant}
       onOpenChange={(open) => {
         if (open) {
           setYearPageStart(null);
@@ -238,7 +243,7 @@ export function CalendarYearSelect({
       </SelectTrigger>
 
       <SelectContent dir={dir}>
-        <div className="flex shrink-0 items-center justify-between gap-1 border-b p-1">
+        <div className={calendarYearNavigationVariants({ variant })}>
           <SimpleTooltip
             content={previousYearsLabel}
             side="top"

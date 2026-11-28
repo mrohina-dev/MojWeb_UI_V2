@@ -4,6 +4,10 @@ import type {
   Ref,
 } from 'react';
 
+import type { ComponentVariant } from '@/shared/types/ui.types';
+
+export type DatePickerVariant = ComponentVariant;
+
 export type CalendarSystem = 'persian' | 'gregorian';
 
 export type DatePickerDirection = 'rtl' | 'ltr';
@@ -116,6 +120,7 @@ export interface CalendarBaseProps extends DateConstraints {
   calendar?: CalendarSystem;
   dir?: DatePickerDirection;
   size?: DatePickerSize;
+  variant?: DatePickerVariant;
   disabled?: boolean;
   readOnly?: boolean;
 

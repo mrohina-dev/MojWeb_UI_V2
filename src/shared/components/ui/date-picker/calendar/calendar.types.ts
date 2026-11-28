@@ -15,6 +15,7 @@ import type {
   DateConstraints,
   DatePickerDirection,
   DatePickerSize,
+  DatePickerVariant,
   DateRange,
   OutsideMonthDays,
 } from '../date-picker.types';
@@ -33,6 +34,7 @@ export interface CalendarMonthSelectProps {
   ariaLabel: string;
   dir?: DatePickerDirection;
   size?: DatePickerSize;
+  variant?: DatePickerVariant;
   disabled?: boolean;
   className?: string;
 }
@@ -51,6 +53,7 @@ export interface CalendarYearSelectProps {
 
   dir?: DatePickerDirection;
   size?: DatePickerSize;
+  variant?: DatePickerVariant;
   disabled?: boolean;
   className?: string;
 }
@@ -71,6 +74,7 @@ export interface CalendarContextValue {
   dir: DatePickerDirection;
   labels: CalendarLabels;
   size: DatePickerSize;
+  variant: DatePickerVariant;
 
   month: DateObject;
   focusedDate: DateObject;

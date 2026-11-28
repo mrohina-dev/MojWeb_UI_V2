@@ -1,5 +1,78 @@
 import { cva } from 'class-variance-authority';
 
+import type { DatePickerVariant } from './date-picker.types';
+
+const chromeColors = {
+  default: '',
+  primary: '[--date-picker-border:var(--color-primary-200)] [--date-picker-ring:var(--color-primary)]',
+  secondary: '[--date-picker-border:var(--color-secondary-200)] [--date-picker-ring:var(--color-secondary-600)]',
+  ghost: '[--date-picker-border:transparent]',
+  lightPrimary: '[--date-picker-border:var(--color-primary-200)] [--date-picker-ring:var(--color-primary)]',
+  destructive: '[--date-picker-border:var(--color-destructive-200)] [--date-picker-ring:var(--color-destructive)]',
+  success: '[--date-picker-border:var(--color-success-200)] [--date-picker-ring:var(--color-success-600)]',
+  warning: '[--date-picker-border:var(--color-warning-200)] [--date-picker-ring:var(--color-warning-600)]',
+  muted: '[--date-picker-border:var(--color-input)]',
+} satisfies Record<DatePickerVariant, string>;
+
+const chromeVariants = { variant: chromeColors };
+const chromeDefaults = { variant: 'default' } as const;
+const chromeBorder = 'border-[color:var(--date-picker-border,var(--color-border))]';
+const chromeFocus = 'focus-visible:ring-[color:var(--date-picker-ring,var(--color-ring))]';
+
+export const calendarChromeVariants = cva('', {
+  variants: chromeVariants,
+  defaultVariants: chromeDefaults,
+});
+
+export const datePickerInputVariants = cva('caret-transparent', {
+  variants: {
+    size: {
+      xs: '',
+      sm: '',
+      default: '',
+      lg: '',
+      xl: 'h-14 rounded-xl px-5 text-lg',
+    },
+    readOnly: { true: 'cursor-default', false: 'cursor-pointer' },
+  },
+  defaultVariants: { size: 'default', readOnly: false },
+});
+
+export const datePickerTriggerVariants = cva(
+  [
+    'absolute inset-0 z-10 w-full rounded-lg',
+    'focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    chromeFocus,
+  ],
+  {
+    variants: {
+      ...chromeVariants,
+      readOnly: { true: 'cursor-default', false: '' },
+    },
+    defaultVariants: { ...chromeDefaults, readOnly: false },
+  },
+);
+
+export const datePickerPopupVariants = cva(
+  ['box-border w-max min-w-0 max-w-[calc(100vw-1rem)] p-2 text-start', chromeBorder],
+  { variants: chromeVariants, defaultVariants: chromeDefaults },
+);
+
+export const calendarHeaderActionsVariants = cva([
+  'ms-0.5 flex shrink-0 items-center border-s ps-1',
+  chromeBorder,
+]);
+
+export const calendarFooterVariants = cva([
+  'mt-1.5 flex flex-wrap items-center gap-1 border-t pt-1.5',
+  chromeBorder,
+]);
+
+export const calendarYearNavigationVariants = cva(
+  ['flex shrink-0 items-center justify-between gap-1 border-b p-1', chromeBorder],
+  { variants: chromeVariants, defaultVariants: chromeDefaults },
+);
+
 export const calendarVariants = cva(
   [
     'w-[calc(var(--calendar-cell-size)*7)] max-w-full',
@@ -47,7 +120,8 @@ export const calendarDayVariants = cva(
     'w-full max-w-[var(--calendar-day-size)] min-w-0',
     'items-center justify-center rounded-md text-inherit',
     'outline-none transition-colors',
-    'focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring',
+    'focus-visible:z-10 focus-visible:ring-2',
+    chromeFocus,
     'disabled:cursor-not-allowed disabled:opacity-35',
     'enabled:cursor-pointer',
   ],

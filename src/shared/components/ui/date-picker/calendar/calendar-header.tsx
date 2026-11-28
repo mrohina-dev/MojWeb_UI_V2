@@ -9,6 +9,7 @@ import { Button } from '@/shared/components/ui/button';
 
 import {
   calendarControlSizes,
+  calendarHeaderActionsVariants,
 } from '../date-picker.variants';
 
 import {
@@ -40,6 +41,7 @@ export function CalendarHeader({
     month,
     dir,
     size,
+    variant,
     labels,
     disabled,
     headingId,
@@ -155,6 +157,7 @@ export function CalendarHeader({
               ariaLabel={labels.month}
               dir={dir}
               size={size}
+              variant={variant}
               disabled={disabled}
               onValueChange={(nextMonthNumber) => {
                 changeMonth(
@@ -177,6 +180,7 @@ export function CalendarHeader({
               formatYear={formatYear}
               dir={dir}
               size={size}
+              variant={variant}
               disabled={disabled}
               onValueChange={changeYear}
             />
@@ -198,7 +202,7 @@ export function CalendarHeader({
       </Button>
 
       {actions != null && (
-        <div className="ms-0.5 flex shrink-0 items-center border-s ps-1">
+        <div className={calendarHeaderActionsVariants()}>
           {actions}
         </div>
       )}

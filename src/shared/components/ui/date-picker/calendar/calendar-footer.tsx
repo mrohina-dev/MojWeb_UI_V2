@@ -7,6 +7,7 @@ import { SimpleTooltip } from '@/shared/components/ui/tooltip';
 
 import {
   calendarControlSizes,
+  calendarFooterVariants,
 } from '../date-picker.variants';
 
 import type {
@@ -64,7 +65,7 @@ export function CalendarFooter({
     <div
       {...props}
       className={cn(
-        'mt-1.5 flex flex-wrap items-center gap-1 border-t pt-1.5',
+        calendarFooterVariants(),
         className,
       )}
     >

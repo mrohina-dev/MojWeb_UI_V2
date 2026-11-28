@@ -51,6 +51,9 @@ import type {
 
 import {
   calendarControlSizes,
+  datePickerInputVariants,
+  datePickerPopupVariants,
+  datePickerTriggerVariants,
 } from './date-picker.variants';
 
 export function DatePicker(props: DatePickerProps) {
@@ -66,6 +69,7 @@ export function DatePicker(props: DatePickerProps) {
     calendar = 'persian',
     dir = 'rtl',
     size = 'default',
+    variant = 'default',
     className,
     wrapperClassName,
     contentClassName,
@@ -334,6 +338,7 @@ export function DatePicker(props: DatePickerProps) {
     calendar,
     dir,
     size,
+    variant,
     disabled,
     readOnly,
     minDate: props.minDate,
@@ -425,6 +430,7 @@ export function DatePicker(props: DatePickerProps) {
           disabled={disabled}
           plain
           size={inputSize}
+          variant={variant}
           dir={dir}
           isTableInline={isTableInline}
           error={error}
@@ -441,10 +447,7 @@ export function DatePicker(props: DatePickerProps) {
             iconEnd ?? <CalendarDays className="size-4" />
           }
           className={cn(
-            'cursor-pointer caret-transparent',
-            size === 'xl' &&
-              'h-14 rounded-xl px-5 text-lg',
-            readOnly && 'cursor-default',
+            datePickerInputVariants({ size, readOnly }),
             className,
           )}
           onFocus={() => {
@@ -468,10 +471,10 @@ export function DatePicker(props: DatePickerProps) {
           aria-describedby={describedBy}
           aria-invalid={Boolean(error)}
           className={cn(
-            'absolute inset-0 z-10 w-full rounded-lg',
-            'focus-visible:ring-2 focus-visible:ring-ring',
-            'focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-            readOnly && 'cursor-default',
+            datePickerTriggerVariants({
+              variant: error ? 'destructive' : variant,
+              readOnly,
+            }),
           )}
           onFocus={onFocus}
           onBlur={(event) => {
@@ -491,9 +494,7 @@ export function DatePicker(props: DatePickerProps) {
         size="auto"
         align="start"
         className={cn(
-          'box-border w-max min-w-0',
-          'max-w-[calc(100vw-1rem)]',
-          'p-2 text-start',
+          datePickerPopupVariants({ variant }),
           contentClassName,
         )}
       >

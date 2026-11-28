@@ -23,19 +23,19 @@ export const inputVariants = cva(
         primary:
           "border-primary/50 focus-visible:border-primary focus-visible:ring-primary/40",
         secondary:
-          "border-secondary-200 bg-secondary-50 focus-visible:border-secondary-600 focus-visible:ring-secondary-600/40",
+          "border-secondary-200 focus-visible:border-secondary-600 focus-visible:ring-secondary-600/40",
         ghost:
           "border-transparent bg-transparent shadow-none focus-visible:border-border",
         lightPrimary:
-          "border-primary-200 bg-primary-50 focus-visible:border-primary focus-visible:ring-primary/40",
+          "border-primary-200 focus-visible:border-primary focus-visible:ring-primary/40",
         destructive:
-          "border-destructive-200 bg-destructive-50 focus-visible:border-destructive focus-visible:ring-destructive/50",
+          "border-destructive-200 focus-visible:border-destructive focus-visible:ring-destructive/50",
         success:
-          "border-success-200 bg-success-50 focus-visible:border-success-600 focus-visible:ring-success-600/40",
+          "border-success-200 focus-visible:border-success-600 focus-visible:ring-success-600/40",
         warning:
-          "border-warning-200 bg-warning-50 focus-visible:border-warning-600 focus-visible:ring-warning-600/40",
+          "border-warning-200 focus-visible:border-warning-600 focus-visible:ring-warning-600/40",
         muted:
-          "border-input bg-muted focus-visible:border-ring",
+          "border-input focus-visible:border-ring",
       },
       isTableInline: {
         true: "border-transparent bg-transparent shadow-none focus-visible:bg-background focus-visible:ring-inset",

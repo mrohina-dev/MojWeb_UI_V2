@@ -34,10 +34,23 @@ import {
 
 import type {
   DatePickerBaseProps,
+  DatePickerVariant,
   DateRange,
 } from './date-picker.types';
 
 type StoryArgs = Omit<DatePickerBaseProps, 'ref'>;
+
+const variants = [
+  'default',
+  'primary',
+  'secondary',
+  'ghost',
+  'lightPrimary',
+  'destructive',
+  'success',
+  'warning',
+  'muted',
+] as const satisfies readonly DatePickerVariant[];
 
 const meta = {
   title: 'Components/UI/DatePicker',
@@ -79,6 +92,11 @@ const meta = {
     size: {
       control: 'select',
       options: ['xs', 'sm', 'default', 'lg', 'xl'],
+    },
+
+    variant: {
+      control: 'select',
+      options: variants,
     },
 
     label: { control: 'text' },
@@ -403,6 +421,44 @@ export const Sizes: Story = {
       <DatePicker {...args} size="lg" label="Large" />
       <DatePicker {...args} size="xl" label="Extra large" />
     </div>
+  ),
+};
+
+export const Variants: Story = {
+  render: (args) => (
+    <div className="flex flex-col gap-4">
+      {variants.map((variant) => (
+        <DatePicker {...args} key={variant} label={variant} variant={variant} />
+      ))}
+    </div>
+  ),
+};
+
+export const VariantWithError: Story = {
+  args: {
+    label: 'تاریخ',
+    variant: 'success',
+    error: 'انتخاب تاریخ الزامی است.',
+    required: true,
+  },
+  render: (args) => <DatePicker {...args} />,
+};
+
+export const StandaloneCalendarVariant: Story = {
+  args: { variant: 'secondary' },
+  render: ({ variant }) => (
+    <CalendarRoot
+      mode="range"
+      variant={variant}
+      defaultValue={{
+        from: new Date(2026, 4, 17),
+        to: new Date(2026, 4, 23),
+      }}
+    >
+      <CalendarHeader />
+      <CalendarGrid />
+      <CalendarFooter />
+    </CalendarRoot>
   ),
 };
 

@@ -11,6 +11,7 @@ import { cn } from '@/shared/lib/utils';
 
 import {
   calendarVariants,
+  calendarChromeVariants,
 } from '../date-picker.variants';
 
 import {
@@ -57,6 +58,7 @@ export function CalendarRoot(props: CalendarProps) {
     calendar = 'persian',
     dir = 'rtl',
     size = 'default',
+    variant = 'default',
     disabled = false,
     readOnly = false,
     defaultVisibleDate,
@@ -367,6 +369,7 @@ export function CalendarRoot(props: CalendarProps) {
     calendar,
     dir,
     size,
+    variant,
     labels,
     month,
     focusedDate: toCalendarDate(focusedDate, calendar),
@@ -411,6 +414,7 @@ export function CalendarRoot(props: CalendarProps) {
         aria-disabled={disabled || undefined}
         className={cn(
           calendarVariants({ size }),
+          calendarChromeVariants({ variant }),
           className,
         )}
       >
