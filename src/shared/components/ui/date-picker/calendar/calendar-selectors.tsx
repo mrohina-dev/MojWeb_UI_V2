@@ -13,7 +13,7 @@ import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/components/ui/button';
 import { SimpleTooltip } from '@/shared/components/ui/tooltip';
 
-import {
+import Select, {
   SelectRoot,
   SelectTrigger,
   SelectValue,
@@ -56,65 +56,32 @@ function CalendarNumberSelect({
 }: CalendarNumberSelectProps) {
   const controls = calendarControlSizes[size];
 
-  const selectedOption = options.find(
-    (option) => option.value === value,
-  );
-
   return (
-    <SelectRoot
-      value={value === null ? null : String(value)}
-      disabled={disabled}
+    <Select
+      aria-label={ariaLabel}
+      dir={dir}
       size={controls.selectSize}
       variant={variant}
+      disabled={disabled}
+      fullWidth
+      value={value === null ? null : String(value)}
+      placeholder={placeholder}
+      options={options.map((option) => ({
+        ...option,
+        value: String(option.value),
+      }))}
       onValueChange={(nextValue) => {
-        if (typeof nextValue !== 'string') {
-          return;
-        }
-
-        const number = Number(nextValue);
-
         const option = options.find(
-          (item) => item.value === number,
+          (item) => String(item.value) === nextValue,
         );
 
-        if (
-          Number.isInteger(number) &&
-          option &&
-          !option.disabled
-        ) {
-          onValueChange(number);
+        if (option && !option.disabled) {
+          onValueChange(option.value);
         }
       }}
-    >
-      <SelectTrigger
-        fullWidth
-        dir={dir}
-        aria-label={ariaLabel}
-        className={cn(
-          'min-w-0 text-start',
-          controls.selectTriggerClassName,
-          className,
-        )}
-      >
-        <SelectValue>
-          {selectedOption?.label ?? (value === null ? placeholder : String(value))}
-        </SelectValue>
-      </SelectTrigger>
-
-      <SelectContent dir={dir}>
-        <div className="min-h-0 overflow-y-auto p-1">
-          {options.map((option) => (
-            <SelectItem
-              key={option.value}
-              value={String(option.value)}
-              disabled={option.disabled}
-            >
-              {option.label}
-            </SelectItem>
-          ))}
-        </div>
-      </SelectContent>
-    </SelectRoot>
+      wrapperClassName="min-w-0"
+      className={cn('min-w-0 text-start', controls.selectTriggerClassName, className)}
+    />
   );
 }
 
@@ -239,6 +206,7 @@ export function CalendarYearSelect({
       disabled={disabled}
       size={controls.selectSize}
       variant={variant}
+      dir={dir}
       onOpenChange={(open) => {
         if (open) {
           setYearPageStart(null);
@@ -265,7 +233,6 @@ export function CalendarYearSelect({
     >
       <SelectTrigger
         fullWidth
-        dir={dir}
         aria-label={ariaLabel}
         className={cn(
           'min-w-0 text-start',
@@ -278,7 +245,7 @@ export function CalendarYearSelect({
         </SelectValue>
       </SelectTrigger>
 
-      <SelectContent dir={dir}>
+      <SelectContent>
         <div className={calendarYearNavigationVariants({ variant })}>
           <SimpleTooltip
             content={previousYearsLabel}

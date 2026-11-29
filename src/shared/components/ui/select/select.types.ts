@@ -93,7 +93,8 @@ export interface SimplifiedSelectProps
   fullWidth?: boolean;
   className?: string;
   wrapperClassName?: string;
-  value?: string;
+  ariaLabel?: string;
+  value?: string | null;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   options?: SelectOptions;

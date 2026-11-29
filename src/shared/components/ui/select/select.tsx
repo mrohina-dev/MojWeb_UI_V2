@@ -356,6 +356,7 @@ export const Select = forwardRef<
             size = "default",
             className,
             wrapperClassName,
+            ariaLabel,
             value,
             defaultValue,
             onValueChange,
@@ -504,6 +505,7 @@ export const Select = forwardRef<
                         fullWidth={fullWidth}
                         className={className}
                         hideDefaultIndicator={Boolean(isLoading)}
+                        aria-label={ariaLabel}
                         aria-invalid={hasError ? true : undefined}
                         aria-describedby={
                             hasError ? errorId : helperText ? helperId : undefined
