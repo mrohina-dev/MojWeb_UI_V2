@@ -150,7 +150,7 @@ export function assertValidRange(
   if (
     range.from &&
     range.to &&
-    compareDates(range.to, range.from) <= 0
+    compareDates(range.to, range.from) < 0
   ) {
     throw new RangeError(
       'The range end date must be strictly after its start date.',
@@ -627,4 +627,21 @@ export function analyzeDateRange(
     disabledDates,
     selectableRanges,
   };
+}
+
+const GREGORIAN_DATE_TIME_PATTERN =
+  /^(\d{4}-\d{2}-\d{2}) (?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/;
+
+/**
+ * تاریخ را از رشتهٔ میلادی YYYY-MM-DD HH:mm[:ss] استخراج می‌کند.
+ * خروجی ابتدای روز محلی است؛ ساعت ورودی فقط اعتبارسنجی می‌شود.
+ */
+export function parseGregorianDateTimeDay(raw: unknown): Date | null {
+  if (typeof raw !== 'string') return null;
+
+  const datePart = GREGORIAN_DATE_TIME_PATTERN.exec(raw.trim())?.[1];
+
+  return datePart
+    ? parseApiDate(datePart, { calendar: 'gregorian' })
+    : null;
 }

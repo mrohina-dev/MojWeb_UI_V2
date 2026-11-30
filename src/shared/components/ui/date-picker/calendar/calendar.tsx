@@ -97,8 +97,8 @@ export function CalendarRoot(props: CalendarProps) {
     useState<DateRange>(() =>
       props.mode === 'range'
         ? cloneRange(
-            props.defaultValue ?? EMPTY_DATE_RANGE,
-          )
+          props.defaultValue ?? EMPTY_DATE_RANGE,
+        )
         : cloneRange(EMPTY_DATE_RANGE),
     );
 
@@ -107,8 +107,8 @@ export function CalendarRoot(props: CalendarProps) {
       clampCalendarDate(
         toCalendarDate(
           defaultVisibleDate ??
-            getSelectionAnchor(props) ??
-            createToday(),
+          getSelectionAnchor(props) ??
+          createToday(),
           calendar,
         ),
         props,
@@ -313,19 +313,16 @@ export function CalendarRoot(props: CalendarProps) {
     if (props.mode === 'range') {
       const nextRange: DateRange =
         !selectedRange.from ||
-        selectedRange.to ||
-        compareCalendarDates(
-          next,
-          selectedRange.from,
-        ) <= 0
+          selectedRange.to ||
+          compareCalendarDates(next, selectedRange.from) < 0
           ? {
-              from: nativeDate,
-              to: null,
-            }
+            from: nativeDate,
+            to: null,
+          }
           : {
-              from: copyDate(selectedRange.from),
-              to: nativeDate,
-            };
+            from: copyDate(selectedRange.from),
+            to: nativeDate,
+          };
 
       if (props.value === undefined) {
         setInternalRange(cloneRange(nextRange));

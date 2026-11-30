@@ -59,6 +59,7 @@ export {
   normalizeDigits,
   parseApiDate,
   sameDate,
+  parseGregorianDateTimeDay,
 } from './date-picker.utils';
 
 export type {
