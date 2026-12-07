@@ -85,7 +85,12 @@ export function SidebarFooterDropdown({
       )}
     >
       {effectiveIcon && (
-        <span className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg">
+        <span
+          className={cn(
+            'flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-lg',
+            variant === 'primary' && '[&_svg]:text-inherit'
+          )}
+        >
           {effectiveIcon}
         </span>
       )}
@@ -208,10 +213,10 @@ export function SidebarFooterDropdown({
           'box-border shadow-xl backdrop-blur-md max-w-[calc(100vw-1.5rem)]',
           layout === 'grid'
             ? [
-                'p-0 overflow-hidden',
-                !effectiveCollapsed && 'w-[var(--anchor-width)] min-w-[var(--anchor-width)] max-w-[var(--anchor-width)]',
-                effectiveCollapsed && 'w-72 min-w-72',
-              ]
+              'p-0 overflow-hidden',
+              !effectiveCollapsed && 'w-[var(--anchor-width)] min-w-[var(--anchor-width)] max-w-[var(--anchor-width)]',
+              effectiveCollapsed && 'w-72 min-w-72',
+            ]
             : effectiveCollapsed
               ? 'w-56'
               : 'w-60 min-w-full',
