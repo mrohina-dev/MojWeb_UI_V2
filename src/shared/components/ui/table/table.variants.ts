@@ -138,3 +138,21 @@ export const tablePaginationVariants = cva(
     },
   }
 );
+
+export const tableToolbarVariants = cva(
+    "flex min-w-0 items-center justify-start gap-2 border-b px-2.5 py-1",
+    {
+        variants: {
+            variant: {
+                default: "bg-muted/90 border-border bg-card text-foreground",
+                primary: "bg-primary-700/95 border-primary-foreground/20 bg-primary text-primary-foreground",
+                lightPrimary: "bg-primary-50/90 border-primary-200/80 bg-primary-50/70 text-primary-950",
+                secondary: "bg-secondary/80 border-secondary-200 bg-secondary/60 text-secondary-foreground",
+                ghost: "border-border/40 bg-transparent text-muted-foreground",
+            },
+        },
+        defaultVariants: {
+            variant: "default",
+        },
+    },
+);

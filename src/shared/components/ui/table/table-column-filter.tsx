@@ -1,193 +1,169 @@
-import { useState, type FC, type FormEvent, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Filter, X } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 import { Button } from "../button/button";
-import { Popover } from "../popover/popover";
+import { DatePicker, type DateRange } from "../date-picker";
 import { Input } from "../input/input";
+import { Popover } from "../popover/popover";
 import { Select } from "../select/select";
-import type { FilterOperator, FilterState } from "./table.types";
+import { isActiveFilter } from "./table-filter.utils";
+import type { FilterOperator, FilterState, TableColumnFilterConfig } from "./table.types";
+import { MultiSelect } from "../multiselect/multiselect";
 
-interface TableColumnFilterProps {
+interface TableColumnFilterProps<T> {
     columnKey: string;
     columnTitle?: ReactNode;
     placeholder?: string;
-    currentFilter?: FilterState;
+    currentFilter?: FilterState | undefined;
+    config?: TableColumnFilterConfig<T> | undefined;
+    dir?: "rtl" | "ltr";
     isHeaderPrimary?: boolean;
     onFilterChange: (filter: FilterState | null) => void;
 }
 
-const FILTER_OPERATOR_OPTIONS = [
+const operators = [
     { value: "contains", label: "شامل شود" },
     { value: "not_contains", label: "شامل نشود" },
     { value: "equals", label: "برابر باشد با" },
     { value: "starts_with", label: "شروع شود با" },
-];
+] satisfies { value: FilterOperator; label: string }[];
 
-interface FilterFormContentProps {
-    columnKey: string;
-    placeholder?: string;
-    initialOperator: FilterOperator;
-    initialValue: string;
-    hasActiveFilter: boolean;
-    onApply: (operator: FilterOperator, value: string) => void;
-    onReset: () => void;
-    onClose: () => void;
-}
+const emptyRange: DateRange = { from: null, to: null };
 
-/**
- * کامپوننت تفکیک‌شده فرم فیلتر:
- * مقادیر اولیه را مستقیماً در useState دریافت می‌کند بدون هیچ useEffect
- */
-function FilterFormContent({
-    placeholder = "جست‌وجو...",
-    initialOperator,
-    initialValue,
-    hasActiveFilter,
-    onApply,
-    onReset,
-    onClose,
-}: FilterFormContentProps) {
-    const [operator, setOperator] = useState<FilterOperator>(initialOperator);
-    const [value, setValue] = useState<string>(initialValue);
+function FilterForm<T>({
+    columnKey, config, currentFilter, placeholder, onFilterChange, dir = "rtl", close,
+}: TableColumnFilterProps<T> & { close: () => void }) {
+    const [draft, setDraft] = useState<FilterState | null>(currentFilter ?? null);
+    const [range, setRange] = useState<DateRange>(() =>
+        currentFilter?.kind === "dateRange" ? currentFilter.value : emptyRange,
+    );
+    const fieldPlaceholder = config?.placeholder ?? placeholder;
+    const active = currentFilter !== undefined;
+    let candidate = draft;
+    let invalid = false;
+    let editor: ReactNode;
 
-    const handleSubmit = (e?: FormEvent) => {
-        e?.preventDefault();
-        onApply(operator, value);
-        onClose();
-    };
+    switch (config?.kind) {
+        case "select": {
+            const value = draft?.kind === "select" ? draft.value : null;
+            const onChange = (next: string | null) => setDraft(next === null ? null : { columnKey, kind: "select", value: next });
+            editor = config.render ? config.render({ value, onChange }) : (
+                <Select size="sm" dir={dir} fullWidth ariaLabel="مقدار فیلتر" value={value}
+                    onValueChange={onChange} options={[...(config.options ?? [])]}
+                    searchable={config.searchable ?? false} placeholder={fieldPlaceholder ?? "انتخاب کنید"} />
+            );
+            break;
+        }
+        case "multiSelect": {
+            const value = draft?.kind === "multiSelect" ? draft.value : [];
+            const onChange = (next: readonly string[]) => setDraft({ columnKey, kind: "multiSelect", value: next });
+            editor = config.render ? config.render({ value, onChange }) : (
+                <MultiSelect size="sm" fullWidth value={[...value]} onValueChange={onChange}
+                    options={[...(config.options ?? [])]} searchable={config.searchable ?? false}
+                    placeholder={fieldPlaceholder ?? "انتخاب کنید"} />
+            );
+            break;
+        }
+        case "date": {
+            const value = draft?.kind === "date" ? draft.value : null;
+            const onChange = (next: Date | null) => setDraft(next === null ? null : { columnKey, kind: "date", value: next });
+            invalid = candidate !== null && !isActiveFilter(candidate);
+            editor = config.render ? config.render({ value, onChange }) : (
+                <DatePicker plain size="sm" dir={dir} calendar={config.calendar ?? "persian"}
+                    aria-label="تاریخ فیلتر" value={value} onChange={onChange}
+                    {...(fieldPlaceholder === undefined ? {} : { placeholder: fieldPlaceholder })} />
+            );
+            break;
+        }
+        case "dateRange": {
+            const { from, to } = range;
+            const value = from && to ? { from, to } : null;
+            candidate = value ? { columnKey, kind: "dateRange", value } : null;
+            invalid = Boolean(from || to) && (candidate === null || !isActiveFilter(candidate));
+            editor = config.render ? config.render({ value, onChange: (next) => setRange(next ?? emptyRange) }) : (
+                <DatePicker mode="range" plain size="sm" dir={dir} calendar={config.calendar ?? "persian"}
+                    aria-label="بازهٔ فیلتر" value={range} onChange={setRange}
+                    {...(fieldPlaceholder === undefined ? {} : { placeholder: fieldPlaceholder })} />
+            );
+            break;
+        }
+        default: {
+            const text = draft && "operator" in draft ? draft : null;
+            const value = text?.value ?? "";
+            const operator = text?.operator ?? "contains";
+            const onChange = (next: string) => setDraft({ columnKey, value: next, operator });
+            candidate = value.trim() ? { columnKey, value: value.trim(), operator } : null;
+            editor = (
+                <>
+                    <Select size="sm" dir={dir} fullWidth ariaLabel="شرط فیلتر" value={operator}
+                        onValueChange={(next) => {
+                            const option = operators.find((item) => item.value === next);
+                            if (option) setDraft({ columnKey, value, operator: option.value });
+                        }} options={operators} />
+                    {config?.render ? config.render({ value, onChange }) : (
+                        <Input size="xs" plain dir={dir} aria-label="مقدار فیلتر" value={value}
+                            onChange={(event) => onChange(event.target.value)} placeholder={fieldPlaceholder ?? "جست‌وجو..."} />
+                    )}
+                </>
+            );
+        }
+    }
 
-    const handleReset = () => {
-        onReset();
-        onClose();
+    const commit = (filter: FilterState | null) => {
+        onFilterChange(filter && isActiveFilter(filter) ? filter : null);
+        close();
     };
 
     return (
-        <form
-            onSubmit={handleSubmit}
-            className="flex flex-col gap-2.5 p-1"
-            onClick={(e) => e.stopPropagation()}
-        >
-            <div className="flex items-center justify-between pb-1.5 border-b border-border/80">
+        <form dir={dir} className="flex flex-col gap-2.5 p-1 text-start"
+            onClick={(event) => event.stopPropagation()}
+            onSubmit={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!invalid) commit(candidate);
+            }}>
+            <div className="flex items-center justify-between border-b border-border/80 pb-1.5">
                 <span className="text-xs font-semibold text-foreground">فیلتر ستون</span>
-                {hasActiveFilter && (
-                    <span className="text-[10px] bg-primary/15 text-primary px-1.5 py-0.5 rounded font-medium">
-                        فعال
-                    </span>
-                )}
+                {active && <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] text-primary">فعال</span>}
             </div>
-
-            <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground font-medium">شرط فیلتر:</label>
-                <Select
-                    size="sm"
-                    value={operator}
-                    onValueChange={(val) => setOperator(val as FilterOperator)}
-                    options={FILTER_OPERATOR_OPTIONS}
-                    fullWidth
-                />
-            </div>
-
-            <div className="space-y-1">
-                <label className="text-[11px] text-muted-foreground font-medium">مقدار:</label>
-                <Input
-                    size="xs"
-                    plain
-                    value={value}
-                    onChange={(e) => setValue(e.target.value)}
-                    placeholder={placeholder}
-                    className="bg-muted/20"
-                    autoFocus
-                />
-            </div>
-
-            <div className="flex items-center justify-between gap-2 pt-2 border-t border-border/80">
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="xs"
-                    onClick={handleReset}
-                    disabled={!hasActiveFilter && !value}
-                    iconStart={<X className="size-3" />}
-                >
-                    حذف
-                </Button>
-                <Button type="submit" variant="primary" size="xs">
-                    اعمال فیلتر
-                </Button>
+            {editor}
+            <div className="flex items-center justify-between gap-2 border-t border-border/80 pt-2">
+                <Button type="button" variant="ghost" size="xs"
+                    disabled={!active && !candidate && !invalid}
+                    iconStart={<X className="size-3" />} onClick={() => commit(null)}>حذف</Button>
+                <Button type="submit" variant="primary" size="xs" disabled={invalid}>اعمال فیلتر</Button>
             </div>
         </form>
     );
 }
 
-export const TableColumnFilter: FC<TableColumnFilterProps> = ({
-    columnKey,
-    placeholder = "جست‌وجو...",
-    currentFilter,
-    isHeaderPrimary = false,
-    onFilterChange,
-}) => {
-    const hasActiveFilter = Boolean(currentFilter && currentFilter.value.trim() !== "");
-
-    const handleApply = (operator: FilterOperator, value: string) => {
-        if (!value.trim()) {
-            onFilterChange(null);
-        } else {
-            onFilterChange({
-                columnKey,
-                value: value.trim(),
-                operator,
-            });
-        }
-    };
-
-    const handleReset = () => {
-        onFilterChange(null);
-    };
-
-    const formKey = `${columnKey}-${currentFilter?.operator ?? "contains"}-${currentFilter?.value ?? ""}`;
+export function TableColumnFilter<T>(props: TableColumnFilterProps<T>) {
+    const { currentFilter, config, isHeaderPrimary, columnTitle, columnKey } = props;
+    const kind = config?.kind ?? "text";
+    const activeFilter = currentFilter && (currentFilter.kind ?? "text") === kind && isActiveFilter(currentFilter)
+        ? currentFilter : undefined;
+    const title = typeof columnTitle === "string" ? `فیلتر ${columnTitle}` : "فیلتر ستون";
 
     return (
-        <div onClick={(e) => e.stopPropagation()} className="inline-flex items-center">
-            <Popover
-                size="sm"
-                align="start"
-                side="bottom"
-                trigger={
-                    <span
-                        tabIndex={0}
-                        role="button"
-                        className={cn(
-                            "inline-flex items-center justify-center size-6 rounded-full transition-colors cursor-pointer focus:outline-none",
-                            isHeaderPrimary
-                                ? hasActiveFilter
-                                    ? "bg-primary-foreground text-primary shadow-xs"
-                                    : "text-primary-foreground/75 hover:text-primary-foreground hover:bg-primary-foreground/15"
-                                : hasActiveFilter
-                                  ? "text-primary bg-primary/10 hover:bg-primary/20"
-                                  : "text-muted-foreground/60 hover:text-foreground hover:bg-muted"
-                        )}
-                        title="فیلتر ستون"
-                    >
-                        <Filter className="size-3" />
-                    </span>
-                }
-            >
+        <div className="inline-flex items-center" onClick={(event) => event.stopPropagation()}>
+            <Popover size="sm" align="start" side="bottom" trigger={
+                <span title={title} className={cn(
+                    "inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-colors",
+                    isHeaderPrimary
+                        ? activeFilter ? "bg-primary-foreground text-primary shadow-xs" : "text-primary-foreground/75 hover:bg-primary-foreground/15 hover:text-primary-foreground"
+                        : activeFilter ? "bg-primary/10 text-primary hover:bg-primary/20" : "text-muted-foreground/60 hover:bg-muted hover:text-foreground",
+                )}>
+                    <Filter className="size-3" aria-hidden="true" />
+                    <span className="sr-only">{title}</span>
+                </span>
+            }>
                 {({ close }) => (
-                    <FilterFormContent
-                        key={formKey}
-                        columnKey={columnKey}
-                        placeholder={placeholder}
-                        initialOperator={currentFilter?.operator ?? "contains"}
-                        initialValue={currentFilter?.value ?? ""}
-                        hasActiveFilter={hasActiveFilter}
-                        onApply={handleApply}
-                        onReset={handleReset}
-                        onClose={close}
-                    />
+                    <FilterForm {...props} key={`${columnKey}:${kind}:${JSON.stringify(activeFilter)}`}
+                        currentFilter={activeFilter} close={close} />
                 )}
             </Popover>
         </div>
     );
-};
+}
 
 export default TableColumnFilter;

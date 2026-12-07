@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import type { VariantProps } from "class-variance-authority";
+import type { ApiDateOptions, CalendarSystem, CompleteDateRange } from "../date-picker";
 import type { tableVariants } from "./table.variants";
 
 export type TableVariant = "default" | "lightPrimary" | "secondary" | "ghost" | "primary";
@@ -13,11 +14,53 @@ export interface SortState {
 
 export type FilterOperator = "contains" | "not_contains" | "equals" | "starts_with";
 
-export interface FilterState {
+export interface TextFilterState {
     columnKey: string;
+    kind?: "text";
     value: string;
     operator: FilterOperator;
 }
+
+export type FilterState = TextFilterState
+    | { columnKey: string; kind: "select"; value: string }
+    | { columnKey: string; kind: "multiSelect"; value: readonly string[] }
+    | { columnKey: string; kind: "date"; value: Date }
+    | { columnKey: string; kind: "dateRange"; value: CompleteDateRange };
+
+export interface TableFilterOption {
+    value: string;
+    label: string;
+    disabled?: boolean;
+}
+
+export type TableFilterKind = NonNullable<FilterState["kind"]>;
+
+export interface TableFilterRenderProps<V> {
+    value: V;
+    onChange: (value: V) => void;
+}
+
+type FilterUI<T, V> = {
+    getValue?: (row: T) => unknown;
+    placeholder?: string;
+    render?: (props: TableFilterRenderProps<V>) => ReactNode;
+};
+
+type DateFilterOptions = {
+    /** تقویم نمایشی، مستقل از تقویم مقدار خام. */
+    calendar?: CalendarSystem;
+    /** برای رشته‌های تاریخ بدون ساعت؛ پیش‌فرض میلادی YYYY-MM-DD. */
+    source?: ApiDateOptions;
+    /** برای دادهٔ دارای ساعت یا فرمت سفارشی؛ روز محلی مبنای مقایسه است. */
+    parseValue?: (raw: unknown) => Date | null;
+};
+
+export type TableColumnFilterConfig<T> =
+    | ({ kind: "text" } & FilterUI<T, string>)
+    | ({ kind: "select"; options?: readonly TableFilterOption[]; searchable?: boolean } & FilterUI<T, string | null>)
+    | ({ kind: "multiSelect"; options?: readonly TableFilterOption[]; searchable?: boolean } & FilterUI<T, readonly string[]>)
+    | ({ kind: "date" } & DateFilterOptions & FilterUI<T, Date | null>)
+    | ({ kind: "dateRange" } & DateFilterOptions & FilterUI<T, CompleteDateRange | null>);
 
 export interface TableColumn<T> {
     key: string;
@@ -25,16 +68,18 @@ export interface TableColumn<T> {
     cell?: (item: T, index: number) => ReactNode;
     sortable?: boolean;
     filterable?: boolean;
+    filter?: TableColumnFilterConfig<T>;
     filterPlaceholder?: string;
     width?: string | number;
     minWidth?: string | number;
     className?: string;
     headerClassName?: string;
     align?: "right" | "center" | "left";
+    visibilityLabel?: string;
 }
 
 export interface PaginationState {
-    pageIndex: number; // 1-based
+    pageIndex: number;
     pageSize: number;
     total?: number;
 }
@@ -46,22 +91,16 @@ export interface TableRootProps<T>
     columns: TableColumn<T>[];
     rowKey?: keyof T | ((item: T) => string | number);
 
-    // Variants
     variant?: TableVariant;
     density?: TableDensity;
     bordered?: boolean;
     striped?: boolean;
-
-    // Loading & Empty state
     isLoading?: boolean;
     loadingRows?: number;
     emptyText?: ReactNode;
-
-    // Row Index
     showRowIndex?: boolean;
     rowIndexHeader?: ReactNode;
 
-    // Row Selection
     selectable?: boolean;
     multiSelect?: boolean;
     selectedRowKeys?: (string | number)[];
@@ -69,19 +108,16 @@ export interface TableRootProps<T>
     defaultSelectedRowKeys?: (string | number)[];
     onSelectionChange?: (selectedKeys: (string | number)[], selectedRows: T[]) => void;
 
-    // Sorting
     sortState?: SortState | null;
     defaultSortState?: SortState | null;
     onSortChange?: (sortState: SortState | null) => void;
     manualSorting?: boolean;
 
-    // Filtering
     filterState?: FilterState[];
     defaultFilterState?: FilterState[];
     onFilterChange?: (filters: FilterState[]) => void;
     manualFiltering?: boolean;
 
-    // Pagination
     pagination?: boolean;
     pageIndex?: number;
     defaultPageIndex?: number;
@@ -93,13 +129,11 @@ export interface TableRootProps<T>
     onPageSizeChange?: (pageSize: number) => void;
     manualPagination?: boolean;
 
-    // Row Events
     onRowClick?: (item: T, index: number) => void;
     rowClassName?: (item: T, index: number) => string | undefined;
-
-    // Dimensions & Header
     maxHeight?: string | number;
     stickyHeader?: boolean;
     children?: ReactNode;
     emptyPlaceholder?: ReactNode;
+    showColumnVisibility?: boolean;
 }
