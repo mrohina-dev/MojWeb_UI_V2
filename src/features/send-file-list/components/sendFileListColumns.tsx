@@ -10,6 +10,7 @@ import type {
   SendFileListColumnProps,
   SendFileListItem,
 } from '../types/send-file.types';
+import { parseGregorianDateTimeDay } from '@/shared/components/ui/date-picker';
 
 export const getSendFileListColumns = (
   listType: ListType,
@@ -74,7 +75,12 @@ export const getSendFileListColumns = (
       key: 'createDate',
       header: 'تاریخ ارسال',
       sortable: true,
-      filterable: true,
+      filter: {
+        kind: "date",
+        parseValue: (raw) => {
+          return parseGregorianDateTimeDay(raw);
+        },
+      },
       cell: (row) => (
         <span>
           {row.createDate

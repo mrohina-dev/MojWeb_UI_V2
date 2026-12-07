@@ -1,14 +1,14 @@
 import { Bell, LogOut, MessageSquare } from 'lucide-react';
 
-import { cn } from '@/shared/lib/utils';
 import logoImg from '@/assets/images/logo2.svg';
 import { ThemeToggle } from '@/shared/components/common/theme-toggle/ThemeToggle';
-import { Button } from '@/shared/components/ui/button';
-import Badge from '@/shared/components/ui/badge';
-import { SimpleTooltip } from '@/shared/components/ui/tooltip';
 import { SidebarToggle } from '@/shared/components/layout/sidebar/SidebarToggle';
+import Badge from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { SimpleTooltip } from '@/shared/components/ui/tooltip';
+import { cn } from '@/shared/lib/utils';
 
-import type { HeaderProps } from './Header.types';
+import type { HeaderLogo, HeaderProps } from './Header.types';
 import {
   headerActionButtonVariants,
   headerDividerVariants,
@@ -17,8 +17,17 @@ import {
   headerVariants,
 } from './Header.variants';
 
+const defaultLogo: HeaderLogo = {
+  src: logoImg,
+  alt: 'لوگوی بانک صادرات ایران',
+};
+
 const Header = ({
   variant = 'default',
+  title = 'بانک صادرات ایران',
+  logo,
+  dir,
+  actions,
   showSidebarToggle = false,
   hasSidebar = false,
   unreadNotificationsCount = 0,
@@ -29,110 +38,134 @@ const Header = ({
   onMessagesClick,
   onLogout,
 }: HeaderProps) => {
-  // ۱. اگر showSidebarToggle باشد همه‌جا نشان می‌دهد.
-  // ۲. اگر نباشد ولی hasSidebar باشد، فقط در موبایل (md:hidden) نشان می‌دهد.
-  const renderSidebarToggle = () => {
-    if (showSidebarToggle) {
-      return (
-        <SidebarToggle
-          variant="menu"
-          className={headerActionButtonVariants({ variant })}
-          onClick={onSidebarToggle}
-        />
-      );
-    }
+  const {
+    themeToggle = true,
+    notifications = true,
+    messages = true,
+    logout = true,
+  } = actions ?? {};
 
-    if (hasSidebar) {
-      return (
-        <div className="md:hidden">
-          <SidebarToggle
-            variant="menu"
-            className={headerActionButtonVariants({ variant })}
-            onClick={onSidebarToggle}
-          />
-        </div>
-      );
-    }
-
-    return null;
-  };
+  const resolvedLogo = logo === undefined ? defaultLogo : logo;
+  const hasPrimaryActions = themeToggle || notifications || messages;
+  const actionButtonClassName = headerActionButtonVariants({ variant });
 
   return (
-    <header className={cn(headerVariants({ variant }), className)}>
-      {/* برندینگ، لوگو و دکمه تاگل سایدبار */}
-      <div className="flex items-center gap-2 md:gap-3">
-        {renderSidebarToggle()}
-
-        <div className={`flex size-7 shrink-0 items-center justify-center rounded-lg shadow-xs ${variant === 'primary' ? "bg-white p-1" : "" }`}>
-          <img
-            // src={"/favicon.svg"}
-            src={logoImg}
-            alt="لوگوی بانک صادرات ایران"
-            className="size-full object-contain"
+    <header dir={dir} className={cn(headerVariants({ variant }), className)}>
+      <div className="flex min-w-0 items-center gap-2 md:gap-3">
+        {(showSidebarToggle || hasSidebar) && (
+          <SidebarToggle
+            variant="menu"
+            className={cn(
+              'shrink-0',
+              !showSidebarToggle && 'md:hidden',
+              actionButtonClassName,
+            )}
+            onClick={onSidebarToggle}
           />
+        )}
+
+        {resolvedLogo && (
+          resolvedLogo.monochrome ? (
+            <span
+              role={resolvedLogo.alt ? 'img' : undefined}
+              aria-label={resolvedLogo.alt || undefined}
+              aria-hidden={!resolvedLogo.alt || undefined}
+              className="size-7 shrink-0 bg-current"
+              style={{
+                maskImage: `url("${resolvedLogo.src}")`,
+                maskPosition: 'center',
+                maskRepeat: 'no-repeat',
+                maskSize: 'contain',
+              }}
+            />
+          ) : (
+            <div
+              className={cn(
+                'flex size-7 shrink-0 items-center justify-center rounded-md',
+                logo === undefined && 'shadow-xs',
+                logo === undefined && variant === 'primary' && 'bg-white p-0.75',
+              )}
+            >
+              <img
+                src={resolvedLogo.src}
+                alt={resolvedLogo.alt}
+                className="size-full object-contain"
+              />
+            </div>
+          )
+        )}
+
+        {title != null && (
+          <div className={cn('min-w-0 truncate', headerTitleVariants({ variant }))}>
+            {title}
+          </div>
+        )}
+      </div>
+
+      {(hasPrimaryActions || logout) && (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {themeToggle && <ThemeToggle className={actionButtonClassName} />}
+
+          {notifications && (
+            <SimpleTooltip content="اعلان‌ها" side="bottom">
+              <Button
+                variant="ghost"
+                iconOnly
+                aria-label="اعلان‌ها"
+                className={cn('relative', actionButtonClassName)}
+                onClick={onNotificationsClick}
+              >
+                <Bell />
+                <Badge
+                  count={unreadNotificationsCount}
+                  variant="destructive"
+                  placement="top-end"
+                />
+              </Button>
+            </SimpleTooltip>
+          )}
+
+          {messages && (
+            <SimpleTooltip content="پیام‌ها" side="bottom">
+              <Button
+                variant="ghost"
+                iconOnly
+                aria-label="پیام‌ها"
+                className={cn('relative', actionButtonClassName)}
+                onClick={onMessagesClick}
+              >
+                <MessageSquare />
+                <Badge
+                  count={unreadMessagesCount}
+                  variant="info"
+                  placement="top-end"
+                />
+              </Button>
+            </SimpleTooltip>
+          )}
+
+          {hasPrimaryActions && logout && (
+            <div
+              className={headerDividerVariants({ variant })}
+              aria-hidden="true"
+            />
+          )}
+
+          {logout && (
+            <SimpleTooltip content="خروج از حساب" side="bottom">
+              <Button
+                variant="ghost"
+                iconOnly
+                aria-label="خروج از حساب"
+                className={headerLogoutButtonVariants({ variant })}
+                onClick={onLogout}
+              >
+                <LogOut />
+              </Button>
+            </SimpleTooltip>
+          )}
         </div>
-
-        <span className={headerTitleVariants({ variant })}>
-          سامانه موج بانک صادرات ایران
-        </span>
-      </div>
-
-      {/* بخش ابزارها و اکشن‌ها */}
-      <div className="flex items-center gap-1.5">
-        <ThemeToggle className={headerActionButtonVariants({ variant })} />
-
-        {/* دکمه اعلان‌ها */}
-        <SimpleTooltip content="اعلان‌ها" side="bottom">
-          <Button
-            variant="ghost"
-            iconOnly
-            aria-label="اعلان‌ها"
-            className={cn('relative', headerActionButtonVariants({ variant }))}
-            onClick={onNotificationsClick}
-          >
-            <Bell />
-            <Badge
-              count={unreadNotificationsCount}
-              variant="destructive"
-              placement="top-end"
-            />
-          </Button>
-        </SimpleTooltip>
-
-        {/* دکمه پیام‌ها */}
-        <SimpleTooltip content="پیام‌ها" side="bottom">
-          <Button
-            variant="ghost"
-            iconOnly
-            aria-label="پیام‌ها"
-            className={cn('relative', headerActionButtonVariants({ variant }))}
-            onClick={onMessagesClick}
-          >
-            <MessageSquare />
-            <Badge
-              count={unreadMessagesCount}
-              variant="info"
-              placement="top-end"
-            />
-          </Button>
-        </SimpleTooltip>
-
-        {/* خط جداکننده */}
-        <div className={headerDividerVariants({ variant })} aria-hidden="true" />
-
-        {/* دکمه خروج */}
-        <SimpleTooltip content="خروج از حساب" side="bottom">
-          <Button
-            variant="ghost"
-            iconOnly
-            aria-label="خروج از حساب"
-            className={headerLogoutButtonVariants({ variant })}
-            onClick={onLogout}
-          >
-            <LogOut />
-          </Button>
-        </SimpleTooltip>
-      </div>
+      )}
     </header>
   );
 };

@@ -11,6 +11,8 @@ import {
 import { Table } from "./table";
 import type { TableColumn } from "./table.types";
 import { Button } from "../button/button";
+import { formatDate } from "@/shared/lib/formatters";
+import { parseGregorianDateTimeDay } from "../date-picker";
 
 // -----------------------------------------------------------------------------
 // Mock Data Type & Sample Records
@@ -98,6 +100,61 @@ const mockUsers: readonly UserItem[] = [
     status: "غیرفعال",
     activityScore: 21,
     lastLogin: "۱۴۰۳/۰۴/۱۸",
+  },
+];
+
+const rows = [
+  { id: 1, name: "سارا احمدی", status: "فعال", role: "پشتیبان", lastLogin: "۱۴۰۳/۰۷/۱۰", createDate: "2026-03-23 10:30" },
+  { id: 2, name: "علی محمدی", status: "غیرفعال", role: "کارشناس", lastLogin: "۱۴۰۳/۰۷/۱۴", createDate: "2026-03-24 23:59" },
+  { id: 3, name: "مهسا رضایی", status: "فعال", role: "مدیر", lastLogin: "۱۴۰۳/۰۷/۱۵", createDate: "2026-03-25 00:00" },
+];
+type Row = (typeof rows)[number];
+
+const columns: TableColumn<Row>[] = [
+  { key: "name", header: "نام", filterable: true },
+  {
+    key: "status", header: "وضعیت", filter: {
+      kind: "select", options: ["فعال", "غیرفعال"].map((value) => ({ value, label: value })),
+    }
+  },
+  {
+    key: "role", header: "نقش", filter: {
+      kind: "multiSelect", options: ["پشتیبان", "کارشناس", "مدیر"].map((value) => ({ value, label: value })),
+    }
+  },
+  {
+    key: "lastLogin", header: "آخرین ورود", filter: {
+      kind: "date", source: { calendar: "persian", format: "YYYY/MM/DD" },
+    }
+  },
+  {
+    key: "createDate", header: "تاریخ ارسال", filter: {
+      kind: "dateRange",
+      parseValue: (raw) => {
+        return parseGregorianDateTimeDay(raw);
+      },
+    },
+    cell: (row) => (
+      <span>
+        {row.createDate
+          ? formatDate(row.createDate, { time: 'hms' })
+          : '-'}
+      </span>
+    ),
+  },
+  {
+    key: "customStatus", header: "وضعیت (رابط سفارشی)", cell: (row) => row.status, filter: {
+      kind: "select", getValue: (row) => row.status,
+      render: ({ value, onChange }) => (
+        <div role="group" aria-label="وضعیت" className="flex gap-2 text-xs">
+          {["فعال", "غیرفعال"].map((status) => (
+            <button key={status} type="button" aria-pressed={value === status}
+              className="rounded border px-2 py-1 aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+              onClick={() => onChange(value === status ? null : status)}>{status}</button>
+          ))}
+        </div>
+      ),
+    }
   },
 ];
 
@@ -231,7 +288,7 @@ const defaultColumns: TableColumn<UserItem>[] = [
           shape="circle"
           title="حذف"
           stopPropagation
-          onClick={() => {}}
+          onClick={() => { }}
         >
           <Trash2 className="size-3.5 text-rose-500/80 hover:text-rose-600" />
         </Button>
@@ -747,5 +804,20 @@ export const StickyHeaderAndScroll: Story = {
       </p>
       <Table<UserItem> {...args} />
     </div>
+  ),
+};
+
+export const ClientSide: Story = {
+  render: () => <Table data={rows} columns={columns} rowKey="id" pagination defaultPageSize={2} />,
+};
+
+export const ColumnVisibilityOff: Story = {
+  args: {
+    showColumnVisibility: false,
+    showRowIndex: false,
+    selectable: false,
+  },
+  render: (args) => (
+    <Table<UserItem> {...args} />
   ),
 };

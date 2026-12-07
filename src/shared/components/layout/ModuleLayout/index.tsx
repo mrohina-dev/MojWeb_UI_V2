@@ -83,6 +83,7 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
         sidebar={
           <Sidebar
             rawConfig={moduleConfig}
+            variant='primary'
             headerTitle={moduleConfig.title}
             headerIcon={moduleConfig.icon}
             customIconMap={MODULE_SIDEBAR_ICON_MAP}
@@ -93,6 +94,7 @@ export function ModuleLayout({ moduleKey, showBreadcrumbs = true }: ModuleLayout
               <SidebarFooterDropdown
                 layout="grid"
                 label="سایر سامانه‌ها"
+                variant='primary'
                 sublabel="دسترسی سریع به ماژول‌ها"
                 icon={LAYOUT_GRID_ICON} // از شیء استاتیک استفاده شد
                 gridTitle="انتخاب سامانه"

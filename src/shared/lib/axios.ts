@@ -7,7 +7,6 @@ const api = axios.create({
   },
 });
 
-// اینجا می‌توانید Interceptor برای مدیریت خطاها یا Refresh Token اضافه کنید
 api.interceptors.response.use(
   (response) => response,
   (error) => {

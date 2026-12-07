@@ -53,7 +53,7 @@ export const PopoverContent = forwardRef<HTMLDivElement, PopoverContentProps>(
   ) => {
     return (
       <BasePopover.Portal>
-        <BasePopover.Positioner sideOffset={sideOffset} side={side} align={align}>
+        <BasePopover.Positioner sideOffset={sideOffset} side={side} align={align} className="z-50">
           <BasePopover.Popup
             ref={ref}
             className={cn(popoverContentVariants({ size }), className)}
