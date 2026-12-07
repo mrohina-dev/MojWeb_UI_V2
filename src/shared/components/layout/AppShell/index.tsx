@@ -32,12 +32,14 @@ export function AppShell({
     >
       <Header
         showSidebarToggle={showSidebarToggle}
+        title= 'سامانه موج بانک صادرات ایران'
         hasSidebar={Boolean(sidebar)}
         unreadNotificationsCount={unreadNotificationsCount}
         unreadMessagesCount={unreadMessagesCount}
         onNotificationsClick={() => console.log('[Header Action] Notifications')}
         onMessagesClick={() => console.log('[Header Action] Messages')}
         onLogout={() => setIsLogoutDialogOpen(true)}
+        variant='primary'
       />
 
       <div className="flex flex-1 min-h-0 w-full overflow-hidden">

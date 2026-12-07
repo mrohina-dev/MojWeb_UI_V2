@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import Header from './Header';
 import { SidebarProvider } from '@/shared/components/layout/sidebar/SidebarProvider';
+import logoImg from '@/assets/images/logo.png';
 
 const meta: Meta<typeof Header> = {
   title: 'Layout/Header',
@@ -151,3 +152,41 @@ export const WithoutHandlers: Story = {
     onLogout: undefined,
   },
 };
+
+export const CustomBrandRtl: Story = {
+  args: {
+    dir: 'rtl',
+    variant: 'primary',
+    title: 'سامانه ارسال فایل',
+    logo: {
+      src: logoImg,
+      alt: 'لوگوی بانک صادرات ایران',
+      monochrome: true,
+    },
+    actions: {
+      messages: false,
+      notifications: false,
+    },
+  },
+};
+
+export const LeftToRight: Story = {
+  args: {
+    dir: 'ltr',
+    title: 'File Management',
+    logo: null,
+    actions: {
+      themeToggle: false,
+      notifications: false,
+      messages: false,
+    },
+  },
+};
+
+export const MobileSidebarToggle: Story = {
+  args: {
+    hasSidebar: true,
+    showSidebarToggle: false,
+  },
+};
+
