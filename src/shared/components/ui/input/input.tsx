@@ -1,8 +1,22 @@
 import { forwardRef, useId } from "react";
 import { cn } from "@/shared/lib/utils";
-import { inputVariants } from "./input.variants";
-import { type InputProps } from "./input.type";
 import { Label } from "../label";
+import type { InputProps } from "./input.type";
+import { inputVariants } from "./input.variants";
+
+type InputSize = NonNullable<InputProps["size"]>;
+
+const inputIconStyles = {
+  xs: { icon: "size-3.5", start: "ps-7", end: "pe-7" },
+  sm: { icon: "size-4", start: "ps-8", end: "pe-8" },
+  default: { icon: "size-4", start: "ps-9", end: "pe-9" },
+  lg: { icon: "size-5", start: "ps-10", end: "pe-10" },
+  xl: { icon: "size-6", start: "ps-12", end: "pe-12" },
+  full: { icon: "size-4", start: "ps-9", end: "pe-9" },
+} satisfies Record<InputSize, { icon: string; start: string; end: string }>;
+
+const iconWrapperClassName =
+  "pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center justify-center text-muted-foreground [&>svg]:size-full";
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
   (
@@ -10,6 +24,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       className,
       type,
       size = "default",
+      variant = "default",
       label,
       helperText,
       error,
@@ -22,6 +37,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       isTableInline = false,
       wrapperClassName,
       dir = "rtl",
+      hasError: hasErrorProp,
+      "aria-invalid": ariaInvalid,
+      "aria-describedby": ariaDescribedBy,
       ...props
     },
     ref
@@ -31,58 +49,62 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     const errorId = `${inputId}-error`;
     const helperId = `${inputId}-helper`;
 
-    const hasError = Boolean(error);
+    const hasError =
+      Boolean(error) ||
+      Boolean(hasErrorProp) ||
+      ariaInvalid === true ||
+      ariaInvalid === "true" ||
+      ariaInvalid === "grammar" ||
+      ariaInvalid === "spelling";
 
-    // Padding منطقی (direction-aware) بر اساس سایز و وجود آیکون
-    // در RTL: start = راست، end = چپ — در LTR: start = چپ، end = راست
-    const startPadding = iconStart
-      ? size === "xs" || size === "sm"
-        ? "ps-7"
-        : "ps-9"
-      : "";
+    const messageId = plain
+      ? undefined
+      : error
+        ? errorId
+        : helperText
+          ? helperId
+          : undefined;
 
-    const endPadding = iconEnd
-      ? size === "xs" || size === "sm"
-        ? "pe-7"
-        : "pe-9"
-      : "";
+    const describedBy =
+      [ariaDescribedBy, messageId].filter(Boolean).join(" ") || undefined;
+
+    const iconStyles = inputIconStyles[size ?? "default"];
 
     const inputCore = (
-      <div className="relative flex items-center w-full">
+      <div dir={dir} className="relative flex w-full items-center">
         {iconStart && (
           <div
-            className={cn(
-              "absolute inset-s-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground pointer-events-none",
-              size === "xs" ? "size-3.5" : "size-4"
-            )}
+            aria-hidden="true"
+            className={cn(iconWrapperClassName, "inset-s-2.5", iconStyles.icon)}
           >
             {iconStart}
           </div>
         )}
 
         <input
+          {...props}
           id={inputId}
           type={type}
           ref={ref}
           dir={dir}
           disabled={disabled}
-          aria-invalid={hasError}
-          aria-describedby={hasError ? errorId : helperText ? helperId : undefined}
+          required={required}
+          aria-invalid={ariaInvalid === "grammar" || ariaInvalid === "spelling"
+            ? ariaInvalid
+            : hasError}
+          aria-describedby={describedBy}
           className={cn(
-            inputVariants({ size, hasError, isTableInline }),
-            startPadding,
-            endPadding,
+            inputVariants({ size, variant, hasError, isTableInline }),
+            iconStart && iconStyles.start,
+            iconEnd && iconStyles.end,
             className
           )}
-          {...props}
         />
 
         {iconEnd && (
           <div
-            className={cn(
-              "absolute inset-e-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center text-muted-foreground",
-              size === "xs" ? "size-3.5" : "size-4"
-            )}
+            aria-hidden="true"
+            className={cn(iconWrapperClassName, "inset-e-2.5", iconStyles.icon)}
           >
             {iconEnd}
           </div>
@@ -90,19 +112,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       </div>
     );
 
-    // حالت ساده (برای جدول/فیلترها): بدون label/error/helper wrapper
     if (plain) {
       return inputCore;
     }
 
-    // حالت فرم: به همراه label و helper/error
     return (
       <div
         dir={dir}
-        className={cn(
-          "flex w-full flex-col gap-1.5 text-start",
-          wrapperClassName
-        )}
+        className={cn("flex w-full flex-col gap-1.5 text-start", wrapperClassName)}
       >
         {label && (
           <Label
@@ -117,16 +134,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         {inputCore}
 
-        {hasError ? (
+        {error ? (
           <p
             id={errorId}
             role="alert"
-            className="text-xs font-medium text-destructive animate-in fade-in-50 text-start"
+            className="animate-in fade-in-50 text-start text-xs font-medium text-destructive"
           >
             {error}
           </p>
         ) : helperText ? (
-          <p id={helperId} className="text-xs text-muted-foreground text-start">
+          <p id={helperId} className="text-start text-xs text-muted-foreground">
             {helperText}
           </p>
         ) : null}
